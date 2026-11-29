@@ -97,6 +97,30 @@ final class ReleaseRestUITests: XCTestCase {
         }
     }
 
+    /// Sources page against the production server (read only: no stub, nothing switched on): the manifests sent with the
+    /// app language still arrive and their source lines are shown. Opt-in with `TEST_RUNNER_RELEASE_REST_REAL=1`.
+    private func productionSources(_ appearance: XCUIDevice.Appearance, _ tag: String) throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["RELEASE_REST_REAL"] == "1", "production run only on request")
+        let app = UITestLaunch.app(language: .english, extra: UITestLaunch.setAppearance(appearance, extra: []))
+        app.launch()
+        openInfoPage(app, "sources", german: false)
+        for layer in ["radar_eu", "radar_world", "clouds"] {   // order of the list: it only scrolls down
+            let line = app.descendants(matching: .any)["layer-source-\(layer)"]
+            for _ in 0..<10 where !(line.waitForExistence(timeout: 2) && line.isHittable) { app.swipeUp() }
+            XCTAssertTrue(line.exists, "\(layer): source line from the production manifest (\(tag))")
+            print("RELEASE_REST production \(tag) \(layer): \(line.label)")
+            shot("produktion-quellzeile-\(layer)-\(tag)")
+        }
+        let last = app.descendants(matching: .any).matching(identifier: "source-link-nodd").firstMatch
+        scroll(app, to: last)
+        XCTAssertTrue(last.exists && last.isHittable, tag)
+        shot("produktion-links-\(tag)")
+        assertAppearance(appearance, tag)
+    }
+
+    func testProductionReadOnlySourcesLight() throws { try productionSources(.light, "en-hell") }
+    func testProductionReadOnlySourcesDark() throws { try productionSources(.dark, "en-dunkel") }
+
     // MARK: V6
 
     /// The server answers every layer manifest with the `Accept-Language` it received inside the source line.
