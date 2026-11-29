@@ -1,6 +1,16 @@
 # Fortsetzbarer Arbeitsstand
 
-**29.11.2026, Release-Reste V4, V6, V8 umgesetzt, Build 63 vorbereitet (Karte 265510D8; Auftrag Brain f-2e39ceee; noch nicht hochgeladen).**
+**29.11.2026, Build 63 hochgeladen (Karte 265510D8; Quelle `9bf9449`, Tag `testflight-0.1.1-63`; Auftrag Brain f-2e39ceee).**
+- **Freigabe:** Bildsichtung durch das Brain (`brain_gesehen`), `upload-tor.py gueltig showers 63` vor dem Upload Exit 0.
+- **Upload:** nur ueber das Upload-Tor, ein Versuch 29.11. 13:56 bis 13:58, Exit 0, „Upload succeeded“, „EXPORT SUCCEEDED“ (`-allowProvisioningUpdates`, `testFlightInternalTestingOnly=false`).
+- **ASC:** Build 63 `f133fdb9-ff64-447e-9fb1-fa41c8d52116` VALID, `usesNonExemptEncryption=false`, intern `IN_BETA_TESTING` in „ich + papa“, extern `READY_FOR_BETA_SUBMISSION` (keine externe Gruppe, keine Einzeltester, keine Einreichung). „Was testen“ (de-DE) gesetzt und identisch zurueckgelesen.
+- **Prerelease:** github.com/MagicalWig34653/weather-apple/releases/tag/testflight-0.1.1-63.
+- **Belege:** Orchestrator `runtime/nachweise/showers-63/` (`upload-63.log`, `asc-63.log`, `asc-*-63.json`, `archiv-pruefung.txt`).
+- **Altkarten:** 24876FCC, B2467B69, 63ABAFAD, DAD844E9 mit Beleg erledigt; 64403475 offen (Dunkel-Gesamtlauf nie gelaufen; LA-Pflichtpunkt durch Entscheidung 24.11. ueberholt).
+- **Folgepunkte (nicht behoben):** doppelter Punkt in der Quellzeile Europa (`InformationSheet.swift:182` haengt einen Punkt an den Manifesttext an); „Faerbung“ in der Waldzeile; Safari-Bild zum CC-BY-Link zeigt leeren Inhalt (Adresse am Geraet pruefen).
+- **Nicht geprueft:** Installation auf echtem Geraet.
+
+**29.11.2026, Release-Reste V4, V6, V8 umgesetzt, Build 63 vorbereitet (Karte 265510D8; Auftrag Brain f-2e39ceee; Stand vor dem Upload, siehe oben).**
 - **Umgesetzt:** V4 vier Quellenlinks unter (i) › Datenquellen (`ca73498`); V6 Radar-/Layer-Manifeste und Verlauf mit `Accept-Language` de|en (`a389b3f`); V8 Du-Form, „Installationskennung“, britisches „centres“, Content Rights mit OPERA/NOAA (`6bbc69b`). Stand je Punkt: [release-attribution-pruefung.md](release-attribution-pruefung.md). **Server offen:** liefert die Quellzeilen nur deutsch.
 - **Rot zuerst:** `cdf053f` (Unit, UI, Standortdialog, V4 als Uebersetzungsfehler).
 - **Gruen:** `ReleaseRestTests` 6; `ReleaseRestUITests` (Links de/en hell/dunkel, jeder Link oeffnet Safari beim Anbieter; Quellzeile ueber lokalen HTTP-Server de/en/fr; Region und Installationskennung hell/dunkel; Standortdialog auf englischem Simulator hell/dunkel); Bilder angesehen. Regression auf dem App-Stand `1b1b776` (Nummer 63 waehrend des ersten Laufs gesetzt, spaetere Laeufe damit gebaut): `WeatherTests` 904/0 (nach UI-Laeufen auf demselben Simulator), `WeatherSmokeTests` 18, `ReleaseRestUITests` 11 (2 englische uebersprungen), `PseudoLocalizationTests` 5, `WarnPrivacyTextUITests` 7, `UpdateProgressBarUITests` 19, `ForecastRefreshUITests` 13, alle gruen. Dunkel: Pillen-/Balken-/Spinner-Faelle der Altkarten 5/5. Produktion nur lesend (Datenquellen en, hell/dunkel) 2/2. `check_l10n --strict` Exit 0. Unabhaengiges Gegenlesen (nur Codelesen): keine Codefehler, 5 Doku-Befunde behoben.
