@@ -229,7 +229,9 @@ final class WatchRadarTests: XCTestCase {
             XCTAssertNil(request.url?.query)
             XCTAssertNil(request.httpBody)
             XCTAssertFalse(request.httpShouldHandleCookies)
-            XCTAssertEqual(Set(request.allHTTPHeaderFields?.keys.map { $0.lowercased() } ?? []), ["accept"])
+            // The manifest names the app language for its source lines; images carry nothing but `Accept`.
+            XCTAssertEqual(Set(request.allHTTPHeaderFields?.keys.map { $0.lowercased() } ?? []),
+                           request.url?.lastPathComponent == "latest.json" ? ["accept", "accept-language"] : ["accept"])
         }
         store.select(index: 100)
         XCTAssertEqual(store.selectedIndex, 36)

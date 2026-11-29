@@ -519,6 +519,7 @@ actor RadarLayerClient {
                                  cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 6)
         request.httpShouldHandleCookies = false
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(AppLanguage.code, forHTTPHeaderField: "Accept-Language")
         if let etag = cache[layer]?.etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
         let data: Data, response: HTTPURLResponse
         do { (data, response) = try await transport(request) } catch {

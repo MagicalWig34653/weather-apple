@@ -189,7 +189,8 @@ final class RadarBackendTests: XCTestCase {
         XCTAssertFalse(request.httpShouldHandleCookies)
         XCTAssertNil(request.url?.query)
         XCTAssertNil(request.httpBody)
-        XCTAssertTrue(Set(request.allHTTPHeaderFields?.keys.map { $0 } ?? []).isSubset(of: ["Accept", "If-None-Match"]))
+        XCTAssertTrue(Set(request.allHTTPHeaderFields?.keys.map { $0 } ?? []).isSubset(of: ["Accept", "Accept-Language", "If-None-Match"]))
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Accept-Language"), AppLanguage.code, "only de or en, no device list")
     }
 
     func testErrorsNotFoundTimeoutInvalidAndStaleFallBack() async throws {

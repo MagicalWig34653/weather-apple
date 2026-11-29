@@ -269,6 +269,7 @@ actor RadarBackendClient {
                                  cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 6)
         request.httpShouldHandleCookies = false
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(AppLanguage.code, forHTTPHeaderField: "Accept-Language")
         if let historyEtag, lastHistory != nil { request.setValue(historyEtag, forHTTPHeaderField: "If-None-Match") }
         let data: Data, response: HTTPURLResponse
         do { (data, response) = try await transport(request) }
@@ -301,6 +302,9 @@ actor RadarBackendClient {
                                  cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 6)
         request.httpShouldHandleCookies = false
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        // The source lines of the manifest are shown to the user: ask for the app language (`de` or `en`), not the
+        // device's language list, which URLSession would send otherwise.
+        request.setValue(AppLanguage.code, forHTTPHeaderField: "Accept-Language")
         if let etag, last != nil { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
         let data: Data, response: HTTPURLResponse
         do { (data, response) = try await transport(request) }
