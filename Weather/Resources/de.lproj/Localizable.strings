@@ -445,6 +445,10 @@
 "INFO_SOURCES_2" = "Radarbilder aktuell: %@. Normalerweise liefert der Showers-Radar-Server die Bilder; bei Fehlern oder veralteten Daten lädt die App sie selbstständig direkt vom DWD-Kartendienst.";
 "INFO_LINK_DWD" = "Deutscher Wetterdienst · Open Data";
 "INFO_LINK_DWD_TERMS" = "DWD · Nutzungsbedingungen";
+"INFO_LINK_CCBY" = "CC BY 4.0 · Lizenz";
+"INFO_LINK_EUMETSAT_POLICY" = "EUMETSAT · Datenrichtlinie (PDF)";
+"INFO_LINK_METEOGATE" = "EUMETNET OPERA · MeteoGate";
+"INFO_LINK_NODD" = "NOAA · Open Data Dissemination (NODD)";
 "INFO_SOURCES_MAPKIT" = "Karte und Ortssuche: Apple MapKit. Quellenhinweise der Karte bleiben eingeblendet.";
 "INFO_SOURCES_WARN_AREAS" = "Warngebiete (Landkreise und kreisfreie Städte): Quelle: Deutscher Wetterdienst, © GeoBasis-DE / BKG 2021 (Daten modifiziert).";
 "INFO_PRIVACY_1" = "Kein Konto und keine Analyse- oder Werbe-SDKs. Gespeicherte Orte, ihre Namen und deine Einstellungen bleiben auf deinem Gerät und deiner gekoppelten Apple Watch. Nur wenn du Regenhinweise oder Warnungen einschaltest, geht eine gröbere Ortsangabe an den Radar-Dienst (Regenhinweise: siehe unten; Warnungen: Kennungen der Warngebiete).";

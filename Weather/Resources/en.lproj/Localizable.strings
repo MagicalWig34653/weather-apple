@@ -445,6 +445,10 @@
 "INFO_SOURCES_2" = "Current radar images: %@. Normally the Showers radar server supplies the images; in case of errors or outdated data, the app loads them directly from the DWD map service by itself.";
 "INFO_LINK_DWD" = "German Weather Service (DWD) · Open Data";
 "INFO_LINK_DWD_TERMS" = "DWD · Terms of Use";
+"INFO_LINK_CCBY" = "CC BY 4.0 · Licence";
+"INFO_LINK_EUMETSAT_POLICY" = "EUMETSAT · Data Policy (PDF)";
+"INFO_LINK_METEOGATE" = "EUMETNET OPERA · MeteoGate";
+"INFO_LINK_NODD" = "NOAA · Open Data Dissemination (NODD)";
 "INFO_SOURCES_MAPKIT" = "Map and place search: Apple MapKit. The map's attribution notices stay visible.";
 "INFO_SOURCES_WARN_AREAS" = "Warning areas (districts and independent cities): Source: Deutscher Wetterdienst, © GeoBasis-DE / BKG 2021 (data modified).";
 "INFO_PRIVACY_1" = "No account and no analytics or advertising SDKs. Saved places, their names and your settings stay on your device and your paired Apple Watch. Only if you turn on rain alerts or warnings is a coarser location sent to the radar service (rain alerts: see below; warnings: warning area IDs).";

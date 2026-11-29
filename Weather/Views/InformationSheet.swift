@@ -137,6 +137,9 @@ struct InformationSheet: View {
                     layerSources
                     Link(NSLocalizedString("INFO_LINK_DWD", value: "Deutscher Wetterdienst · Open Data", comment: "Info"), destination: URL(string: "https://opendata.dwd.de/weather/radar/composite/rv/")!)
                     Link(NSLocalizedString("INFO_LINK_DWD_TERMS", value: "DWD · Nutzungsbedingungen", comment: "Info"), destination: URL(string: "https://www.dwd.de/DE/service/copyright/copyright_node.html")!)
+                    ForEach(SourceLink.all(german: AppLanguage.isGerman)) { link in
+                        Link(link.title, destination: link.url).accessibilityIdentifier("source-link-\(link.id)")
+                    }
                     Text(NSLocalizedString("INFO_SOURCES_MAPKIT", value: "Karte und Ortssuche: Apple MapKit. Quellenhinweise der Karte bleiben eingeblendet.", comment: "Info"))
                     Text(NSLocalizedString("INFO_SOURCES_WARN_AREAS", value: "Warngebiete (Landkreise und kreisfreie Städte): Quelle: Deutscher Wetterdienst, © GeoBasis-DE / BKG 2021 (Daten modifiziert).", comment: "Info"))
                 }
@@ -249,6 +252,22 @@ struct InformationSheet: View {
         default:
             return all
         }
+    }
+}
+
+/// Licence and provider pages behind the source lines (docs/release-attribution-pruefung.md, V4).
+struct SourceLink: Identifiable {
+    let id: String, title: String, url: URL
+
+    static func all(german: Bool) -> [SourceLink] {
+        [SourceLink(id: "ccby", title: NSLocalizedString("INFO_LINK_CCBY", value: "CC BY 4.0 · Lizenz", comment: "Info"),
+                    url: URL(string: "https://creativecommons.org/licenses/by/4.0/deed.\(german ? "de" : "en")")!),
+         SourceLink(id: "eumetsat-policy", title: NSLocalizedString("INFO_LINK_EUMETSAT_POLICY", value: "EUMETSAT · Datenrichtlinie (PDF)", comment: "Info"),
+                    url: URL(string: "https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf")!),
+         SourceLink(id: "meteogate", title: NSLocalizedString("INFO_LINK_METEOGATE", value: "EUMETNET OPERA · MeteoGate", comment: "Info"),
+                    url: URL(string: "https://eumetnet.github.io/meteogate-documentation/")!),
+         SourceLink(id: "nodd", title: NSLocalizedString("INFO_LINK_NODD", value: "NOAA · Open Data Dissemination (NODD)", comment: "Info"),
+                    url: URL(string: "https://www.noaa.gov/information-technology/open-data-dissemination")!)]
     }
 }
 
