@@ -123,6 +123,7 @@ private struct FakeGateway: PushGateway {
     func updateSubscription(_ identity: PushIdentity, id: String, _ request: PushSubscriptionRequest) async throws {}
     func deleteSubscription(_ identity: PushIdentity, id: String) async throws {}
     func sendTestNotification(_ identity: PushIdentity) async throws -> String { "sandbox" }
-    func capabilities() async throws -> Set<String> { [] }
+    /// `-UITestPushRegions`: the fake server offers region alerts, so a test can walk the region screen.
+    func capabilities() async throws -> Set<String> { CommandLine.arguments.contains("-UITestPushRegions") ? [PushRegionWire.capability] : [] }
 }
 #endif

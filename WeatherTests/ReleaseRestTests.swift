@@ -1,0 +1,80 @@
+import XCTest
+@testable import Weather
+
+/// Karte 265510D8 (docs/release-attribution-pruefung.md): V6 Layer-Manifeste mit Accept-Language, V8 kleine Texte.
+final class ReleaseRestTests: XCTestCase {
+    private final class Recorder: @unchecked Sendable {
+        private let lock = NSLock()
+        private var stored: [URLRequest] = []
+        var requests: [URLRequest] { lock.lock(); defer { lock.unlock() }; return stored }
+        private func record(_ request: URLRequest) { lock.lock(); stored.append(request); lock.unlock() }
+        func transport() -> RadarBackendClient.Transport {
+            { request in
+                self.record(request)
+                return (Data(), HTTPURLResponse(url: request.url!, statusCode: 404, httpVersion: nil, headerFields: nil)!)
+            }
+        }
+    }
+
+    private let base = URL(string: "https://radar.example.invalid/v1/radar/")!
+
+    // MARK: V4
+
+    /// Only addresses documented in docs/release-attribution-pruefung.md and the report of 19.11. (all HTTP 200 on 29.11.).
+    func testSourceLinksPointToTheDocumentedProviderPages() {
+        func urls(_ german: Bool) -> [String] { SourceLink.all(german: german).map(\.url.absoluteString) }
+        let rest = ["https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf",
+                    "https://eumetnet.github.io/meteogate-documentation/",
+                    "https://www.noaa.gov/information-technology/open-data-dissemination"]
+        XCTAssertEqual(urls(true), ["https://creativecommons.org/licenses/by/4.0/deed.de"] + rest)
+        XCTAssertEqual(urls(false), ["https://creativecommons.org/licenses/by/4.0/deed.en"] + rest)
+        XCTAssertEqual(SourceLink.all(german: true).map(\.id), ["ccby", "eumetsat-policy", "meteogate", "nodd"])
+    }
+
+    // MARK: V6
+
+    func testLayerManifestRequestNamesTheAppLanguage() async {
+        let recorder = Recorder()
+        let client = RadarLayerClient(radarBaseURL: base, transport: recorder.transport())
+        _ = await client.latest(.clouds)
+        XCTAssertEqual(recorder.requests.map { $0.url?.lastPathComponent }, ["latest.json"])
+        XCTAssertEqual(recorder.requests.first?.value(forHTTPHeaderField: "Accept-Language"), AppLanguage.code)
+    }
+
+    func testRadarManifestAndHistoryRequestsNameTheAppLanguage() async {
+        let recorder = Recorder()
+        let client = RadarBackendClient(baseURL: base, transport: recorder.transport())
+        _ = await client.latest()
+        _ = await client.history()
+        XCTAssertEqual(recorder.requests.map { $0.url?.lastPathComponent }, ["latest.json", "history.json"])
+        XCTAssertEqual(recorder.requests.map { $0.value(forHTTPHeaderField: "Accept-Language") }, [AppLanguage.code, AppLanguage.code])
+    }
+
+    // MARK: V8
+
+    private func strings(_ lang: String, table: String = "Localizable") throws -> [String: String] {
+        let bundlePath = try XCTUnwrap(Bundle.main.path(forResource: lang, ofType: "lproj"), "\(lang).lproj not found in the app bundle")
+        let path = try XCTUnwrap(Bundle(path: bundlePath)?.path(forResource: table, ofType: "strings"), "\(table).strings (\(lang)) not found")
+        return try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String], "\(table).strings (\(lang)) unreadable")
+    }
+
+    func testInstallationIDHintSaysDu() throws {
+        XCTAssertEqual(try strings("de")["PUSH_INSTALLATION_ID_HINT"], "Nenne diese Kennung bei einer Auskunftsanfrage.")
+    }
+
+    func testInstallationIDIsOneWordEverywhere() throws {
+        let hyphenated = try strings("de").filter { $0.value.contains("Installations-Kennung") }.map(\.key)
+        XCTAssertEqual(hyphenated, [])
+        XCTAssertTrue(try XCTUnwrap(strings("de")["REGION_PRIVACY_FOOTNOTE"]).contains("eine zufällige Installationskennung"))
+    }
+
+    /// The English app uses British spelling (colour, centre, kilometre): no American "center" in any visible text.
+    func testEnglishSpellsCentreTheBritishWay() throws {
+        for table in ["Localizable", "InfoPlist"] {
+            let american = try strings("en", table: table)
+                .filter { $0.value.range(of: #"\bcenter(s|ed|ing)?\b"#, options: [.regularExpression, .caseInsensitive]) != nil }
+                .map(\.key)
+            XCTAssertEqual(american, [], table)
+        }
+    }
+}
