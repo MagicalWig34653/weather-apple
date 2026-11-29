@@ -58,7 +58,7 @@ final class ReleaseRestUITests: XCTestCase {
         app.launch()
         openInfoPage(app, "sources", german: de)
         for (index, link) in Self.links.enumerated() {
-            let element = app.buttons[link.id]
+            let element = app.descendants(matching: .any).matching(identifier: link.id).firstMatch
             scroll(app, to: element)
             XCTAssertTrue(element.exists && element.isHittable, "Link \(link.id) (\(tag))")
             XCTAssertEqual(element.label, de ? link.de : link.en, tag)
@@ -81,7 +81,7 @@ final class ReleaseRestUITests: XCTestCase {
         openInfoPage(app, "sources", german: false)
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         for link in Self.links {
-            let element = app.buttons[link.id]
+            let element = app.descendants(matching: .any).matching(identifier: link.id).firstMatch
             scroll(app, to: element)
             XCTAssertTrue(element.exists && element.isHittable, link.id)
             element.tap()
