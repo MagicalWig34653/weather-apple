@@ -22,7 +22,16 @@ Der aktuelle Fragebogen wurde nicht gesehen. Nach Repo-Stand: keine Nutzerinhalt
 | Erwartetes Ergebnis | niedrigste Stufe (4+), von Apple errechnet |
 
 Kategorie: Wetter (ANNAHME, Kategorieliste nicht gelesen).
-Content Rights: Drittinhalte vorhanden (DWD-Daten, EUMETSAT), Rechte über offene Lizenzen (GeoNutzV/CC BY 4.0) mit Quellenvermerk; Einordnung ohne Rechtsprüfung.
+Content Rights: Drittinhalte vorhanden. Grundlage je Quelle, mit Quellenvermerk in der App; Einordnung ohne Rechtsprüfung.
+
+| Quelle | Grundlage laut Repo |
+|---|---|
+| DWD (Radar, Vorhersage, Warnungen, Modellebenen) | GeoNutzV, kompatibel zu CC BY 4.0 (dokumentierte Annahme, `apple-externe-tests.md`) |
+| EUMETSAT (Satellitenbilder) | EUMETSAT Data Policy, Art. 6.3 (Pflichtformel) |
+| EUMETNET OPERA (CIRRUS, Radar Europa, über MeteoGate) | CC BY 4.0 |
+| NOAA (Enterprise Rainfall Rate, RRQPE, Regen Welt, über NODD) | NODD: laut AWS-Registry „NOAA data disseminated through NODD are open to the public and can be used as desired.“ (Eintrag `noaa-ghe`, zitiert in der Backend-Recherche `docs/research/rrqpe-welt.md`, Branch `research/rrqpe-welt`); gewerbliche Nutzung dort nicht ausdrücklich genannt |
+
+Weitere Drittinhalte (z. B. ESA WorldCover, Karten von Apple MapKit) stehen mit ihrer Quelle unter (i) › Datenquellen; für diese Antwort vor der Einreichung gegen diese Liste prüfen.
 
 ## 3. Review-Kontakt und Hinweise für die Prüferin (Englisch, Entwurf)
 

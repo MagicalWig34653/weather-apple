@@ -35,7 +35,7 @@
 
 /* Installation ID for access requests (UUID only) */
 "PUSH_INSTALLATION_ID_TITLE" = "Installationskennung";
-"PUSH_INSTALLATION_ID_HINT" = "Nennen Sie diese Kennung bei einer Auskunftsanfrage.";
+"PUSH_INSTALLATION_ID_HINT" = "Nenne diese Kennung bei einer Auskunftsanfrage.";
 "PUSH_INSTALLATION_ID_COPY" = "Kennung kopieren";
 "PUSH_INSTALLATION_ID_COPIED" = "Kopiert";
 
@@ -326,7 +326,7 @@
 "PLACES_REGION_LIMIT" = "Höchstens %1$lld Regionen (insgesamt höchstens %2$lld Hinweise).";
 "REGION_ADD" = "Region hinzufügen";
 "REGION_EXPLANATION" = "Showers meldet dir per Mitteilung, wenn Regen diese Region erreicht. Dafür gehen an den Showers-Server: das Gerätetoken, eine zufällige Installationskennung, der Mittelpunkt gröber als eine Rasterzelle (etwa 2 km, keine Koordinaten), der Radius, Schwelle, Auslöseanteil und Vorlaufzeit; kein Konto, kein Name. Mit „Weiter“ willigst du ein. Ausschalten widerruft das jederzeit und löscht die Daten auf dem Server. Danach fragt iOS, ob Mitteilungen erlaubt sind.";
-"REGION_PRIVACY_FOOTNOTE" = "An den Server gehen: das Gerätetoken, eine zufällige Installations-Kennung, der Mittelpunkt gröber als eine Rasterzelle (etwa 2 km), der Radius sowie Schwelle, Auslöseanteil und Vorlaufzeit. Keine Koordinaten, kein Name, kein Konto. Der Name der Region bleibt auf diesem Gerät.";
+"REGION_PRIVACY_FOOTNOTE" = "An den Server gehen: das Gerätetoken, eine zufällige Installationskennung, der Mittelpunkt gröber als eine Rasterzelle (etwa 2 km), der Radius sowie Schwelle, Auslöseanteil und Vorlaufzeit. Keine Koordinaten, kein Name, kein Konto. Der Name der Region bleibt auf diesem Gerät.";
 "REGION_UNSUPPORTED" = "Regionen sind derzeit nicht verfügbar.";
 "REGION_SUPPORT_UNKNOWN" = "Ob der Server Regionen unterstützt, konnte nicht geprüft werden.";
 "REGION_SHARE_1" = "Vereinzelt (ab 1 %)";
