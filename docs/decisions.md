@@ -458,3 +458,10 @@ Grundlage: Entscheidungen Lino 17.11.2026 (Backend `docs/decisions.md`, Ebene `r
 - **Anlass (Lino, TestFlight 28.11., Build 61):** „Abstand passt immer noch nicht“; die erste Karte klebte unter „Stand der Daten“ am Ende des weissen Kopfs.
 - **Entscheidung:** 12 pt oberer Listenabstand (wie zwischen zwei Karten) in beiden Segmenten; unter dem Datenstand also 8 pt Kopf plus 12 pt Liste. In „Meine Orte“ entfallen dafuer die 8 pt Zusatz ueber dem ersten Ortstitel (spaetere Titel behalten sie). Leer-, Lade- und Fehlerzustand und die Kartenansicht unveraendert; keine Trennlinie, keine neuen Farben. Beim Scrollen bleibt der Kopf stehen, die Karten laufen an seiner Unterkante aus.
 - **Messbar:** `SpacingUITests/testWarningListInset…` (20 pt vom Datenstand zum ersten Listenelement, Kopf bewegt sich beim Scrollen nicht).
+
+## 29.11.2026: Release-Reste V4, V6, V8 (Karte 265510D8; Auftrag Brain f-2e39ceee; Entscheidungen des ausfuehrenden Agents, zur Bestaetigung)
+
+- **V4 Links:** Unter (i) › Datenquellen stehen immer alle vier Links (CC BY 4.0, EUMETSAT-Datenrichtlinie als PDF, MeteoGate-Dokumentation, NOAA NODD), unabhaengig davon, welche Ebenen der Server gerade anbietet. Die CC-Seite folgt der App-Sprache (`deed.de`/`deed.en`). Fuer die Datenrichtlinie gilt die abrufbare PDF-Adresse; die Webseite `eumetsat.int/eumetsat-data-policy` war nie abrufbar.
+- **V6 nur App-Seite:** Radar- und Layer-Manifeste samt Verlauf senden `Accept-Language` mit der App-Sprache (`de` oder `en`) statt der Sprachliste des Geraets. Bildabrufe unveraendert. Englische Quellzeilen braucht der Server (Befund im Pruefbericht).
+- **V8 Schreibweise:** Die englische App schreibt britisch (colour, centre, kilometre); geaendert ist nur das eine „centers“ im Standort-Zweckstring. Wortlaut sonst gleich, Einwilligungstexte unveraendert.
+

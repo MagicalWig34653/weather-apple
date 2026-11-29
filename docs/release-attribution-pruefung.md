@@ -79,15 +79,22 @@ Auftrag f-b8496a5a. Stand gegen `origin/main` `2455dd0`; Umsetzung im Commit die
 | V1 Dialoge Regenhinweis/Region (Installationskennung, Widerruf) | **erledigt**: Wizard in `main` (Merge `cff4960`); `SetupPlanTests.testAllConsentTextsMentionInstallationIDAndWithdrawal` grün |
 | V2 „keine genaue Koordinate“ | **offen**: wartet auf die Rechtsprüfung (Entwurf Teil G 12), nicht Teil der Antwort |
 | V3 Quellzeile Satellit | **erledigt**: `RadarLayer.displayShortAttribution` zeigt für Wolken, Wolkenmaske und Sonne die Manifestzeile („Contains modified EUMETSAT Meteosat data 2026“, Jahr vom Server); `shortAttribution` bleibt nur Rückfallname |
-| V4 Links/Lizenz in (i) › Datenquellen | **offen**: kein Link auf CC BY 4.0, Data Policy, MeteoGate, NODD in `InformationSheet.swift`; nicht Teil der Antwort |
+| V4 Links/Lizenz in (i) › Datenquellen | **erledigt (29.11., Karte 265510D8, `ca73498`)**: Links auf CC BY 4.0, EUMETSAT-Datenrichtlinie (PDF), MeteoGate und NOAA NODD |
 | V5 Backend-Seiten (Jahr, OPERA, NOAA) | **Backend-Repo**, Stand siehe Kartennotiz (Branch/PR, kein Deploy) |
-| V6 Quellenzeilen englisch | **offen**: Layer-Manifeste ohne `Accept-Language` (nur `WarnFeedStore.swift:104` setzt ihn) |
+| V6 Quellenzeilen englisch | **App erledigt (`a389b3f`)**: alle Radar-/Layer-Manifeste senden `Accept-Language` de oder en. **Server offen:** er liefert nichts Englisches (Befund unten) |
 | V7 Standort-Zweckstring | **offen, optional**: Ist-Text korrekt, nicht gewünscht |
-| V8 Kleinkram | `WARN_CONFIRM_MESSAGE` **erledigt**; `INFO_PRIVACY_3` bleibt bis zur neuen Datenschutzseite (Frage); **offen**: `PUSH_INSTALLATION_ID_HINT` siezt, „Installations-Kennung“ (`REGION_PRIVACY_FOOTNOTE` de), „centre/center“ gemischt (en), Content-Rights-Antwort ohne OPERA/NOAA (`docs/appstore-einreichung-antworten.md:25`) |
+| V8 Kleinkram | `WARN_CONFIRM_MESSAGE` **erledigt** (27.11.); Du-Form, „Installationskennung“, britisches „centres“ und Content Rights mit OPERA/NOAA **erledigt (29.11., `6bbc69b`)**; `INFO_PRIVACY_3` bleibt bis zur neuen Datenschutzseite (Frage) |
 | V9 Entitlement des finalen Pakets | Build 61: `aps-environment=production` im Signaturprotokoll des Exports belegt (Abschnitt (e)); die IPA selbst liegt nicht vor |
 
 **Geändert (App):** `WARN_CONFIRM_MESSAGE`, `WARN_FOOTER`, `INFO_PRIVACY_1` (de/en, Wortlaut der Frage; Swift-Rückfallwert `InformationSheet.swift` mitgeführt), `RadarLayer.swift` (`isEUMETSATSatellite`, `displayShortAttribution`), UI-Test-Stub liefert für `clouds`/`cloudmask` die echte EUMETSAT-Zeile.
 **Tests:** `WarnPrivacyTextTests` (4, Unit) und `WarnPrivacyTextUITests` (7: Warnungsseite und Dialog de/en hell/dunkel, Quellzeile Wolken hell/dunkel, Sonne hell). Rot vor der Änderung (Unit 9 Fehlschläge, UI 7 Fehlschläge), danach grün; Bilder angesehen: Dialog vollständig sichtbar, Zeile 282 pt breit auf 402 pt, hell und dunkel lesbar (liegt über Kartenbeschriftung, wie die bisherigen Zeilen).
+
+## V6: Serverbefund (29.11.2026, ca. 12:37 MEZ, nur GET)
+
+- Je einmal mit `Accept-Language: de` und `en`: `/v1/radar/latest.json` und `/v1/layers/{radar_eu,radar_world,clouds,cloudmask,cloudmask_vis,cloudmask_vis_eu,temperature,pressure,lightning}/latest.json`. `attribution` und `modification_notice` sind in beiden Sprachen gleich, ohne `Content-Language` und `Vary`.
+- Deutsch bleiben: DWD „Quelle: Deutscher Wetterdienst“, Europa „Radardaten Europa: EUMETNET OPERA (CIRRUS), CC BY 4.0, Quelle: MeteoGate; …“, Welt „Quelle: NOAA, von Showers verarbeitet; …“ und alle Veraenderungshinweise („Datenbasis: …“). Englisch ist nur die EUMETSAT-Formel, die ohnehin so lautet.
+- Code Backend `origin/main` `0dc62ff`: `Accept-Language` wertet nur `/v1/warnings/active` aus (`Api.swift:265-275`, `WarnApi.swift:18-33`, `radar/PublicRoutes.swift:13`).
+- Folge: Englische Quellzeilen sind eine Aenderung am Backend (nicht Teil dieses Auftrags).
 
 ## Offene Entscheidung
 
