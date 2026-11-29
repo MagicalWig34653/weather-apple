@@ -89,12 +89,21 @@ Auftrag f-b8496a5a. Stand gegen `origin/main` `2455dd0`; Umsetzung im Commit die
 **Geändert (App):** `WARN_CONFIRM_MESSAGE`, `WARN_FOOTER`, `INFO_PRIVACY_1` (de/en, Wortlaut der Frage; Swift-Rückfallwert `InformationSheet.swift` mitgeführt), `RadarLayer.swift` (`isEUMETSATSatellite`, `displayShortAttribution`), UI-Test-Stub liefert für `clouds`/`cloudmask` die echte EUMETSAT-Zeile.
 **Tests:** `WarnPrivacyTextTests` (4, Unit) und `WarnPrivacyTextUITests` (7: Warnungsseite und Dialog de/en hell/dunkel, Quellzeile Wolken hell/dunkel, Sonne hell). Rot vor der Änderung (Unit 9 Fehlschläge, UI 7 Fehlschläge), danach grün; Bilder angesehen: Dialog vollständig sichtbar, Zeile 282 pt breit auf 402 pt, hell und dunkel lesbar (liegt über Kartenbeschriftung, wie die bisherigen Zeilen).
 
+## V4: verlinkte Adressen (29.11.2026, je GET mit HTTP 200)
+
+| Link | Adresse | Herkunft |
+|---|---|---|
+| CC BY 4.0 | `https://creativecommons.org/licenses/by/4.0/deed.de` und `deed.en` | Lizenzseite von Creative Commons (Bericht 19.11., V4) |
+| EUMETSAT Data Policy | `https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf` | Abschnitt (a) oben |
+| MeteoGate | `https://eumetnet.github.io/meteogate-documentation/` | Dokumentation des Anbieters (Bericht 19.11., V4) |
+| NOAA NODD | `https://www.noaa.gov/information-technology/open-data-dissemination` | Anbieterseite (Bericht 19.11., V4) |
+
 ## V6: Serverbefund (29.11.2026, ca. 12:37 MEZ, nur GET)
 
-- Je einmal mit `Accept-Language: de` und `en`: `/v1/radar/latest.json` und `/v1/layers/{radar_eu,radar_world,clouds,cloudmask,cloudmask_vis,cloudmask_vis_eu,temperature,pressure,lightning}/latest.json`. `attribution` und `modification_notice` sind in beiden Sprachen gleich, ohne `Content-Language` und `Vary`.
+- Je einmal mit `Accept-Language: de` und `en`: `/v1/radar/latest.json` und `/v1/layers/{radar_eu,radar_world,clouds,cloudmask,cloudmask_vis,cloudmask_vis_eu,temperature,pressure,lightning}/latest.json`; ca. 13:05 ebenso `pressure_eu`, `dewpoint`, `humidity` (je `latest.json`) und `/v1/radar/history.json`. `history.json` für `radar_eu` und `clouds` gibt es nicht (404). `attribution` und `modification_notice` sind in beiden Sprachen gleich, ohne `Content-Language` und `Vary`.
 - Deutsch bleiben: DWD „Quelle: Deutscher Wetterdienst“, Europa „Radardaten Europa: EUMETNET OPERA (CIRRUS), CC BY 4.0, Quelle: MeteoGate; …“, Welt „Quelle: NOAA, von Showers verarbeitet; …“ und alle Veraenderungshinweise („Datenbasis: …“). Englisch ist nur die EUMETSAT-Formel, die ohnehin so lautet.
 - Code Backend `origin/main` `0dc62ff`: `Accept-Language` wertet nur `/v1/warnings/active` aus (`Api.swift:265-275`, `WarnApi.swift:18-33`, `radar/PublicRoutes.swift:13`).
-- Folge: Englische Quellzeilen sind eine Aenderung am Backend (nicht Teil dieses Auftrags).
+- Folge: Englische Quellzeilen sind eine Aenderung am Backend (nicht Teil dieses Auftrags). Dabei braucht der Server `Vary: Accept-Language` und sprachabhaengige ETags, sonst kann ein Zwischenspeicher die Sprachen vermischen.
 
 ## Offene Entscheidung
 

@@ -1,5 +1,14 @@
 # Fortsetzbarer Arbeitsstand
 
+**29.11.2026, Release-Reste V4, V6, V8 umgesetzt, Build 63 vorbereitet (Karte 265510D8; Auftrag Brain f-2e39ceee; noch nicht hochgeladen).**
+- **Umgesetzt:** V4 vier Quellenlinks unter (i) › Datenquellen (`ca73498`); V6 Radar-/Layer-Manifeste und Verlauf mit `Accept-Language` de|en (`a389b3f`); V8 Du-Form, „Installationskennung“, britisches „centres“, Content Rights mit OPERA/NOAA (`6bbc69b`). Stand je Punkt: [release-attribution-pruefung.md](release-attribution-pruefung.md). **Server offen:** liefert die Quellzeilen nur deutsch.
+- **Rot zuerst:** `cdf053f` (Unit, UI, Standortdialog, V4 als Uebersetzungsfehler).
+- **Gruen:** `ReleaseRestTests` 6; `ReleaseRestUITests` (Links de/en hell/dunkel, jeder Link oeffnet Safari beim Anbieter; Quellzeile ueber lokalen HTTP-Server de/en/fr; Region und Installationskennung hell/dunkel; Standortdialog auf englischem Simulator hell/dunkel); Bilder angesehen. Regression auf dem App-Stand `1b1b776` (Nummer 63 waehrend des ersten Laufs gesetzt, spaetere Laeufe damit gebaut): `WeatherTests` 904/0 (nach UI-Laeufen auf demselben Simulator), `WeatherSmokeTests` 18, `ReleaseRestUITests` 11 (2 englische uebersprungen), `PseudoLocalizationTests` 5, `WarnPrivacyTextUITests` 7, `UpdateProgressBarUITests` 19, `ForecastRefreshUITests` 13, alle gruen. Dunkel: Pillen-/Balken-/Spinner-Faelle der Altkarten 5/5. Produktion nur lesend (Datenquellen en, hell/dunkel) 2/2. `check_l10n --strict` Exit 0. Unabhaengiges Gegenlesen (nur Codelesen): keine Codefehler, 5 Doku-Befunde behoben.
+- **Nicht gelaufen:** uebrige UI-Klassen (u. a. RadarHistory, Spacing, AccessibilityAudit, SetupWizard), Geraet, Watch-UI.
+- **Testhinweise:** Frisch geloeschter Simulator blieb beim ersten Dunkel-Lauf hell (nach Neustart dunkel); der Standortdialog zeigte nach Neuinstallation noch den alten Zwecktext, bis der Simulator geloescht war.
+- **Nebenbefunde (nicht geaendert):** `Weather/Resources/Forest/forest-de-v1.json` „Faerbung“; Quellzeile Europa endet in der App mit „..“ (Manifesttext hat schon einen Punkt).
+- **Belege:** Orchestrator `runtime/nachweise/showers-v468/` (`logs/01`–`05` rot, `06`–`13` gruen bzw. Zwischenstand, `bilder/`).
+
 **28.11.2026, Build 62 hochgeladen (Karten E6FF22E4, 19F708DA; Quelle `f076d96`, Tag `testflight-0.1.1-62`; Auftrag Brain f-3fed3441).**
 - **Freigabe:** Brain hat die Bilder gesichtet und `f076d96` selbst validiert (901 Tests, 0 Fehler); `upload-tor.py gueltig showers 62` unmittelbar vor dem Upload Exit 0; Build 62 fehlte vorher in ASC.
 - **Upload:** nur ueber das Upload-Tor, ein Versuch 28.11. 14:20 bis 14:22, Exit 0, „Upload succeeded“, „EXPORT SUCCEEDED“.

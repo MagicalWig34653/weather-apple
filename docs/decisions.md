@@ -461,7 +461,7 @@ Grundlage: Entscheidungen Lino 17.11.2026 (Backend `docs/decisions.md`, Ebene `r
 
 ## 29.11.2026: Release-Reste V4, V6, V8 (Karte 265510D8; Auftrag Brain f-2e39ceee; Entscheidungen des ausfuehrenden Agents, zur Bestaetigung)
 
-- **V4 Links:** Unter (i) › Datenquellen stehen immer alle vier Links (CC BY 4.0, EUMETSAT-Datenrichtlinie als PDF, MeteoGate-Dokumentation, NOAA NODD), unabhaengig davon, welche Ebenen der Server gerade anbietet. Die CC-Seite folgt der App-Sprache (`deed.de`/`deed.en`). Fuer die Datenrichtlinie gilt die abrufbare PDF-Adresse; die Webseite `eumetsat.int/eumetsat-data-policy` war nie abrufbar.
+- **V4 Links:** Unter (i) › Datenquellen stehen immer alle vier Links (CC BY 4.0, EUMETSAT-Datenrichtlinie als PDF, MeteoGate-Dokumentation, NOAA NODD), unabhaengig davon, welche Ebenen der Server gerade anbietet. Die CC-Seite folgt der App-Sprache (`deed.de`/`deed.en`). Fuer die Datenrichtlinie gilt die abrufbare PDF-Adresse; die Webseite `eumetsat.int/eumetsat-data-policy` lieferte beim Abruf am 31.10. nur HTTP 403 bzw. einen JavaScript-Rahmen (`research/wolkenradar-quellen.md`).
 - **V6 nur App-Seite:** Radar- und Layer-Manifeste samt Verlauf senden `Accept-Language` mit der App-Sprache (`de` oder `en`) statt der Sprachliste des Geraets. Bildabrufe unveraendert. Englische Quellzeilen braucht der Server (Befund im Pruefbericht).
 - **V8 Schreibweise:** Die englische App schreibt britisch (colour, centre, kilometre); geaendert ist nur das eine „centers“ im Standort-Zweckstring. Wortlaut sonst gleich, Einwilligungstexte unveraendert.
 

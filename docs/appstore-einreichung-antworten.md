@@ -27,7 +27,7 @@ Content Rights: Drittinhalte vorhanden. Grundlage je Quelle, mit Quellenvermerk 
 | Quelle | Grundlage laut Repo |
 |---|---|
 | DWD (Radar, Vorhersage, Warnungen, Modellebenen) | GeoNutzV, kompatibel zu CC BY 4.0 (dokumentierte Annahme, `apple-externe-tests.md`) |
-| EUMETSAT (Satellitenbilder) | EUMETSAT Data Policy, Art. 6.3 (Pflichtformel) |
+| EUMETSAT (Satellitenbilder) | EUMETSAT Data Policy: Core-Daten unter CC BY 4.0, Weiterverteilung erlaubt (Art. 5.1/6.1), Auflage Pflichtformel (Art. 6.3); Beleg `research/wolkenradar-quellen.md` |
 | EUMETNET OPERA (CIRRUS, Radar Europa, über MeteoGate) | CC BY 4.0 |
 | NOAA (Enterprise Rainfall Rate, RRQPE, Regen Welt, über NODD) | NODD: laut AWS-Registry „NOAA data disseminated through NODD are open to the public and can be used as desired.“ (Eintrag `noaa-ghe`, zitiert in der Backend-Recherche `docs/research/rrqpe-welt.md`, Branch `research/rrqpe-welt`); gewerbliche Nutzung dort nicht ausdrücklich genannt |
 
