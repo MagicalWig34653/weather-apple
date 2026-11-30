@@ -36,8 +36,11 @@ struct ForestInfo: Equatable, Sendable {
         return parse(data)
     }()
 
+    /// Modification notice in the language of `bundle` (the JSON text is the German original).
+    func localizedNotice(_ bundle: Bundle = .main) -> String { modificationNotice }
+
     /// Source line shown only while the forest is visible.
-    var sourceLine: String { "\(attribution). \(modificationNotice)." }
+    var sourceLine: String { SourceSentence.join(attribution, localizedNotice()) }
 }
 
 /// User setting of the forest layer (device only, default off). Offered for the 2 m fields only.

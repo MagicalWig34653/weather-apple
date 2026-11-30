@@ -179,7 +179,7 @@ struct InformationSheet: View {
             if let manifest = store.layers.snapshot(layer).manifest {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(layer.title).font(.subheadline.weight(.semibold))
-                    Text("\(manifest.attribution). \(manifest.modificationNotice).")
+                    Text(SourceSentence.join(manifest.attribution, manifest.modificationNotice))
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("layer-source-\(layer.rawValue)")
@@ -255,6 +255,11 @@ struct InformationSheet: View {
     }
 }
 
+/// Source line of a layer from manifest texts: every part becomes one sentence.
+enum SourceSentence {
+    static func join(_ parts: String...) -> String { parts.map { "\($0)." }.joined(separator: " ") }
+}
+
 /// Licence and provider pages behind the source lines (docs/release-attribution-pruefung.md, V4).
 struct SourceLink: Identifiable {
     let id: String, title: String, url: URL
@@ -285,7 +290,7 @@ enum ModelLayerSources {
         guard modelLayersAvailable else { return [] }
         var result = [Line(id: "icon", text: iconText)]
         if let forest {
-            result.append(Line(id: "worldcover", text: String(format: NSLocalizedString("INFO_MODEL_FOREST", value: "Optionale Waldfläche: %1$@ (CC BY 4.0); %2$@.", comment: "Info"), forest.attribution, forest.modificationNotice)))
+            result.append(Line(id: "worldcover", text: String(format: NSLocalizedString("INFO_MODEL_FOREST", value: "Optionale Waldfläche: %1$@ (CC BY 4.0); %2$@.", comment: "Info"), forest.attribution, forest.localizedNotice())))
         }
         return result
     }

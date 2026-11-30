@@ -186,7 +186,7 @@ struct RadarLayerLegendPanel: View {
                             .font(.caption2)
                     }
                     if let manifest {
-                        Text("\(manifest.attribution). \(manifest.modificationNotice).")
+                        Text(SourceSentence.join(manifest.attribution, manifest.modificationNotice))
                             .font(.caption2).foregroundStyle(.secondary)
                     }
                     if ForestPreference.isShown(layer: layer, visible: showForest, info: ForestInfo.bundled), let info = ForestInfo.bundled {

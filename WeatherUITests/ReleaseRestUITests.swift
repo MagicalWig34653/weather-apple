@@ -97,6 +97,62 @@ final class ReleaseRestUITests: XCTestCase {
         }
     }
 
+    // MARK: Build-63-Folgepunkte (Karte 6E31FF1D)
+
+    /// Rain Europe source line (stub with the production wording, attribution ends with a period) and forest line.
+    private func followUpLines(_ language: UITestLaunch.Language, _ appearance: XCUIDevice.Appearance, _ tag: String) {
+        let de = language == .german
+        let app = UITestLaunch.app(language: language, extra: UITestLaunch.setAppearance(appearance, extra: ["-UITestLayers", "all"]))
+        app.launch()
+        openInfoPage(app, "sources", german: de)
+        let europe = app.descendants(matching: .any)["layer-source-radar_eu"]
+        XCTAssertTrue(europe.waitForExistence(timeout: 10), tag)
+        scroll(app, to: europe)
+        shot("quellzeile-europa-\(tag)")
+        let europeLabel = europe.label
+        let forest = app.descendants(matching: .any)["layer-source-worldcover"]
+        scroll(app, to: forest)
+        XCTAssertTrue(forest.exists, tag)
+        shot("waldzeile-\(tag)")
+        XCTAssertTrue(europeLabel.contains("eingefärbt. Daten umprojiziert und eingefärbt."), "\(tag): \(europeLabel)")
+        XCTAssertFalse(europeLabel.contains(".."), "\(tag): \(europeLabel)")
+        XCTAssertTrue(forest.label.hasSuffix(de ? "eigene Färbung." : "own colouring."), "\(tag): \(forest.label)")
+        XCTAssertFalse(forest.label.contains("Faerbung"), "\(tag): \(forest.label)")
+        assertAppearance(appearance, tag)
+    }
+
+    func testFollowUpLinesGermanLight() { followUpLines(.german, .light, "de-hell") }
+    func testFollowUpLinesGermanDark() { followUpLines(.german, .dark, "de-dunkel") }
+    func testFollowUpLinesEnglishLight() { followUpLines(.english, .light, "en-hell") }
+    func testFollowUpLinesEnglishDark() { followUpLines(.english, .dark, "en-dunkel") }
+
+    /// End to end: the CC BY link shows the licence in Safari, not the site's full-screen campaign notice above it, which
+    /// looked empty before it was painted (Build 63; network needed).
+    private func ccByTarget(_ language: UITestLaunch.Language, _ appearance: XCUIDevice.Appearance, _ tag: String) {
+        executionTimeAllowance = 180
+        let de = language == .german
+        let app = UITestLaunch.app(language: language, extra: UITestLaunch.setAppearance(appearance, extra: ["-UITestLayers", "all"]))
+        app.launch()
+        openInfoPage(app, "sources", german: de)
+        let link = app.descendants(matching: .any).matching(identifier: "source-link-ccby").firstMatch
+        scroll(app, to: link)
+        XCTAssertTrue(link.exists && link.isHittable, tag)
+        link.tap()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 20), "Safari (\(tag))")
+        let title = safari.webViews.staticTexts[de ? "Namensnennung 4.0 International" : "Attribution 4.0 International"]
+        let found = title.waitForExistence(timeout: 30)
+        sleep(3)
+        shot(XCUIScreen.main.screenshot(), "cc-by-ziel-\(tag)")
+        XCTAssertTrue(found && title.isHittable, "\(tag): licence title on screen: \(safari.debugDescription.prefix(3000))")
+        app.activate()
+    }
+
+    func testCcByTargetGermanLight() { ccByTarget(.german, .light, "de-hell") }
+    func testCcByTargetGermanDark() { ccByTarget(.german, .dark, "de-dunkel") }
+    func testCcByTargetEnglishLight() { ccByTarget(.english, .light, "en-hell") }
+    func testCcByTargetEnglishDark() { ccByTarget(.english, .dark, "en-dunkel") }
+
     /// Sources page against the production server (read only: no stub, nothing switched on): the manifests sent with the
     /// app language still arrive and their source lines are shown. Opt-in with `TEST_RUNNER_RELEASE_REST_REAL=1`.
     private func productionSources(_ appearance: XCUIDevice.Appearance, _ tag: String) throws {

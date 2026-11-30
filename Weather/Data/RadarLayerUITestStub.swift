@@ -21,7 +21,8 @@ extension RadarLayerStore {
         return [
             "radar_eu": ("Regenradar Europa (OPERA)", "Daten umprojiziert und eingefärbt",
                          ["kind": "observation", "step": 300.0,
-                          "attribution": "Radardaten Europa: EUMETNET OPERA (CIRRUS), CC BY 4.0, Quelle: MeteoGate"]),
+                          // Wording of the production manifest (20.11.): it already ends with a period.
+                          "attribution": "Radardaten Europa: EUMETNET OPERA (CIRRUS), CC BY 4.0, Quelle: MeteoGate; umprojiziert und eingefärbt."]),
             // World map like the backend of PR #2 (2048 x 995, 60° S to 70° N, 10 min, observation only).
             "radar_world": ("Regenradar Welt (NOAA RRQPE)", "Datenbasis: NOAA Enterprise Rainfall Rate (RRQPE, Blend), Daten umprojiziert, gefiltert und eingefärbt; aus Satellitendaten geschätzt",
                             ["kind": "observation", "step": 600.0, "source": "noaa_rrqpe",

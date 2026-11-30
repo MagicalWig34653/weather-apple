@@ -21,13 +21,14 @@ final class ReleaseRestTests: XCTestCase {
     // MARK: V4
 
     /// Only addresses documented in docs/release-attribution-pruefung.md and the report of 19.11. (all HTTP 200 on 29.11.).
+    /// CC BY jumps to the site's own skip-link target: above it a campaign notice fills the first screen (Karte 6E31FF1D).
     func testSourceLinksPointToTheDocumentedProviderPages() {
         func urls(_ german: Bool) -> [String] { SourceLink.all(german: german).map(\.url.absoluteString) }
         let rest = ["https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf",
                     "https://eumetnet.github.io/meteogate-documentation/",
                     "https://www.noaa.gov/information-technology/open-data-dissemination"]
-        XCTAssertEqual(urls(true), ["https://creativecommons.org/licenses/by/4.0/deed.de"] + rest)
-        XCTAssertEqual(urls(false), ["https://creativecommons.org/licenses/by/4.0/deed.en"] + rest)
+        XCTAssertEqual(urls(true), ["https://creativecommons.org/licenses/by/4.0/deed.de#main-content-marker"] + rest)
+        XCTAssertEqual(urls(false), ["https://creativecommons.org/licenses/by/4.0/deed.en#main-content-marker"] + rest)
         XCTAssertEqual(SourceLink.all(german: true).map(\.id), ["ccby", "eumetsat-policy", "meteogate", "nodd"])
     }
 
@@ -76,5 +77,34 @@ final class ReleaseRestTests: XCTestCase {
                 .map(\.key)
             XCTAssertEqual(american, [], table)
         }
+    }
+
+    // MARK: Build-63-Folgepunkte (Karte 6E31FF1D)
+
+    private func lproj(_ lang: String) throws -> Bundle {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: lang, ofType: "lproj"), "\(lang).lproj")
+        return try XCTUnwrap(Bundle(path: path))
+    }
+
+    /// The production manifest of rain Europe already ends its attribution with a period (de and, once the server
+    /// translates, en): the source line must not show "..".
+    func testLayerSourceLineHasNoDoubledPeriod() {
+        XCTAssertEqual(SourceSentence.join("Radardaten Europa: EUMETNET OPERA (CIRRUS), CC BY 4.0, Quelle: MeteoGate; umprojiziert und eingefärbt.",
+                                           "Datenbasis: EUMETNET OPERA (CIRRUS, DBZH), Daten umprojiziert, gefiltert und eingefärbt"),
+                       "Radardaten Europa: EUMETNET OPERA (CIRRUS), CC BY 4.0, Quelle: MeteoGate; umprojiziert und eingefärbt. Datenbasis: EUMETNET OPERA (CIRRUS, DBZH), Daten umprojiziert, gefiltert und eingefärbt.")
+        XCTAssertEqual(SourceSentence.join("Radar data Europe: EUMETNET OPERA (CIRRUS), CC BY 4.0, source: MeteoGate; reprojected and coloured. ",
+                                           "Data basis: EUMETNET OPERA (CIRRUS, DBZH), reprojected, filtered and coloured."),
+                       "Radar data Europe: EUMETNET OPERA (CIRRUS), CC BY 4.0, source: MeteoGate; reprojected and coloured. Data basis: EUMETNET OPERA (CIRRUS, DBZH), reprojected, filtered and coloured.")
+        // Texts without a final period still get one (the other layers).
+        XCTAssertEqual(SourceSentence.join("Quelle: Deutscher Wetterdienst", "Datenbasis: Deutscher Wetterdienst"),
+                       "Quelle: Deutscher Wetterdienst. Datenbasis: Deutscher Wetterdienst.")
+    }
+
+    /// Forest line: "Färbung" with umlaut in German, an English notice in English (the JSON holds the German original).
+    func testForestNoticeIsSpelledRightInGermanAndEnglish() throws {
+        let info = try XCTUnwrap(ForestInfo.bundled)
+        XCTAssertEqual(info.localizedNotice(try lproj("de")), "Auf ca. 550 m gemittelter und in 4 Stufen gerundeter Waldanteil, eigene Färbung")
+        XCTAssertEqual(info.localizedNotice(try lproj("en")), "Forest share averaged to about 550 m and rounded to 4 levels, own colouring")
+        XCTAssertFalse(info.modificationNotice.contains("Faerbung"), info.modificationNotice)
     }
 }
