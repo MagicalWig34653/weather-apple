@@ -1,5 +1,14 @@
 # Fortsetzbarer Arbeitsstand
 
+**30.11.2026, Build-63-Folgepunkte behoben (Karte 6E31FF1D; Auftrag Brain f-185e90f0; kein neuer Build).**
+- **Quellzeile Europa:** Produktionsmanifest endet schon mit „.“, App haengte zweiten an („eingefärbt..“). `SourceSentence.join` (Info-Seite, Legende, Waldzeile) haengt nur noch an, wenn kein Satzzeichen am Ende steht. UI-Stub `radar_eu` traegt jetzt den Produktionswortlaut.
+- **Waldzeile:** „Faerbung“ → „Färbung“ in `forest-de-v1.json` und `tools/forest_overlay.py`; Hinweis neu lokalisiert (`FOREST_MODIFICATION_NOTICE`, en „own colouring“ statt deutschem Text).
+- **CC-BY-Ziel:** Adresse war richtig. Die CC-Seite zeigt oben einen bildschirmfuellenden Kampagnenhinweis („Celebrate 25 Years“); vor dem Malen wirkte er leer. Link jetzt `deed.de#rights`/`deed.en#rights` (Lizenzbedingungen sofort sichtbar). `#main-content-marker` (leerer Sprungpunkt) griff zu frueh, Text-Fragment haette den Titel gelb markiert (Erkundung im Simulator).
+- **Rot zuerst:** `0a223e1` (Unit de/en: Punkt, Färbung, URL; UI de/en hell/dunkel: Quellzeile, Waldzeile, CC-BY-Ziel), alle 11 rot. Die CC-UI-Pruefung wurde danach von „Titel sichtbar“ auf „Sie dürfen:/You are free to:“ sichtbar umgestellt (im roten Lauf lag schon der Titel 1359 pt unter dem Bildschirmrand).
+- **Gruen auf `5b1835e`** (Simulator `b64-sim`, iPhone 18 Pro, iOS 27.0, `CODE_SIGNING_ALLOWED=NO`): `WeatherTests` 906/0; `ReleaseRestUITests` 23 (4 Opt-in/englischer Simulator uebersprungen) und `LayerMenuPrototypeTests` 4 hell/dunkel, 0 Fehler; `check_l10n --strict` Exit 0. Bilder vorher/nachher angesehen.
+- **Belege:** Orchestrator `runtime/nachweise/showers-b63fp/` (`logs/02-rot`, `logs/06-gruen`, `bilder/vorher`, `bilder/nachher`).
+- **Nicht gelaufen:** uebrige UI-Klassen, Geraet. Server liefert Quellzeilen weiter nur deutsch (unveraendert offen).
+
 **29.11.2026, Build 63 hochgeladen (Karte 265510D8; Quelle `9bf9449`, Tag `testflight-0.1.1-63`; Auftrag Brain f-2e39ceee).**
 - **Freigabe:** Bildsichtung durch das Brain (`brain_gesehen`), `upload-tor.py gueltig showers 63` vor dem Upload Exit 0.
 - **Upload:** nur ueber das Upload-Tor, ein Versuch 29.11. 13:56 bis 13:58, Exit 0, „Upload succeeded“, „EXPORT SUCCEEDED“ (`-allowProvisioningUpdates`, `testFlightInternalTestingOnly=false`).
@@ -7,7 +16,7 @@
 - **Prerelease:** github.com/MagicalWig34653/weather-apple/releases/tag/testflight-0.1.1-63.
 - **Belege:** Orchestrator `runtime/nachweise/showers-63/` (`upload-63.log`, `asc-63.log`, `asc-*-63.json`, `archiv-pruefung.txt`).
 - **Altkarten:** 24876FCC, B2467B69, 63ABAFAD, DAD844E9 mit Beleg erledigt; 64403475 offen (Dunkel-Gesamtlauf nie gelaufen; LA-Pflichtpunkt durch Entscheidung 24.11. ueberholt).
-- **Folgepunkte (nicht behoben):** doppelter Punkt in der Quellzeile Europa (`InformationSheet.swift:182` haengt einen Punkt an den Manifesttext an); „Faerbung“ in der Waldzeile; Safari-Bild zum CC-BY-Link zeigt leeren Inhalt (Adresse am Geraet pruefen).
+- **Folgepunkte (behoben 30.11., siehe oben):** doppelter Punkt in der Quellzeile Europa (`InformationSheet.swift:182` haengt einen Punkt an den Manifesttext an); „Faerbung“ in der Waldzeile; Safari-Bild zum CC-BY-Link zeigt leeren Inhalt (Adresse am Geraet pruefen).
 - **Nicht geprueft:** Installation auf echtem Geraet.
 
 **29.11.2026, Release-Reste V4, V6, V8 umgesetzt, Build 63 vorbereitet (Karte 265510D8; Auftrag Brain f-2e39ceee; Stand vor dem Upload, siehe oben).**
