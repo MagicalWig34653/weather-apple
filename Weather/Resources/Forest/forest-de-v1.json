@@ -28,7 +28,7 @@
   "source_doi": "10.5281/zenodo.7254221",
   "license": "CC BY 4.0",
   "attribution": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
-  "modification_notice": "Auf ca. 550 m gemittelter und in 4 Stufen gerundeter Waldanteil, eigene Faerbung",
+  "modification_notice": "Auf ca. 550 m gemittelter und in 4 Stufen gerundeter Waldanteil, eigene Färbung",
   "generated": "2026-11-08",
   "tiles": [
     "N45E003",

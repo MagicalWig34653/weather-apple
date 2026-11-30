@@ -93,7 +93,7 @@ Auftrag f-b8496a5a. Stand gegen `origin/main` `2455dd0`; Umsetzung im Commit die
 
 | Link | Adresse | Herkunft |
 |---|---|---|
-| CC BY 4.0 | `https://creativecommons.org/licenses/by/4.0/deed.de` und `deed.en` | Lizenzseite von Creative Commons (Bericht 19.11., V4) |
+| CC BY 4.0 | `https://creativecommons.org/licenses/by/4.0/deed.de#rights` und `deed.en#rights` | Lizenzseite von Creative Commons (Bericht 19.11., V4); seit 30.11. mit Sprung `#rights` zu den Lizenzbedingungen, weil ein Kampagnenhinweis der Seite den ersten Bildschirm fuellt (Karte 6E31FF1D) |
 | EUMETSAT Data Policy | `https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf` | Abschnitt (a) oben |
 | MeteoGate | `https://eumetnet.github.io/meteogate-documentation/` | Dokumentation des Anbieters (Bericht 19.11., V4) |
 | NOAA NODD | `https://www.noaa.gov/information-technology/open-data-dissemination` | Anbieterseite (Bericht 19.11., V4) |

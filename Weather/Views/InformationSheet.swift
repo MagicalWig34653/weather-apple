@@ -255,9 +255,15 @@ struct InformationSheet: View {
     }
 }
 
-/// Source line of a layer from manifest texts: every part becomes one sentence.
+/// Source line of a layer from manifest texts: every part becomes one sentence. Server texts may already end with a
+/// period (rain Europe since 20.11.); then none is added, so the line never shows "..".
 enum SourceSentence {
-    static func join(_ parts: String...) -> String { parts.map { "\($0)." }.joined(separator: " ") }
+    static func join(_ parts: String...) -> String {
+        parts.map { part in
+            let text = part.trimmingCharacters(in: .whitespacesAndNewlines)
+            return text.last.map { ".!?…".contains($0) } == true ? text : text + "."
+        }.joined(separator: " ")
+    }
 }
 
 /// Licence and provider pages behind the source lines (docs/release-attribution-pruefung.md, V4).
@@ -266,7 +272,9 @@ struct SourceLink: Identifiable {
 
     static func all(german: Bool) -> [SourceLink] {
         [SourceLink(id: "ccby", title: NSLocalizedString("INFO_LINK_CCBY", value: "CC BY 4.0 · Lizenz", comment: "Info"),
-                    url: URL(string: "https://creativecommons.org/licenses/by/4.0/deed.\(german ? "de" : "en")")!),
+                    // Jump to the licence terms past the site's campaign notice, which fills the first screen (Karte 6E31FF1D;
+                    // the empty skip-link target #main-content-marker was reached before the notice had its height).
+                    url: URL(string: "https://creativecommons.org/licenses/by/4.0/deed.\(german ? "de" : "en")#rights")!),
          SourceLink(id: "eumetsat-policy", title: NSLocalizedString("INFO_LINK_EUMETSAT_POLICY", value: "EUMETSAT · Datenrichtlinie (PDF)", comment: "Info"),
                     url: URL(string: "https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf")!),
          SourceLink(id: "meteogate", title: NSLocalizedString("INFO_LINK_METEOGATE", value: "EUMETNET OPERA · MeteoGate", comment: "Info"),

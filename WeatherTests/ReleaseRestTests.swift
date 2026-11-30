@@ -21,14 +21,14 @@ final class ReleaseRestTests: XCTestCase {
     // MARK: V4
 
     /// Only addresses documented in docs/release-attribution-pruefung.md and the report of 19.11. (all HTTP 200 on 29.11.).
-    /// CC BY jumps to the site's own skip-link target: above it a campaign notice fills the first screen (Karte 6E31FF1D).
+    /// CC BY jumps to the licence terms: above them a campaign notice fills the first screen (Karte 6E31FF1D).
     func testSourceLinksPointToTheDocumentedProviderPages() {
         func urls(_ german: Bool) -> [String] { SourceLink.all(german: german).map(\.url.absoluteString) }
         let rest = ["https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf",
                     "https://eumetnet.github.io/meteogate-documentation/",
                     "https://www.noaa.gov/information-technology/open-data-dissemination"]
-        XCTAssertEqual(urls(true), ["https://creativecommons.org/licenses/by/4.0/deed.de#main-content-marker"] + rest)
-        XCTAssertEqual(urls(false), ["https://creativecommons.org/licenses/by/4.0/deed.en#main-content-marker"] + rest)
+        XCTAssertEqual(urls(true), ["https://creativecommons.org/licenses/by/4.0/deed.de#rights"] + rest)
+        XCTAssertEqual(urls(false), ["https://creativecommons.org/licenses/by/4.0/deed.en#rights"] + rest)
         XCTAssertEqual(SourceLink.all(german: true).map(\.id), ["ccby", "eumetsat-policy", "meteogate", "nodd"])
     }
 

@@ -37,7 +37,9 @@ struct ForestInfo: Equatable, Sendable {
     }()
 
     /// Modification notice in the language of `bundle` (the JSON text is the German original).
-    func localizedNotice(_ bundle: Bundle = .main) -> String { modificationNotice }
+    func localizedNotice(_ bundle: Bundle = .main) -> String {
+        NSLocalizedString("FOREST_MODIFICATION_NOTICE", bundle: bundle, value: modificationNotice, comment: "Forest source line")
+    }
 
     /// Source line shown only while the forest is visible.
     var sourceLine: String { SourceSentence.join(attribution, localizedNotice()) }

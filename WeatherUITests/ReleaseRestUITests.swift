@@ -140,11 +140,11 @@ final class ReleaseRestUITests: XCTestCase {
         link.tap()
         let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
         XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 20), "Safari (\(tag))")
-        let title = safari.webViews.staticTexts[de ? "Namensnennung 4.0 International" : "Attribution 4.0 International"]
-        let found = title.waitForExistence(timeout: 30)
+        let terms = safari.webViews.staticTexts[de ? "Sie dürfen:" : "You are free to:"]
+        let found = terms.waitForExistence(timeout: 30)
         sleep(3)
         shot(XCUIScreen.main.screenshot(), "cc-by-ziel-\(tag)")
-        XCTAssertTrue(found && title.isHittable, "\(tag): licence title on screen: \(safari.debugDescription.prefix(3000))")
+        XCTAssertTrue(found && terms.isHittable, "\(tag): licence terms on screen (found \(found), frame \(found ? terms.frame : .zero))")
         app.activate()
     }
 

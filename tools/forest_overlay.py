@@ -134,7 +134,7 @@ def build(rawdir, outdir):
         "source_doi": "10.5281/zenodo.7254221",
         "license": "CC BY 4.0",
         "attribution": ATTRIBUTION,
-        "modification_notice": "Auf ca. 550 m gemittelter und in %d Stufen gerundeter Waldanteil, eigene Faerbung" % LEVELS,
+        "modification_notice": "Auf ca. 550 m gemittelter und in %d Stufen gerundeter Waldanteil, eigene Färbung" % LEVELS,
         "generated": date.today().isoformat(),
         "tiles": used,
     }
