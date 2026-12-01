@@ -1,5 +1,13 @@
 # Fortsetzbarer Arbeitsstand
 
+**1.12.2026, Datenquellen für Regenradar Europa und Meteosat korrigiert (Build 64, Quellstand `b2cbde8`).**
+
+- **Die Produktionsmanifeste** wurden für de/en per GET geprüft. Das Europa-Manifest nennt Umprojektion und Einfärbung im Quellen- und im Verarbeitungshinweis. Letzterer ergänzt das Datenfeld DBZH und die Filterung. Wolken, Sonne und der sichtbare Sonnenkanal liefern ihren Verarbeitungshinweis auch bei englischen Anfragen auf Deutsch.
+- **Datenquellen und Legende** zeigen die Europa-Verarbeitung einmal und nennen Lizenz, MeteoGate, DBZH und Filterung. Die drei bekannten Meteosat-Verarbeitungshinweise folgen der App-Sprache. Der EUMETSAT-Quellenhinweis kommt aus dem Manifest.
+- **Vier Regressionstests** (de/en, hell/dunkel) waren auf `a865397` mit 16 erwarteten Textabweichungen rot und auf `b2cbde8` grün. Die englische Datenquellenansicht zeigte auch gegen die Produktion in beiden Darstellungen die erwarteten Hinweise. In ReleaseRest waren 31 Tests grün und zwei Standortdialog-Fälle wegen der erforderlichen englischen Systemsprache übersprungen. Alle 911 WeatherTests und `tools/check_l10n.sh --strict` waren grün. Der einzige GitHub-Workflow ist Pages. Seine Pfadfilter lösten für diesen Quellcommit keinen Lauf aus.
+- **TestFlight 0.1.1 (64)** wurde am 1.12. um 10:21 Uhr über das freigegebene Upload-Tor angenommen. Das signierte Archiv stammt aus einem sauberen Worktree auf `b2cbde87125b8b0b8ee202b28932036ce30d5b3f`, Build 64 ist in fünf Bundles bestätigt. App Store Connect bestätigt `VALID`, `usesNonExemptEncryption=false`, interne Verfügbarkeit für „ich + papa“ und externe Bereitschaft `READY_FOR_BETA_SUBMISSION`. „Was testen“ (de-DE) wurde wortgleich zurückgelesen. [GitHub-Prerelease Build 64](https://github.com/MagicalWig34653/weather-apple/releases/tag/testflight-0.1.1-64)
+- **Die Belege** liegen im Orchestrator unter `runtime/nachweise/showers-73af/` und umfassen Produktionsmanifeste, Testprotokolle und die Vorher-/Nachher-Bilder für Todolino.
+
 **30.11.2026, Build-63-Folgepunkte behoben (Karte 6E31FF1D; Auftrag Brain f-185e90f0; kein neuer Build).**
 - **Quellzeile Europa:** Produktionsmanifest endet schon mit „.“, App haengte zweiten an („eingefärbt..“). `SourceSentence.join` (Info-Seite, Legende, Waldzeile) haengt nur noch an, wenn kein Satzzeichen am Ende steht. UI-Stub `radar_eu` traegt jetzt den Produktionswortlaut.
 - **Waldzeile:** „Faerbung“ → „Färbung“ in `forest-de-v1.json` und `tools/forest_overlay.py`; Hinweis neu lokalisiert (`FOREST_MODIFICATION_NOTICE`, en „own colouring“ statt deutschem Text).
