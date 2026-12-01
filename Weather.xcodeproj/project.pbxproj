@@ -118,6 +118,7 @@
 		5E395A189446621A4BD82F9B /* RainActivityPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = F935FB12CA5FF284A87360BC /* RainActivityPresentation.swift */; };
 		5FA13C3F4CDB85014DE1024E /* RainActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3180B1F8866A75C2A59FE446 /* RainActivityAttributes.swift */; };
 		5FA6D314F8F00B208713FEF3 /* WatchRadarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 608664D4BBDD910098C41B9B /* WatchRadarView.swift */; };
+		5FB6585BE520BC588B7E409E /* TimelineThumbZOrderUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EFD0A2AE2419AA5BE482E7C /* TimelineThumbZOrderUITests.swift */; };
 		5FD0D4F7204823A7EBC4E7F5 /* TemperatureLayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5BAFDD4D48BE4A753C1B2F /* TemperatureLayerTests.swift */; };
 		6095534D56BA62ECC43F76C3 /* RainLayerNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF76E3E81A26ED48AF8D88F3 /* RainLayerNotice.swift */; };
 		60F038766B88CBB1D124080B /* RainForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCD9A21B7DD6AEEE51E88C86 /* RainForecast.swift */; };
@@ -422,6 +423,7 @@
 		0DDD96871F9C93A57ADE2B19 /* WidgetDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDiagnostics.swift; sourceTree = "<group>"; };
 		0E0A7123E44B551977B3F020 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		0E40B5AB7E014FA16168E297 /* PlaceMarkerAndBubbleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceMarkerAndBubbleTests.swift; sourceTree = "<group>"; };
+		0EFD0A2AE2419AA5BE482E7C /* TimelineThumbZOrderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineThumbZOrderUITests.swift; sourceTree = "<group>"; };
 		11188E89FC9B3090178637B0 /* SharedOutlookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedOutlookTests.swift; sourceTree = "<group>"; };
 		124CCDCE0B21615F50207858 /* WarnSettingsPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarnSettingsPresentationTests.swift; sourceTree = "<group>"; };
 		132DCB227847F34C77FBEF9F /* ProductionManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductionManifestTests.swift; sourceTree = "<group>"; };
@@ -705,6 +707,7 @@
 				AB110F50660A2E89580D6456 /* SetupWizardTests.swift */,
 				CFDA2181C3C57298E229D1DF /* SpacingAuditUITests.swift */,
 				75F0B8793366875E800A66C8 /* SpacingUITests.swift */,
+				0EFD0A2AE2419AA5BE482E7C /* TimelineThumbZOrderUITests.swift */,
 				8937CBAA8908C4993B3CCFC4 /* UITestLaunch.swift */,
 				2A431F0EB73E93D9F4B66FA2 /* UpdateProgressBarUITests.swift */,
 				6A4AB32A1782B11780DAA6D6 /* WarningsEnglishTests.swift */,
@@ -1785,6 +1788,7 @@
 				CFD5C7FB3570E4B7316D3CE7 /* SetupWizardTests.swift in Sources */,
 				FBAA61DC9718EA0CA2C99DE9 /* SpacingAuditUITests.swift in Sources */,
 				0181D951115E24F6649D31ED /* SpacingUITests.swift in Sources */,
+				5FB6585BE520BC588B7E409E /* TimelineThumbZOrderUITests.swift in Sources */,
 				6CA759BB4928578FA47BBF7C /* UITestLaunch.swift in Sources */,
 				619C2A71A21D529D0EE96441 /* UpdateProgressBarUITests.swift in Sources */,
 				D9337CD169B13880EAD291DE /* WarnPrivacyTextUITests.swift in Sources */,

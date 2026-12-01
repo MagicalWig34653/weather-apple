@@ -735,7 +735,9 @@ struct RadarScreen: View {
                 return TimelineNowCrossing.side(index: new, nowIndex: now) != TimelineNowCrossing.side(index: old, nowIndex: now)
             }
             .sensoryFeedback(.impact(weight: .light, intensity: 0.5), trigger: scrubStage) { old, new in old != nil && new != nil }
-            .overlay(alignment: .center) {
+            // Build 65: BEHIND the slider (was `.overlay`, which drew the line, "Now" tick and hole marks over the glass thumb:
+            // TestFlight feedback iPad iOS 26.7.1). The thumb must always be in front; UI test `TimelineThumbZOrderUITests`.
+            .background(alignment: .center) {
                 // Same horizontal extent as the slider track (inset by half the thumb); sits a constant 4 pt under the 4 pt track.
                 // "Now" marker where the thumb centre is.
                 GeometryReader { geometry in
