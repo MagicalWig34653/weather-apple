@@ -99,7 +99,7 @@ final class ReleaseRestUITests: XCTestCase {
 
     // MARK: Build-63-Folgepunkte (Karte 6E31FF1D)
 
-    /// Rain Europe source line (stub with the production wording, attribution ends with a period) and forest line.
+    /// The stub uses the production wording for rain Europe and the two Meteosat layers.
     private func followUpLines(_ language: UITestLaunch.Language, _ appearance: XCUIDevice.Appearance, _ tag: String) {
         let de = language == .german
         let app = UITestLaunch.app(language: language, extra: UITestLaunch.setAppearance(appearance, extra: ["-UITestLayers", "all"]))
@@ -110,12 +110,34 @@ final class ReleaseRestUITests: XCTestCase {
         scroll(app, to: europe)
         shot("quellzeile-europa-\(tag)")
         let europeLabel = europe.label
+        let clouds = app.descendants(matching: .any)["layer-source-clouds"]
+        scroll(app, to: clouds)
+        XCTAssertTrue(clouds.exists && clouds.isHittable, tag)
+        shot("quellzeile-wolken-\(tag)")
+        let cloudsLabel = clouds.label
+        let sun = app.descendants(matching: .any)["layer-source-cloudmask"]
+        scroll(app, to: sun)
+        XCTAssertTrue(sun.exists && sun.isHittable, tag)
+        shot("quellzeile-sonne-\(tag)")
+        let sunLabel = sun.label
         let forest = app.descendants(matching: .any)["layer-source-worldcover"]
         scroll(app, to: forest)
         XCTAssertTrue(forest.exists, tag)
         shot("waldzeile-\(tag)")
-        XCTAssertTrue(europeLabel.contains("eingefärbt. Daten umprojiziert und eingefärbt."), "\(tag): \(europeLabel)")
+        continueAfterFailure = true
+        XCTAssertEqual(europeLabel.components(separatedBy: "umprojiziert").count - 1, 1, "\(tag): \(europeLabel)")
+        XCTAssertTrue(europeLabel.contains("CC BY 4.0, Quelle: MeteoGate."), "\(tag): \(europeLabel)")
+        XCTAssertTrue(europeLabel.contains("DBZH), Daten umprojiziert, gefiltert und eingefärbt."), "\(tag): \(europeLabel)")
         XCTAssertFalse(europeLabel.contains(".."), "\(tag): \(europeLabel)")
+        let credit = "Contains modified EUMETSAT Meteosat data 2026."
+        XCTAssertTrue(cloudsLabel.contains(credit), "\(tag): \(cloudsLabel)")
+        XCTAssertTrue(sunLabel.contains(credit), "\(tag): \(sunLabel)")
+        XCTAssertTrue(cloudsLabel.contains(de ? "verlustbehaftet komprimiert (WebP)." : "compressed with loss (WebP)."), "\(tag): \(cloudsLabel)")
+        XCTAssertTrue(sunLabel.contains(de ? "(WebP, verlustfrei)." : "(lossless WebP)."), "\(tag): \(sunLabel)")
+        if !de {
+            XCTAssertFalse(cloudsLabel.contains("Datenbasis:"), "\(tag): \(cloudsLabel)")
+            XCTAssertFalse(sunLabel.contains("Datenbasis:"), "\(tag): \(sunLabel)")
+        }
         XCTAssertTrue(forest.label.hasSuffix(de ? "eigene Färbung." : "own colouring."), "\(tag): \(forest.label)")
         XCTAssertFalse(forest.label.contains("Faerbung"), "\(tag): \(forest.label)")
         assertAppearance(appearance, tag)

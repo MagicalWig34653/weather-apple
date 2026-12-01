@@ -19,9 +19,8 @@ extension RadarLayerStore {
     private nonisolated static func allLayerEntries() -> [String: (title: String, notice: String, extra: [String: Any])] {
         let dwd = "Datenbasis: Deutscher Wetterdienst"
         return [
-            "radar_eu": ("Regenradar Europa (OPERA)", "Daten umprojiziert und eingefärbt",
-                         ["kind": "observation", "step": 300.0,
-                          // Wording of the production manifest (20.11.): it already ends with a period.
+            "radar_eu": ("Regenradar Europa (OPERA)", "Datenbasis: EUMETNET OPERA (CIRRUS, DBZH), Daten umprojiziert, gefiltert und eingefärbt",
+                         ["kind": "observation", "step": 300.0, "source": "opera",
                           "attribution": "Radardaten Europa: EUMETNET OPERA (CIRRUS), CC BY 4.0, Quelle: MeteoGate; umprojiziert und eingefärbt."]),
             // World map like the backend of PR #2 (2048 x 995, 60° S to 70° N, 10 min, observation only).
             "radar_world": ("Regenradar Welt (NOAA RRQPE)", "Datenbasis: NOAA Enterprise Rainfall Rate (RRQPE, Blend), Daten umprojiziert, gefiltert und eingefärbt; aus Satellitendaten geschätzt",
@@ -32,9 +31,9 @@ extension RadarLayerStore {
             "pressure": ("Luftdruck Deutschland", "\(dwd) (ICON), Isobaren berechnet", [:]),
             "pressure_eu": ("Luftdruck Europa", "\(dwd) (ICON), Isobaren berechnet", [:]),
             "lightning": ("Blitze", "\(dwd) (NowCastMIX), bildlich wiedergegeben", ["kind": "observation", "step": 300.0]),
-            "clouds": ("Wolken (Satellit)", "Daten: EUMETSAT, bildlich wiedergegeben", ["kind": "observation", "step": 600.0,
+            "clouds": ("Wolken (Satellit)", "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten, reprojiziert und verlustbehaftet komprimiert (WebP)", ["kind": "observation", "step": 600.0,
                           "attribution": "Contains modified EUMETSAT Meteosat data 2026"]),
-            "cloudmask": ("Sonne (Wolkenmaske)", "Daten: EUMETSAT, bildlich wiedergegeben", ["kind": "observation", "step": 900.0,
+            "cloudmask": ("Sonne (Wolkenmaske)", "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (WebP, verlustfrei)", ["kind": "observation", "step": 900.0,
                           "attribution": "Contains modified EUMETSAT Meteosat data 2026"]),
             "temperature": ("Temperatur 2 m (ICON-D2)", "\(dwd) (ICON-D2), Lufttemperatur 2 m bildlich wiedergegeben",
                             ["source": "icon_d2", "scale": "t2m-d2-v1"]),
