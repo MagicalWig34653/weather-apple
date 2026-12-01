@@ -19,21 +19,34 @@ final class TimelineThumbZOrderUITests: XCTestCase {
 
     func testThumbIsInFrontOfLineLight() throws { try run(.light, "hell") }
     func testThumbIsInFrontOfLineDark() throws { try run(.dark, "dunkel") }
+    /// Same measurement against the real services (read-only GETs: Showers radar cache, no stub): real timeline with real data holes.
+    func testThumbIsInFrontOfLineRealServicesLight() throws { try run(.light, "echt-hell", real: true) }
+    func testThumbIsInFrontOfLineRealServicesDark() throws { try run(.dark, "echt-dunkel", real: true) }
 
-    private func run(_ appearance: XCUIDevice.Appearance, _ suffix: String) throws {
-        let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: [
-            "-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestRadarHistoryHours", "48", "-radarPastHours", "48"]))
+    private func run(_ appearance: XCUIDevice.Appearance, _ suffix: String, real: Bool = false) throws {
+        let stub = ["-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestRadarHistoryHours", "48", "-radarPastHours", "48"]
+        let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: real ? ["-UITestResetForecast"] : stub))
         app.launch()
+        defer { app.terminate() }
         let slider = app.sliders["radar-timeline"]
-        XCTAssertTrue(slider.waitForExistence(timeout: 30))
-        sleep(2)
+        guard slider.waitForExistence(timeout: real ? 60 : 30) else {
+            if real { throw XCTSkip("no radar timeline from the real services within 60 s (network?)") }
+            return XCTFail("timeline slider missing")
+        }
+        sleep(real ? 5 : 2)
         if appearance == .dark { XCTAssertLessThan(UITestLaunch.meanLuminance(app.screenshot().image), 0.45, "dark run shows a light screen") }
 
-        // Thumb to 30 % of the track by a tap (the slider jumps to the touched slot), then let the lift animation end.
+        // Thumb to 30 % and to 92 % of the track by a tap (the slider jumps to the touched slot), then let the lift animation end.
+        for (name, position) in [("", 0.30), ("-ende", 0.92)] {
+            measure(app, slider: slider, position: CGFloat(position), suffix: suffix, name: name)
+        }
+    }
+
+    private func measure(_ app: XCUIApplication, slider: XCUIElement, position: CGFloat, suffix: String, name: String) {
         let frame = slider.frame
         let inset: CGFloat = 10 + 20   // card padding + half thumb
         let track = frame.width - 2 * inset
-        let thumbX = frame.minX + inset + 0.30 * track
+        let thumbX = frame.minX + inset + position * track
         slider.coordinate(withNormalizedOffset: CGVector(dx: (thumbX - frame.minX) / frame.width, dy: 0.5)).tap()
         sleep(2)
 
@@ -43,19 +56,20 @@ final class TimelineThumbZOrderUITests: XCTestCase {
         // The tap quantises to a slot (a few points), so measure only the middle of the 40 pt thumb.
         let inside = (-8...8).map { thumbX + CGFloat($0) }
         let insideDiffs = inside.compactMap { x in contrast(image, x: x, lineY: lineY, centerY: centerY, probe: 4) }
-        let outsideX: [CGFloat] = [frame.minX + inset + 0.08 * track, frame.minX + inset + 0.62 * track]
+        // Control points far from the thumb, on the line.
+        let outsideX = [0.08, 0.62].map { frame.minX + inset + (abs(CGFloat($0) - position) < 0.2 ? 0.45 : CGFloat($0)) * track }
         let outsideDiffs = outsideX.compactMap { x in contrast(image, x: x, lineY: lineY, centerY: centerY, probe: 4) }
         let thumbWorst = insideDiffs.max() ?? -1
         let lineBest = outsideDiffs.max() ?? -1
         let measured = "Linie neben dem Knopf (Gegenprobe) \(lineBest), Linie im Knopf (schlechtester Wert) \(thumbWorst), Zeilen \(insideDiffs.count)/\(outsideDiffs.count)"
         let size = app.windows.firstMatch.frame.size
         let device = "\(Int(size.width))x\(Int(size.height))"
-        note("messung-\(device)-\(suffix)", measured)
-        save(image, crop: frame, name: "\(device)-\(suffix)")
+        note("messung-\(device)-\(suffix)\(name)", measured)
+        save(image, crop: frame, name: "\(device)-\(suffix)\(name)")
 
         XCTAssertFalse(insideDiffs.isEmpty, "no pixels measured in the thumb")
-        XCTAssertGreaterThan(lineBest, 60, "control: the line next to the thumb must be drawn and clearly differ from its surroundings (\(suffix))")
-        XCTAssertLessThan(thumbWorst, 40, "the line shows through / over the thumb: the thumb must be in front of the line (\(suffix), diff \(thumbWorst))")
+        XCTAssertGreaterThan(lineBest, 60, "control: the line next to the thumb must be drawn and clearly differ from its surroundings (\(suffix)\(name))")
+        XCTAssertLessThan(thumbWorst, 40, "the line shows through / over the thumb: the thumb must be in front of the line (\(suffix)\(name), diff \(thumbWorst))")
     }
 
     /// Largest channel difference (0...255) between the pixel in the line row and the rows `probe` pt above and below it.

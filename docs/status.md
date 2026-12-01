@@ -3,6 +3,7 @@
 **1.12.2026, Zeit-Regler: Knopf liegt wieder vor der Linie (Karte 25028C89; TestFlight-Rückmeldung iPad iOS 26.7.1; Auftrag Brain f-465abcf6).**
 - **Ursache:** Die 2-pt-Linie Vergangenheit/Zukunft samt Jetzt-Marke und Lückenmarken lag als `.overlay` über `TimelineScrubSlider` (`RadarScreen.timeSlider`) und damit vor der Glas-Pille. Jetzt `.background`: der Knopf liegt vorn.
 - **Rot zuerst:** neuer UI-Test `TimelineThumbZOrderUITests` (Pixelmessung am Screenshot: Zeile der Linie im Knopf gegen Zeilen darüber/darunter, dazu Gegenprobe neben dem Knopf). Alt-Code rot: iPhone hell 203 / dunkel 162, iPad hell 223 / dunkel 148 (Grenze 40). Nach Fix grün: iPhone 11/11, iPad 11/10, Gegenprobe über 180.
+- **Erweitert** um zweite Reglerposition (92 %) und Läufe gegen die echten Dienste (nur lesende GETs, Radar-Cache Produktion): alle vier Tests auf dem Alt-Code rot (acht Messungen 144 bis 255), mit Fix grün (iPhone höchstens 21, iPad höchstens 30; Gegenprobe über 180).
 - **Geprüft** (`b64-sim` iPhone 18 Pro, iPad-Simulator `SN Shots iPad 13`, iOS 27.0, `CODE_SIGNING_ALLOWED=NO`, `sparsam`, `sim-sperre`): `WeatherTests` 908 Tests, 0 Fehler; `check_l10n.sh` Exit 0. Bilder vorher/nachher (hell/dunkel, iPhone/iPad) angesehen. Nicht geprüft: echtes iPad mit iOS 26.7.1 (Simulator ist iOS 27.0), übrige UI-Klassen.
 - **Belege:** Orchestrator `runtime/nachweise/showers-schieberegler/` (Bilder, `logs/`).
 
