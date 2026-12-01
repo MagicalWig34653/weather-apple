@@ -179,7 +179,7 @@ struct InformationSheet: View {
             if let manifest = store.layers.snapshot(layer).manifest {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(layer.title).font(.subheadline.weight(.semibold))
-                    Text(SourceSentence.join(manifest.attribution, manifest.modificationNotice))
+                    Text(manifest.sourceLine)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("layer-source-\(layer.rawValue)")
@@ -258,6 +258,29 @@ struct InformationSheet: View {
 /// Source line of a layer from manifest texts: every part becomes one sentence. Server texts may already end with a
 /// period (rain Europe since 20.11.); then none is added, so the line never shows "..".
 enum SourceSentence {
+    /// The current backend sends these notices in German for both request languages. Match only known
+    /// wording so new or already localized notices retain the text supplied by the data provider.
+    static func layer(_ layer: RadarLayer, attribution: String, notice: String, bundle: Bundle = .main) -> String {
+        let serverNotice = notice.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch (layer, serverNotice) {
+        case (.radarEU, "Datenbasis: EUMETNET OPERA (CIRRUS, DBZH), Daten umprojiziert, gefiltert und eingefärbt"):
+            let credit = attribution.trimmingCharacters(in: .whitespacesAndNewlines)
+            let duplicate = "; umprojiziert und eingefärbt."
+            if credit.hasSuffix(duplicate), credit.count > duplicate.count {
+                return join(String(credit.dropLast(duplicate.count)), serverNotice)
+            }
+        case (.clouds, "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten, reprojiziert und verlustbehaftet komprimiert (WebP)"):
+            return join(attribution, NSLocalizedString("SOURCE_NOTICE_METEOSAT_CLOUDS", bundle: bundle, value: serverNotice, comment: "Cloud satellite image processing"))
+        case (.cloudmask, "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (WebP, verlustfrei)"):
+            return join(attribution, NSLocalizedString("SOURCE_NOTICE_METEOSAT_MASK", bundle: bundle, value: serverNotice, comment: "Sun cloud mask processing"))
+        case (.cloudmaskVis, "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (Graustufen, WebP, verlustfrei)"):
+            return join(attribution, NSLocalizedString("SOURCE_NOTICE_METEOSAT_VISIBLE", bundle: bundle, value: serverNotice, comment: "Sun visible channel processing"))
+        default:
+            break
+        }
+        return join(attribution, notice)
+    }
+
     static func join(_ parts: String...) -> String {
         parts.map { part in
             let text = part.trimmingCharacters(in: .whitespacesAndNewlines)

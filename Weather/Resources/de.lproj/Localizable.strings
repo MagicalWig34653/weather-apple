@@ -461,6 +461,9 @@
 "INFO_PRIVACY_BETA" = "Prognosen können abweichen. Bei fehlenden oder veralteten Daten gibt die App keine aktuelle Aussage.";
 "INFO_SUPPORT_FOOTER" = "Showers";
 "INFO_LAYER_SOURCES_NOTE" = "Die Ebenen Regen Europa und Welt, Luftdruck, Blitze, Wolken, Sonne, Temperatur und Feuchtigkeit liefert der Showers-Radar-Dienst. Sind sie dort nicht verfügbar, sind sie ausgegraut. Ein Direktabruf beim DWD ist dafür nicht vorgesehen.";
+"SOURCE_NOTICE_METEOSAT_CLOUDS" = "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten, reprojiziert und verlustbehaftet komprimiert (WebP)";
+"SOURCE_NOTICE_METEOSAT_MASK" = "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (WebP, verlustfrei)";
+"SOURCE_NOTICE_METEOSAT_VISIBLE" = "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (Graustufen, WebP, verlustfrei)";
 "INFO_PAST_UNAVAILABLE_HINT" = "Derzeit nicht verfügbar";
 "INFO_PAST_FOOTER_BASE" = "Wie weit die Zeitleiste in die Vergangenheit reicht. Mehr Vergangenheit lädt mehr Bilder (Datenvolumen).";
 "INFO_PAST_FOOTER_DIRECT" = "Beim Abruf direkt vom DWD ist nur 1 Stunde Vergangenheit verfügbar.";

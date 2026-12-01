@@ -289,6 +289,7 @@ struct RadarLayerManifest: Equatable, Sendable {
 
     var attribution: String { backend.attribution }
     var modificationNotice: String { backend.modificationNotice }
+    var sourceLine: String { SourceSentence.layer(layer, attribution: attribution, notice: modificationNotice) }
     var slots: [RadarManifest.Slot] { backend.slots }
     var radarAttribution: RadarAttribution { RadarAttribution(attribution: attribution, modificationNotice: modificationNotice) }
 

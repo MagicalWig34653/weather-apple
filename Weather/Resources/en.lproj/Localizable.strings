@@ -461,6 +461,9 @@
 "INFO_PRIVACY_BETA" = "Forecasts may deviate. If data is missing or outdated, the app makes no up-to-date statement.";
 "INFO_SUPPORT_FOOTER" = "Showers";
 "INFO_LAYER_SOURCES_NOTE" = "The Showers radar service provides the rain layers Europe and world, pressure, lightning, clouds, sun, temperature and humidity. If they are not available there, they are greyed out. There is no direct retrieval from the DWD for them.";
+"SOURCE_NOTICE_METEOSAT_CLOUDS" = "Data source: EUMETSAT Meteosat (EUMETView), image cropped, reprojected and compressed (lossy WebP)";
+"SOURCE_NOTICE_METEOSAT_MASK" = "Data source: EUMETSAT Meteosat (EUMETView), image cropped and reprojected (lossless WebP)";
+"SOURCE_NOTICE_METEOSAT_VISIBLE" = "Data source: EUMETSAT Meteosat (EUMETView), image cropped and reprojected (greyscale, lossless WebP)";
 "INFO_PAST_UNAVAILABLE_HINT" = "Currently unavailable";
 "INFO_PAST_FOOTER_BASE" = "How far back the timeline reaches. More history loads more images (data usage).";
 "INFO_PAST_FOOTER_DIRECT" = "When fetching directly from the DWD, only 1 hour of history is available.";

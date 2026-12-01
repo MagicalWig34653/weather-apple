@@ -21,3 +21,9 @@ Weather/Intelligence/ForecastInterpretation.swift::Ein oder zwei unterschiedlich
 WeatherWidgets/LiveActivity/RainLiveActivity.swift::Lock Screen Umkreis
 WeatherWidgets/LiveActivity/RainLiveActivity.swift::Island expanded Umkreis
 WeatherWidgets/LiveActivity/RainLiveActivity.swift::Island compact Umkreis
+# Verbatim server text matched before localizing or removing a redundant phrase.
+Weather/Views/InformationSheet.swift::Datenbasis: EUMETNET OPERA (CIRRUS, DBZH), Daten umprojiziert, gefiltert und eingefärbt
+Weather/Views/InformationSheet.swift::; umprojiziert und eingefärbt.
+Weather/Views/InformationSheet.swift::Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten, reprojiziert und verlustbehaftet komprimiert (WebP)
+Weather/Views/InformationSheet.swift::Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (WebP, verlustfrei)
+Weather/Views/InformationSheet.swift::Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (Graustufen, WebP, verlustfrei)

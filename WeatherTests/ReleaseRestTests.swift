@@ -100,6 +100,26 @@ final class ReleaseRestTests: XCTestCase {
                        "Quelle: Deutscher Wetterdienst. Datenbasis: Deutscher Wetterdienst.")
     }
 
+    func testVisibleSunChannelKeepsAttributionAndLocalizesProcessingDetails() throws {
+        let attribution = "Contains modified EUMETSAT Meteosat data 2026"
+        let notice = "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (Graustufen, WebP, verlustfrei)"
+        XCTAssertEqual(SourceSentence.layer(.cloudmaskVis, attribution: attribution, notice: notice, bundle: try lproj("de")),
+                       "\(attribution). \(notice).")
+        XCTAssertEqual(SourceSentence.layer(.cloudmaskVis, attribution: attribution, notice: notice, bundle: try lproj("en")),
+                       "\(attribution). Data source: EUMETSAT Meteosat (EUMETView), image cropped and reprojected (greyscale, lossless WebP).")
+    }
+
+    func testLayerSourceLinePreservesUnknownOrAlreadyLocalizedNotices() {
+        let attribution = "Contains modified EUMETSAT Meteosat data 2027"
+        let notice = "RGB image with calibrated brightness"
+        XCTAssertEqual(SourceSentence.layer(.clouds, attribution: attribution, notice: notice), "\(attribution). \(notice).")
+
+        let operaCredit = "Quelle: MeteoGate; umprojiziert und eingefärbt."
+        let operaNotice = "Daten für das Display skaliert"
+        XCTAssertEqual(SourceSentence.layer(.radarEU, attribution: operaCredit, notice: operaNotice),
+                       "\(operaCredit) \(operaNotice).")
+    }
+
     /// Forest line: "Färbung" with umlaut in German, an English notice in English (the JSON holds the German original).
     func testForestNoticeIsSpelledRightInGermanAndEnglish() throws {
         let info = try XCTUnwrap(ForestInfo.bundled)

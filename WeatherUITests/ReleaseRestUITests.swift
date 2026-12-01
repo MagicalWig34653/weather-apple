@@ -132,7 +132,7 @@ final class ReleaseRestUITests: XCTestCase {
         let credit = "Contains modified EUMETSAT Meteosat data 2026."
         XCTAssertTrue(cloudsLabel.contains(credit), "\(tag): \(cloudsLabel)")
         XCTAssertTrue(sunLabel.contains(credit), "\(tag): \(sunLabel)")
-        XCTAssertTrue(cloudsLabel.contains(de ? "verlustbehaftet komprimiert (WebP)." : "compressed with loss (WebP)."), "\(tag): \(cloudsLabel)")
+        XCTAssertTrue(cloudsLabel.contains(de ? "verlustbehaftet komprimiert (WebP)." : "compressed (lossy WebP)."), "\(tag): \(cloudsLabel)")
         XCTAssertTrue(sunLabel.contains(de ? "(WebP, verlustfrei)." : "(lossless WebP)."), "\(tag): \(sunLabel)")
         if !de {
             XCTAssertFalse(cloudsLabel.contains("Datenbasis:"), "\(tag): \(cloudsLabel)")
@@ -182,11 +182,19 @@ final class ReleaseRestUITests: XCTestCase {
         let app = UITestLaunch.app(language: .english, extra: UITestLaunch.setAppearance(appearance, extra: []))
         app.launch()
         openInfoPage(app, "sources", german: false)
-        for layer in ["radar_eu", "radar_world", "clouds"] {   // order of the list: it only scrolls down
+        for layer in ["radar_eu", "radar_world", "clouds", "cloudmask"] {   // order of the list: it only scrolls down
             let line = app.descendants(matching: .any)["layer-source-\(layer)"]
             for _ in 0..<10 where !(line.waitForExistence(timeout: 2) && line.isHittable) { app.swipeUp() }
             XCTAssertTrue(line.exists, "\(layer): source line from the production manifest (\(tag))")
-            print("RELEASE_REST production \(tag) \(layer): \(line.label)")
+            let label = line.label
+            print("RELEASE_REST production \(tag) \(layer): \(label)")
+            if layer == "radar_eu" {
+                XCTAssertEqual(label.components(separatedBy: "umprojiziert").count - 1, 1, label)
+            }
+            if layer == "clouds" || layer == "cloudmask" {
+                XCTAssertTrue(label.contains("Contains modified EUMETSAT Meteosat data"), label)
+                XCTAssertFalse(label.contains("Datenbasis:"), label)
+            }
             shot("produktion-quellzeile-\(layer)-\(tag)")
         }
         let last = app.descendants(matching: .any).matching(identifier: "source-link-nodd").firstMatch
