@@ -5,7 +5,8 @@
 - **Rot zuerst:** neuer UI-Test `TimelineThumbZOrderUITests` (Pixelmessung am Screenshot: Zeile der Linie im Knopf gegen Zeilen darüber/darunter, dazu Gegenprobe neben dem Knopf). Alt-Code rot: iPhone hell 203 / dunkel 162, iPad hell 223 / dunkel 148 (Grenze 40). Nach Fix grün: iPhone 11/11, iPad 11/10, Gegenprobe über 180.
 - **Erweitert** um zweite Reglerposition (92 %) und Läufe gegen die echten Dienste (nur lesende GETs, Radar-Cache Produktion): alle vier Tests auf dem Alt-Code rot (acht Messungen 144 bis 255), mit Fix grün (iPhone höchstens 21, iPad höchstens 30; Gegenprobe über 180).
 - **Geprüft** (`b64-sim` iPhone 18 Pro, iPad-Simulator `SN Shots iPad 13`, iOS 27.0, `CODE_SIGNING_ALLOWED=NO`, `sparsam`, `sim-sperre`): `WeatherTests` 908 Tests, 0 Fehler; `check_l10n.sh` Exit 0. Bilder vorher/nachher (hell/dunkel, iPhone/iPad) angesehen. Nicht geprüft: echtes iPad mit iOS 26.7.1 (Simulator ist iOS 27.0), übrige UI-Klassen.
-- **Belege:** Orchestrator `runtime/nachweise/showers-schieberegler/` (Bilder, `logs/`).
+- **TestFlight 0.1.1 (65)** am 1.12. um 23:39 Uhr über das freigegebene Upload-Tor angenommen (Archiv aus sauberem Worktree auf `a917f4dcd4993ddd3ca7e12acfce97bfb00eceb5`, 65 in fünf Bundles, Codesign ok, keine Testhaken, `Upload succeeded`, `EXPORT SUCCEEDED`). App Store Connect: `VALID` (23:42), `usesNonExemptEncryption=false`, intern `IN_BETA_TESTING` für „ich + papa“, extern `READY_FOR_BETA_SUBMISSION` (nichts eingereicht), „Was testen“ de-DE gesetzt und wortgleich zurückgelesen. Prerelease: github.com/MagicalWig34653/weather-apple/releases/tag/testflight-0.1.1-65. Installation auf einem echten iPad mit iOS 26 nicht geprüft.
+- **Belege:** Orchestrator `runtime/nachweise/showers-schieberegler/` (Bilder, `logs/`, `archiv-pruefung.txt`, `asc-*-65.json`, `showers-65.json`).
 
 **1.12.2026, Datenquellen für Regenradar Europa und Meteosat korrigiert (Build 64, Quellstand `b2cbde8`).**
 
