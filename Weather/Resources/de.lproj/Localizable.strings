@@ -464,6 +464,15 @@
 "SOURCE_NOTICE_METEOSAT_CLOUDS" = "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten, reprojiziert und verlustbehaftet komprimiert (WebP)";
 "SOURCE_NOTICE_METEOSAT_MASK" = "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (WebP, verlustfrei)";
 "SOURCE_NOTICE_METEOSAT_VISIBLE" = "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (Graustufen, WebP, verlustfrei)";
+"SOURCE_ATTRIBUTION_OPERA" = "Radardaten Europa: EUMETNET OPERA (CIRRUS), CC BY 4.0, Quelle: MeteoGate";
+"SOURCE_NOTICE_OPERA" = "Datenbasis: EUMETNET OPERA (CIRRUS, DBZH), Daten umprojiziert, gefiltert und eingefärbt";
+"SOURCE_ATTRIBUTION_NOAA" = "Quelle: NOAA, von Showers verarbeitet; aus Satellitendaten geschätzt, ungenauer";
+"SOURCE_NOTICE_NOAA" = "Datenbasis: NOAA Enterprise Rainfall Rate (RRQPE, Blend), Daten umprojiziert, gefiltert und eingefärbt; aus Satellitendaten geschätzt";
+"SOURCE_NOTICE_DWD_MODEL" = "Datenbasis: Deutscher Wetterdienst (%1$@), %2$@ bildlich wiedergegeben";
+"SOURCE_FIELD_ISOBARS" = "Isobaren";
+"SOURCE_FIELD_TEMPERATURE" = "Lufttemperatur 2 m";
+"SOURCE_FIELD_DEWPOINT" = "Taupunkt 2 m";
+"SOURCE_FIELD_HUMIDITY" = "relative Feuchte 2 m";
 "INFO_PAST_UNAVAILABLE_HINT" = "Derzeit nicht verfügbar";
 "INFO_PAST_FOOTER_BASE" = "Wie weit die Zeitleiste in die Vergangenheit reicht. Mehr Vergangenheit lädt mehr Bilder (Datenvolumen).";
 "INFO_PAST_FOOTER_DIRECT" = "Beim Abruf direkt vom DWD ist nur 1 Stunde Vergangenheit verfügbar.";
@@ -473,7 +482,7 @@
 "INFO_PAST_OPTION_DEFAULT" = "%@ (Standard)";
 "INFO_PAST_FOOTER_LAYER" = "Diese Karte reicht derzeit höchstens %@ zurück.";
 "INFO_MODEL_ICON" = "Temperatur-, Taupunkt- und Feuchtekarten: DWD ICON-D2/ICON-EU Modelldaten (CC BY 4.0, Quelle: Deutscher Wetterdienst), bildlich wiedergegeben und aufbereitet (verändert). Modellprognosen, keine Messwerte.";
-"INFO_MODEL_FOREST" = "Optionale Waldfläche: %1$@ (CC BY 4.0); %2$@.";
+"INFO_MODEL_FOREST" = "Optionale Waldfläche: %1$@ (CC BY 4.0). %2$@.";
 "FOREST_MODIFICATION_NOTICE" = "Auf ca. 550 m gemittelter und in 4 Stufen gerundeter Waldanteil, eigene Färbung";
 "SITE_PRIVACY_TITLE" = "Datenschutzerklärung";
 "SITE_SUPPORT_TITLE" = "Support";

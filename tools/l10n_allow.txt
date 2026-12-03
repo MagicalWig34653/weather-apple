@@ -27,3 +27,8 @@ Weather/Views/InformationSheet.swift::; umprojiziert und eingefärbt.
 Weather/Views/InformationSheet.swift::Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten, reprojiziert und verlustbehaftet komprimiert (WebP)
 Weather/Views/InformationSheet.swift::Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (WebP, verlustfrei)
 Weather/Views/InformationSheet.swift::Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (Graustufen, WebP, verlustfrei)
+# Karte 7FB1B3EF: weitere deutsche Servertexte, nur als Vergleichswert fuer ServerSourceText (Anzeige ueber Schluessel).
+Weather/Views/InformationSheet.swift::Quelle: Deutscher Wetterdienst
+Weather/Views/InformationSheet.swift::Radardaten Europa: EUMETNET OPERA (CIRRUS), CC BY 4.0, Quelle: MeteoGate
+Weather/Views/InformationSheet.swift::Quelle: NOAA, von Showers verarbeitet; aus Satellitendaten geschätzt, ungenauer
+Weather/Views/InformationSheet.swift::Datenbasis: NOAA Enterprise Rainfall Rate (RRQPE, Blend), Daten umprojiziert, gefiltert und eingefärbt; aus Satellitendaten geschätzt

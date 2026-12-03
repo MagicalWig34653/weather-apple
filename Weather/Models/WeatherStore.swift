@@ -24,8 +24,10 @@ struct RadarAttribution: Equatable, Sendable {
     init(_ manifest: RadarManifest) {
         self.init(attribution: manifest.attribution, modificationNotice: manifest.modificationNotice)
     }
+    /// For display: the server texts in the app language (they arrive in German, `ServerSourceText`).
     static func localized(attribution: String, notice: String, bundle: Bundle = .main) -> RadarAttribution {
-        RadarAttribution(attribution: attribution, modificationNotice: notice)
+        RadarAttribution(attribution: ServerSourceText.localized(attribution, bundle: bundle),
+                         modificationNotice: ServerSourceText.localized(notice, bundle: bundle))
     }
 }
 

@@ -464,6 +464,15 @@
 "SOURCE_NOTICE_METEOSAT_CLOUDS" = "Data source: EUMETSAT Meteosat (EUMETView), image cropped, reprojected and compressed (lossy WebP)";
 "SOURCE_NOTICE_METEOSAT_MASK" = "Data source: EUMETSAT Meteosat (EUMETView), image cropped and reprojected (lossless WebP)";
 "SOURCE_NOTICE_METEOSAT_VISIBLE" = "Data source: EUMETSAT Meteosat (EUMETView), image cropped and reprojected (greyscale, lossless WebP)";
+"SOURCE_ATTRIBUTION_OPERA" = "Radar data Europe: EUMETNET OPERA (CIRRUS), CC BY 4.0, Source: MeteoGate";
+"SOURCE_NOTICE_OPERA" = "Data source: EUMETNET OPERA (CIRRUS, DBZH), data reprojected, filtered and coloured";
+"SOURCE_ATTRIBUTION_NOAA" = "Source: NOAA, processed by Showers; estimated from satellite data, less accurate";
+"SOURCE_NOTICE_NOAA" = "Data source: NOAA Enterprise Rainfall Rate (RRQPE, Blend), data reprojected, filtered and coloured; estimated from satellite data";
+"SOURCE_NOTICE_DWD_MODEL" = "Data source: Deutscher Wetterdienst (%1$@), %2$@ shown as images";
+"SOURCE_FIELD_ISOBARS" = "isobars";
+"SOURCE_FIELD_TEMPERATURE" = "2 m air temperature";
+"SOURCE_FIELD_DEWPOINT" = "2 m dew point";
+"SOURCE_FIELD_HUMIDITY" = "2 m relative humidity";
 "INFO_PAST_UNAVAILABLE_HINT" = "Currently unavailable";
 "INFO_PAST_FOOTER_BASE" = "How far back the timeline reaches. More history loads more images (data usage).";
 "INFO_PAST_FOOTER_DIRECT" = "When fetching directly from the DWD, only 1 hour of history is available.";
@@ -473,7 +482,7 @@
 "INFO_PAST_OPTION_DEFAULT" = "%@ (default)";
 "INFO_PAST_FOOTER_LAYER" = "This map currently reaches back at most %@.";
 "INFO_MODEL_ICON" = "Temperature, dew point and humidity maps: DWD ICON-D2/ICON-EU model data (CC BY 4.0, Source: Deutscher Wetterdienst), rendered as images and processed (modified). Model forecasts, not measurements.";
-"INFO_MODEL_FOREST" = "Optional forest cover: %1$@ (CC BY 4.0); %2$@.";
+"INFO_MODEL_FOREST" = "Optional forest cover: %1$@ (CC BY 4.0). %2$@.";
 "FOREST_MODIFICATION_NOTICE" = "Forest share averaged to about 550 m and rounded to 4 levels, own colouring";
 "SITE_PRIVACY_TITLE" = "Privacy Policy";
 "SITE_SUPPORT_TITLE" = "Support";
@@ -542,7 +551,7 @@
 "STORE_LOCATION_FAILED" = "Your location could not be determined. Please try again or search for a place.";
 "STORE_CURRENT_LOCATION" = "Current Location";
 "STORE_ATTRIBUTION" = "Source: Deutscher Wetterdienst";
-"STORE_MODIFICATION_NOTICE" = "Data basis: Deutscher Wetterdienst, raster data shown as images";
+"STORE_MODIFICATION_NOTICE" = "Data source: Deutscher Wetterdienst, raster data shown as images";
 /* L5: Widgets, Live Activity, Watch, Mitteilungstexte */
 "INFO_WIDGET_DIAG_TITLE" = "Diagnostics";
 "INFO_WIDGET_DIAG_RUN" = "Widget last refreshed: %@ (%@)";

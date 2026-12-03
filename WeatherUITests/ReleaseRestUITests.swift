@@ -125,9 +125,11 @@ final class ReleaseRestUITests: XCTestCase {
         XCTAssertTrue(forest.exists, tag)
         shot("waldzeile-\(tag)")
         continueAfterFailure = true
-        XCTAssertEqual(europeLabel.components(separatedBy: "umprojiziert").count - 1, 1, "\(tag): \(europeLabel)")
-        XCTAssertTrue(europeLabel.contains("CC BY 4.0, Quelle: MeteoGate."), "\(tag): \(europeLabel)")
-        XCTAssertTrue(europeLabel.contains("DBZH), Daten umprojiziert, gefiltert und eingefärbt."), "\(tag): \(europeLabel)")
+        // English since Karte 7FB1B3EF (the server still sends German).
+        XCTAssertEqual(europeLabel.components(separatedBy: de ? "umprojiziert" : "reprojected").count - 1, 1, "\(tag): \(europeLabel)")
+        XCTAssertTrue(europeLabel.contains(de ? "CC BY 4.0, Quelle: MeteoGate." : "CC BY 4.0, Source: MeteoGate."), "\(tag): \(europeLabel)")
+        XCTAssertTrue(europeLabel.contains(de ? "DBZH), Daten umprojiziert, gefiltert und eingefärbt." : "DBZH), data reprojected, filtered and coloured."),
+                      "\(tag): \(europeLabel)")
         XCTAssertFalse(europeLabel.contains(".."), "\(tag): \(europeLabel)")
         let credit = "Contains modified EUMETSAT Meteosat data 2026."
         XCTAssertTrue(cloudsLabel.contains(credit), "\(tag): \(cloudsLabel)")

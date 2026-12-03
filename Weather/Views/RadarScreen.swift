@@ -1116,7 +1116,7 @@ struct ForecastDetails: View {
                         ForecastInterpretationSection(forecast: forecast, hasCurrentError: store.forecastFailureConfirmed)
                         Text(NSLocalizedString("RADAR_MAP_HINT_SENTENCE", value: "Lange auf die Karte drücken, um einen Ort zu wählen.", comment: "Radar"))
                         Text(NSLocalizedString("RADAR_DETAILS_DISCLAIMER", value: "Radarprognosen beschreiben die erwartete Entwicklung. Gerade bei entstehenden oder sich auflösenden Schauern können Beginn, Ende und Intensität abweichen.", comment: "Radar"))
-                        Text(String(format: NSLocalizedString("RADAR_DETAILS_MODIFICATION", value: "%@. Niederschlagswerte der Ortsprognose umgerechnet und aufbereitet.", comment: "Radar"), store.radarAttribution.modificationNotice))
+                        Text(String(format: NSLocalizedString("RADAR_DETAILS_MODIFICATION", value: "%@. Niederschlagswerte der Ortsprognose umgerechnet und aufbereitet.", comment: "Radar"), ServerSourceText.localized(store.radarAttribution.modificationNotice)))
                             .font(.footnote).foregroundStyle(.secondary)
                     } else {
                         ContentUnavailableView(NSLocalizedString("RADAR_DETAILS_EMPTY_TITLE", value: "Keine Ortsprognose", comment: "Radar"), systemImage: "cloud.rain", description: Text(store.forecastError ?? NSLocalizedString("RADAR_DETAILS_EMPTY_HINT", value: "Bitte Wetterdaten aktualisieren.", comment: "Radar")))

@@ -132,7 +132,8 @@ struct InformationSheet: View {
 
     @ViewBuilder private var sourcesContent: some View {
                 Section(NSLocalizedString("INFO_ROW_SOURCES", value: "Datenquellen", comment: "Info")) {
-                    Text(String(format: NSLocalizedString("INFO_SOURCES_1", value: "%1$@. %2$@. Niederschlagswerte für die Ortsprognose umgerechnet und aufbereitet.", comment: "Info"), store.radarAttribution.attribution, store.radarAttribution.modificationNotice))
+                    let radar = RadarAttribution.localized(attribution: store.radarAttribution.attribution, notice: store.radarAttribution.modificationNotice)
+                    Text(String(format: NSLocalizedString("INFO_SOURCES_1", value: "%1$@. %2$@. Niederschlagswerte für die Ortsprognose umgerechnet und aufbereitet.", comment: "Info"), radar.attribution, radar.modificationNotice))
                         .accessibilityIdentifier("radar-source-dwd")
                     Text(String(format: NSLocalizedString("INFO_SOURCES_2", value: "Radarbilder aktuell: %@. Normalerweise liefert der Showers-Radar-Server die Bilder; bei Fehlern oder veralteten Daten lädt die App sie selbstständig direkt vom DWD-Kartendienst.", comment: "Info"), store.radarSource.label))
                     layerSources
@@ -259,27 +260,15 @@ struct InformationSheet: View {
 /// Source line of a layer from manifest texts: every part becomes one sentence. Server texts may already end with a
 /// period (rain Europe since 20.11.); then none is added, so the line never shows "..".
 enum SourceSentence {
-    /// The current backend sends these notices in German for both request languages. Match only known
-    /// wording so new or already localized notices retain the text supplied by the data provider.
     static func layer(_ layer: RadarLayer, attribution: String, notice: String, bundle: Bundle = .main) -> String {
+        var credit = attribution.trimmingCharacters(in: .whitespacesAndNewlines)
         let serverNotice = notice.trimmingCharacters(in: .whitespacesAndNewlines)
-        switch (layer, serverNotice) {
-        case (.radarEU, "Datenbasis: EUMETNET OPERA (CIRRUS, DBZH), Daten umprojiziert, gefiltert und eingefärbt"):
-            let credit = attribution.trimmingCharacters(in: .whitespacesAndNewlines)
-            let duplicate = "; umprojiziert und eingefärbt."
-            if credit.hasSuffix(duplicate), credit.count > duplicate.count {
-                return join(String(credit.dropLast(duplicate.count)), serverNotice)
-            }
-        case (.clouds, "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten, reprojiziert und verlustbehaftet komprimiert (WebP)"):
-            return join(attribution, NSLocalizedString("SOURCE_NOTICE_METEOSAT_CLOUDS", bundle: bundle, value: serverNotice, comment: "Cloud satellite image processing"))
-        case (.cloudmask, "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (WebP, verlustfrei)"):
-            return join(attribution, NSLocalizedString("SOURCE_NOTICE_METEOSAT_MASK", bundle: bundle, value: serverNotice, comment: "Sun cloud mask processing"))
-        case (.cloudmaskVis, "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (Graustufen, WebP, verlustfrei)"):
-            return join(attribution, NSLocalizedString("SOURCE_NOTICE_METEOSAT_VISIBLE", bundle: bundle, value: serverNotice, comment: "Sun visible channel processing"))
-        default:
-            break
+        // Rain Europe names its processing twice (credit and notice); the notice keeps the complete wording.
+        let duplicate = "; umprojiziert und eingefärbt."
+        if layer == .radarEU, serverNotice == ServerSourceText.operaNotice, credit.hasSuffix(duplicate), credit.count > duplicate.count {
+            credit = String(credit.dropLast(duplicate.count))
         }
-        return join(attribution, notice)
+        return join(ServerSourceText.localized(credit, bundle: bundle), ServerSourceText.localized(serverNotice, bundle: bundle))
     }
 
     static func join(_ parts: String...) -> String {
@@ -287,6 +276,57 @@ enum SourceSentence {
             let text = part.trimmingCharacters(in: .whitespacesAndNewlines)
             return text.last.map { ".!?…".contains($0) } == true ? text : text + "."
         }.joined(separator: " ")
+    }
+}
+
+/// The backend sends attributions and processing notices in German for both request languages (checked 3.12.2026,
+/// Karte 7FB1B3EF). Only known wording is translated; new or already localized texts keep the provider's wording.
+enum ServerSourceText {
+    static let operaNotice = "Datenbasis: EUMETNET OPERA (CIRRUS, DBZH), Daten umprojiziert, gefiltert und eingefärbt"
+
+    static func localized(_ text: String, bundle: Bundle = .main) -> String {
+        let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        switch text {
+        case "Quelle: Deutscher Wetterdienst":
+            return NSLocalizedString("STORE_ATTRIBUTION", bundle: bundle, value: text, comment: "Weather store message")
+        case "Datenbasis: Deutscher Wetterdienst, Rasterdaten bildlich wiedergegeben":
+            return NSLocalizedString("STORE_MODIFICATION_NOTICE", bundle: bundle, value: text, comment: "Weather store message")
+        case "Radardaten Europa: EUMETNET OPERA (CIRRUS), CC BY 4.0, Quelle: MeteoGate":
+            return NSLocalizedString("SOURCE_ATTRIBUTION_OPERA", bundle: bundle, value: text, comment: "Rain Europe credit")
+        case operaNotice:
+            return NSLocalizedString("SOURCE_NOTICE_OPERA", bundle: bundle, value: text, comment: "Rain Europe processing")
+        case "Quelle: NOAA, von Showers verarbeitet; aus Satellitendaten geschätzt, ungenauer":
+            return NSLocalizedString("SOURCE_ATTRIBUTION_NOAA", bundle: bundle, value: text, comment: "Rain world credit")
+        case "Datenbasis: NOAA Enterprise Rainfall Rate (RRQPE, Blend), Daten umprojiziert, gefiltert und eingefärbt; aus Satellitendaten geschätzt":
+            return NSLocalizedString("SOURCE_NOTICE_NOAA", bundle: bundle, value: text, comment: "Rain world processing")
+        case "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten, reprojiziert und verlustbehaftet komprimiert (WebP)":
+            return NSLocalizedString("SOURCE_NOTICE_METEOSAT_CLOUDS", bundle: bundle, value: text, comment: "Cloud satellite image processing")
+        case "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (WebP, verlustfrei)":
+            return NSLocalizedString("SOURCE_NOTICE_METEOSAT_MASK", bundle: bundle, value: text, comment: "Sun cloud mask processing")
+        case "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (Graustufen, WebP, verlustfrei)":
+            return NSLocalizedString("SOURCE_NOTICE_METEOSAT_VISIBLE", bundle: bundle, value: text, comment: "Sun visible channel processing")
+        default:
+            return modelNotice(text, bundle: bundle) ?? text
+        }
+    }
+
+    /// "Datenbasis: Deutscher Wetterdienst (<ICON model>), <field> bildlich wiedergegeben" (pressure, temperature, dew point, humidity).
+    private static func modelNotice(_ text: String, bundle: Bundle) -> String? {
+        let prefix = "Datenbasis: Deutscher Wetterdienst (", suffix = " bildlich wiedergegeben"
+        guard text.hasPrefix(prefix), text.hasSuffix(suffix), text.count > prefix.count + suffix.count else { return nil }
+        let body = text.dropFirst(prefix.count).dropLast(suffix.count)
+        guard let close = body.range(of: "), ") else { return nil }
+        let model = String(body[..<close.lowerBound])
+        guard model.hasPrefix("ICON"), !model.contains(" ") else { return nil }
+        let field: String
+        switch body[close.upperBound...] {
+        case "Isobaren": field = NSLocalizedString("SOURCE_FIELD_ISOBARS", bundle: bundle, value: "Isobaren", comment: "Model field in a source line")
+        case "Lufttemperatur 2 m": field = NSLocalizedString("SOURCE_FIELD_TEMPERATURE", bundle: bundle, value: "Lufttemperatur 2 m", comment: "Model field in a source line")
+        case "Taupunkt 2 m": field = NSLocalizedString("SOURCE_FIELD_DEWPOINT", bundle: bundle, value: "Taupunkt 2 m", comment: "Model field in a source line")
+        case "relative Feuchte 2 m": field = NSLocalizedString("SOURCE_FIELD_HUMIDITY", bundle: bundle, value: "relative Feuchte 2 m", comment: "Model field in a source line")
+        default: return nil
+        }
+        return String(format: NSLocalizedString("SOURCE_NOTICE_DWD_MODEL", bundle: bundle, value: "Datenbasis: Deutscher Wetterdienst (%1$@), %2$@ bildlich wiedergegeben", comment: "Model layer processing"), model, field)
     }
 }
 
@@ -322,7 +362,7 @@ enum ModelLayerSources {
         guard modelLayersAvailable else { return [] }
         var result = [Line(id: "icon", text: iconText(bundle))]
         if let forest {
-            result.append(Line(id: "worldcover", text: String(format: NSLocalizedString("INFO_MODEL_FOREST", bundle: bundle, value: "Optionale Waldfläche: %1$@ (CC BY 4.0); %2$@.", comment: "Info"), forest.attribution, forest.localizedNotice(bundle))))
+            result.append(Line(id: "worldcover", text: String(format: NSLocalizedString("INFO_MODEL_FOREST", bundle: bundle, value: "Optionale Waldfläche: %1$@ (CC BY 4.0). %2$@.", comment: "Info"), forest.attribution, forest.localizedNotice(bundle))))
         }
         return result
     }
