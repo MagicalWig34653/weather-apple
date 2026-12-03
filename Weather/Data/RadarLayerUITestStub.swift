@@ -17,7 +17,7 @@ extension RadarLayerStore {
     }
 
     private nonisolated static func allLayerEntries() -> [String: (title: String, notice: String, extra: [String: Any])] {
-        let dwd = "Datenbasis: Deutscher Wetterdienst"
+        let dwd = "Datenbasis: Deutscher Wetterdienst"   // production wording of 3.12.2026 (Karte 7FB1B3EF)
         return [
             "radar_eu": ("Regenradar Europa (OPERA)", "Datenbasis: EUMETNET OPERA (CIRRUS, DBZH), Daten umprojiziert, gefiltert und eingefärbt",
                          ["kind": "observation", "step": 300.0, "source": "opera",
@@ -28,9 +28,9 @@ extension RadarLayerStore {
                              "attribution": "Quelle: NOAA, von Showers verarbeitet; aus Satellitendaten geschätzt, ungenauer",
                              "image": ["format": "image/webp", "width": 2048, "height": 995, "projection": "EPSG:3857",
                                        "bbox": [-20037508.0, -8399738.0, 20037508.0, 11068716.0], "bbox_wgs84": [-180.0, -60.0, 180.0, 70.0]]]),
-            "pressure": ("Luftdruck Deutschland", "\(dwd) (ICON), Isobaren berechnet", [:]),
-            "pressure_eu": ("Luftdruck Europa", "\(dwd) (ICON), Isobaren berechnet", [:]),
-            "lightning": ("Blitze", "\(dwd) (NowCastMIX), bildlich wiedergegeben", ["kind": "observation", "step": 300.0]),
+            "pressure": ("Luftdruck Deutschland", "\(dwd) (ICON), Isobaren bildlich wiedergegeben", [:]),
+            "pressure_eu": ("Luftdruck Europa", "\(dwd) (ICON), Isobaren bildlich wiedergegeben", [:]),
+            "lightning": ("Blitze", "\(dwd), Rasterdaten bildlich wiedergegeben", ["kind": "observation", "step": 300.0]),
             "clouds": ("Wolken (Satellit)", "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten, reprojiziert und verlustbehaftet komprimiert (WebP)", ["kind": "observation", "step": 600.0,
                           "attribution": "Contains modified EUMETSAT Meteosat data 2026"]),
             "cloudmask": ("Sonne (Wolkenmaske)", "Datenbasis: EUMETSAT Meteosat (EUMETView), Bild ausgeschnitten und reprojiziert (WebP, verlustfrei)", ["kind": "observation", "step": 900.0,

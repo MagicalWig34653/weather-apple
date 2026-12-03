@@ -24,6 +24,9 @@ struct RadarAttribution: Equatable, Sendable {
     init(_ manifest: RadarManifest) {
         self.init(attribution: manifest.attribution, modificationNotice: manifest.modificationNotice)
     }
+    static func localized(attribution: String, notice: String, bundle: Bundle = .main) -> RadarAttribution {
+        RadarAttribution(attribution: attribution, modificationNotice: notice)
+    }
 }
 
 @MainActor @Observable

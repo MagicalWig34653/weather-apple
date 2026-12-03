@@ -148,6 +148,58 @@ final class ReleaseRestUITests: XCTestCase {
     func testFollowUpLinesEnglishLight() { followUpLines(.english, .light, "en-hell") }
     func testFollowUpLinesEnglishDark() { followUpLines(.english, .dark, "en-dunkel") }
 
+    // MARK: Karte 7FB1B3EF
+
+    /// Every source line of the sources page, top to bottom (the stub serves the production wording of 3.12.2026).
+    private static let allSourceLines = ["radar-source-dwd", "layer-source-radar_eu", "layer-source-radar_world", "layer-source-pressure",
+                                         "layer-source-pressure_eu", "layer-source-temperature", "layer-source-dewpoint", "layer-source-humidity",
+                                         "layer-source-lightning", "layer-source-clouds", "layer-source-cloudmask", "layer-source-icon",
+                                         "layer-source-worldcover"]
+    private static let germanWords = ["Quelle:", "Datenbasis", "bildlich", "Rasterdaten", "Isobaren", "umprojiziert", "eingefärbt",
+                                      "geschätzt", "Daten ", "Radardaten", "Waldfläche"]
+
+    private func remainingLines(_ language: UITestLaunch.Language, _ appearance: XCUIDevice.Appearance, _ tag: String) {
+        let de = language == .german
+        let app = UITestLaunch.app(language: language, extra: UITestLaunch.setAppearance(appearance, extra: ["-UITestLayers", "all"]))
+        app.launch()
+        openInfoPage(app, "sources", german: de)
+        var labels: [String: String] = [:]
+        var page = 0
+        for id in Self.allSourceLines {
+            let line = app.descendants(matching: .any)[id]
+            for _ in 0..<8 where !(line.waitForExistence(timeout: 2) && line.isHittable) {
+                shot("quellzeilen-\(page)-\(tag)"); page += 1
+                app.swipeUp()
+            }
+            XCTAssertTrue(line.exists && line.isHittable, "\(id) (\(tag))")
+            labels[id] = line.label
+        }
+        shot("quellzeilen-\(page)-\(tag)")
+        continueAfterFailure = true
+        for id in Self.allSourceLines {
+            let label = labels[id] ?? ""
+            if de {
+                XCTAssertFalse(label.contains("Source:"), "\(tag) \(id): \(label)")
+            } else {
+                for word in Self.germanWords { XCTAssertFalse(label.contains(word), "\(tag) \(id) contains \(word): \(label)") }
+            }
+        }
+        let forest = labels["layer-source-worldcover"] ?? ""
+        XCTAssertTrue(forest.contains(de ? "(CC BY 4.0). Auf ca. 550 m" : "(CC BY 4.0). Forest share averaged"), "\(tag): \(forest)")
+        XCTAssertFalse(forest.contains("; "), "\(tag): \(forest)")
+        if !de {
+            XCTAssertTrue(labels["radar-source-dwd"]?.hasPrefix("Source: Deutscher Wetterdienst. Data source: Deutscher Wetterdienst, raster data shown as images.") == true,
+                          "\(tag): \(labels["radar-source-dwd"] ?? "")")
+            XCTAssertTrue(labels["layer-source-pressure"]?.hasSuffix("Data source: Deutscher Wetterdienst (ICON), isobars shown as images.") == true,
+                          "\(tag): \(labels["layer-source-pressure"] ?? "")")
+        }
+        assertAppearance(appearance, tag)
+    }
+
+    func testRemainingSourceLinesEnglishLight() { remainingLines(.english, .light, "en-hell") }
+    func testRemainingSourceLinesEnglishDark() { remainingLines(.english, .dark, "en-dunkel") }
+    func testRemainingSourceLinesGermanLight() { remainingLines(.german, .light, "de-hell") }
+
     /// End to end: the CC BY link shows the licence in Safari, not the site's full-screen campaign notice above it, which
     /// looked empty before it was painted (Build 63; network needed).
     private func ccByTarget(_ language: UITestLaunch.Language, _ appearance: XCUIDevice.Appearance, _ tag: String) {

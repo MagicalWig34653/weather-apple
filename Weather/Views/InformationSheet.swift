@@ -133,6 +133,7 @@ struct InformationSheet: View {
     @ViewBuilder private var sourcesContent: some View {
                 Section(NSLocalizedString("INFO_ROW_SOURCES", value: "Datenquellen", comment: "Info")) {
                     Text(String(format: NSLocalizedString("INFO_SOURCES_1", value: "%1$@. %2$@. Niederschlagswerte für die Ortsprognose umgerechnet und aufbereitet.", comment: "Info"), store.radarAttribution.attribution, store.radarAttribution.modificationNotice))
+                        .accessibilityIdentifier("radar-source-dwd")
                     Text(String(format: NSLocalizedString("INFO_SOURCES_2", value: "Radarbilder aktuell: %@. Normalerweise liefert der Showers-Radar-Server die Bilder; bei Fehlern oder veralteten Daten lädt die App sie selbstständig direkt vom DWD-Kartendienst.", comment: "Info"), store.radarSource.label))
                     layerSources
                     Link(NSLocalizedString("INFO_LINK_DWD", value: "Deutscher Wetterdienst · Open Data", comment: "Info"), destination: URL(string: "https://opendata.dwd.de/weather/radar/composite/rv/")!)
@@ -311,17 +312,17 @@ struct SourceLink: Identifiable {
 enum ModelLayerSources {
     struct Line: Equatable { let id: String, text: String }
 
-    static var iconText: String { NSLocalizedString("INFO_MODEL_ICON", value: "Temperatur-, Taupunkt- und Feuchtekarten: DWD ICON-D2/ICON-EU Modelldaten (CC BY 4.0, Quelle: Deutscher Wetterdienst), bildlich wiedergegeben und aufbereitet (verändert). Modellprognosen, keine Messwerte.", comment: "Info") }
+    static func iconText(_ bundle: Bundle = .main) -> String { NSLocalizedString("INFO_MODEL_ICON", bundle: bundle, value: "Temperatur-, Taupunkt- und Feuchtekarten: DWD ICON-D2/ICON-EU Modelldaten (CC BY 4.0, Quelle: Deutscher Wetterdienst), bildlich wiedergegeben und aufbereitet (verändert). Modellprognosen, keine Messwerte.", comment: "Info") }
 
     static func visibleLayers(manifestPresent: (RadarLayer) -> Bool) -> [RadarLayer] {
         [RadarLayer.temperature, .dewpoint, .humidity].filter(manifestPresent)
     }
 
-    static func lines(modelLayersAvailable: Bool, forest: ForestInfo?) -> [Line] {
+    static func lines(modelLayersAvailable: Bool, forest: ForestInfo?, bundle: Bundle = .main) -> [Line] {
         guard modelLayersAvailable else { return [] }
-        var result = [Line(id: "icon", text: iconText)]
+        var result = [Line(id: "icon", text: iconText(bundle))]
         if let forest {
-            result.append(Line(id: "worldcover", text: String(format: NSLocalizedString("INFO_MODEL_FOREST", value: "Optionale Waldfläche: %1$@ (CC BY 4.0); %2$@.", comment: "Info"), forest.attribution, forest.localizedNotice())))
+            result.append(Line(id: "worldcover", text: String(format: NSLocalizedString("INFO_MODEL_FOREST", bundle: bundle, value: "Optionale Waldfläche: %1$@ (CC BY 4.0); %2$@.", comment: "Info"), forest.attribution, forest.localizedNotice(bundle))))
         }
         return result
     }
