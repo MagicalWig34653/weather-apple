@@ -490,14 +490,10 @@ struct RadarScreen: View {
             Button { sheet = .places } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "cloud.rain.fill").font(.title2).foregroundStyle(.cyan)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(store.selectedPlace.name).font(.headline)
-                            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if !dynamicTypeSize.isAccessibilitySize {
-                            Text(NSLocalizedString("LAYER_RADAR_TITLE", value: "Regenradar", comment: "Radar")).font(.caption).foregroundStyle(.primary.opacity(0.85))   // .secondary measured 2.3 to 3.6 : 1
-                        }
-                    }
+                    // No layer subtitle (Karte F8948248): the layer capsule on the right names the active layer.
+                    Text(store.selectedPlace.name).font(.headline)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                        .fixedSize(horizontal: false, vertical: true)
                     Image(systemName: "chevron.down").font(.caption.bold())
                 }
                 .padding(.horizontal, 16).padding(.vertical, 11)
