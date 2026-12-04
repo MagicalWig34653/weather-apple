@@ -95,7 +95,6 @@ final class LayerContrastUITests: XCTestCase {
         Element(name: "Zeitstempel (Pille)", identifier: "radar-frame-label", text: nil, threshold: 4.5),
         Element(name: "Menükapsel Ebene (Text)", identifier: nil, text: "TITLE", threshold: 4.5),
         Element(name: "Ort: Name (Text)", identifier: nil, text: "Berlin", threshold: 4.5),
-        Element(name: "Ort: Untertitel (Text)", identifier: nil, text: "Regenradar", threshold: 4.5),
         Element(name: "Regenleiste am Ort (Text)", identifier: nil, text: "Regen am ausgewählten Ort", threshold: 4.5),
         Element(name: "Hinweiszeile Lücke (Text)", identifier: "radar-gap-note", text: nil, threshold: 4.5),
         Element(name: "Legendenzeile roter Strich (Text)", identifier: "radar-gap-legend", text: nil, threshold: 4.5),
@@ -203,4 +202,39 @@ final class LayerContrastUITests: XCTestCase {
     func testContrastClouds() throws { try measureLayer("wolken", group: nil, entry: "Wolken") }
     func testContrastDewpoint() throws { try measureLayer("taupunkt", group: "Feuchtigkeit", entry: "Taupunkt") }
     func testContrastHumidity() throws { try measureLayer("feuchte", group: "Feuchtigkeit", entry: "Relativ") }
+
+    /// Karte F8948248: the place capsule does not repeat the layer name. It used to show "Regenradar" as its subtitle on every
+    /// layer (wrong on temperature) next to the layer capsule, which already names the active layer (double on the radar).
+    func testPlaceCapsuleDoesNotRepeatLayerName() throws {
+        for (appearance, name) in [(XCUIDevice.Appearance.light, "hell"), (.dark, "dunkel")] {
+            let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: [
+                "-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestLayers", "all"]))
+            app.launch()
+            let menu = app.buttons["radar-layer-menu"]
+            XCTAssertTrue(menu.waitForExistence(timeout: 30))
+            sleep(2)
+            // Images for the review: TEST_RUNNER_SHOT_DIR=<dir> on xcodebuild, otherwise the runner's temporary directory.
+            let dir = ProcessInfo.processInfo.environment["SHOT_DIR"] ?? NSTemporaryDirectory()
+            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+            func shot(_ layer: String) {
+                try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("place-capsule-\(layer)-\(name).png"))
+            }
+            let place = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ort auswählen:")).firstMatch
+            XCTAssertTrue(place.exists)
+            print("HEADER \(name): place \(place.frame) layer menu \(menu.frame)")
+            XCTAssertGreaterThanOrEqual(place.frame.height, 44, "\(name): Ortskapsel bleibt mindestens 44 pt hoch")
+            shot("regenradar")
+            let radarName = app.staticTexts.matching(NSPredicate(format: "label == %@", "Regenradar"))
+            XCTAssertEqual(radarName.count, 1, "\(name): Regenradar steht nur in der Ebenenkapsel")
+            XCTAssertEqual(menu.staticTexts.firstMatch.label, "Regenradar")
+            let entry = try XCTUnwrap(openLayerEntry(app, group: nil, entry: "Temperatur"), "Temperatur wählbar")
+            entry.tap()
+            XCTAssertTrue(menu.staticTexts.matching(NSPredicate(format: "label == %@", "Temperatur")).firstMatch.waitForExistence(timeout: 10))
+            sleep(2)
+            XCTAssertEqual(radarName.count, 0, "\(name): kein Regenradar-Untertitel bei Temperatur")
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", "Berlin")).firstMatch.exists, "Ortsname bleibt")
+            shot("temperatur")
+            app.terminate()
+        }
+    }
 }

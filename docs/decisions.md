@@ -465,3 +465,8 @@ Grundlage: Entscheidungen Lino 17.11.2026 (Backend `docs/decisions.md`, Ebene `r
 - **V6 nur App-Seite:** Radar- und Layer-Manifeste samt Verlauf senden `Accept-Language` mit der App-Sprache (`de` oder `en`) statt der Sprachliste des Geraets. Bildabrufe unveraendert. Englische Quellzeilen braucht der Server (Befund im Pruefbericht).
 - **V8 Schreibweise:** Die englische App schreibt britisch (colour, centre, kilometre); geaendert ist nur das eine „centers“ im Standort-Zweckstring. Wortlaut sonst gleich, Einwilligungstexte unveraendert.
 
+
+## 4.12.2026: Ortskapsel ohne Ebenen-Untertitel (Karte F8948248; Entscheidung des ausfuehrenden Agents, zur Bestaetigung)
+
+- **Befund:** Die Ortskapsel oben links zeigte immer „Regenradar“ unter dem Ortsnamen, auch bei Temperatur und anderen Ebenen; rechts daneben nennt die Ebenenkapsel die aktive Ebene schon, auf dem Radar also doppelt.
+- **Entscheidung (einfachste Form):** Der Untertitel entfällt ganz, statt den Ebenennamen dort ein zweites Mal zu zeigen. Die Kapsel zeigt nur Wolkensymbol, Ortsname und Pfeil; sie wird dadurch etwa 16 pt flacher. Der Kontrastnachweis vom 20.11. (`ce94532`, Untertitel `.primary.opacity(0.85)`) entfällt für dieses Element.
