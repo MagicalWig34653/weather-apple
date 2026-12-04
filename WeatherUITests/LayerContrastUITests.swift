@@ -203,4 +203,30 @@ final class LayerContrastUITests: XCTestCase {
     func testContrastClouds() throws { try measureLayer("wolken", group: nil, entry: "Wolken") }
     func testContrastDewpoint() throws { try measureLayer("taupunkt", group: "Feuchtigkeit", entry: "Taupunkt") }
     func testContrastHumidity() throws { try measureLayer("feuchte", group: "Feuchtigkeit", entry: "Relativ") }
+
+    /// Karte F8948248: the place capsule does not repeat the layer name. It used to show "Regenradar" as its subtitle on every
+    /// layer (wrong on temperature) next to the layer capsule, which already names the active layer (double on the radar).
+    func testPlaceCapsuleDoesNotRepeatLayerName() throws {
+        for (appearance, name) in [(XCUIDevice.Appearance.light, "hell"), (.dark, "dunkel")] {
+            let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: [
+                "-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestLayers", "all"]))
+            app.launch()
+            let menu = app.buttons["radar-layer-menu"]
+            XCTAssertTrue(menu.waitForExistence(timeout: 30))
+            sleep(2)
+            let radarName = app.staticTexts.matching(NSPredicate(format: "label == %@", "Regenradar"))
+            XCTAssertEqual(radarName.count, 1, "\(name): Regenradar steht nur in der Ebenenkapsel")
+            XCTAssertEqual(menu.staticTexts.firstMatch.label, "Regenradar")
+            let entry = try XCTUnwrap(openLayerEntry(app, group: nil, entry: "Temperatur"), "Temperatur wählbar")
+            entry.tap()
+            XCTAssertTrue(menu.staticTexts.matching(NSPredicate(format: "label == %@", "Temperatur")).firstMatch.waitForExistence(timeout: 10))
+            sleep(2)
+            XCTAssertEqual(radarName.count, 0, "\(name): kein Regenradar-Untertitel bei Temperatur")
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", "Berlin")).firstMatch.exists, "Ortsname bleibt")
+            let dir = "/private/tmp/claude-501/hist-shots"
+            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+            try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("place-capsule-temperatur-\(name).png"))
+            app.terminate()
+        }
+    }
 }
