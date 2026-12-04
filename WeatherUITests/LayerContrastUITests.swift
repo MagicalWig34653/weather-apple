@@ -213,6 +213,17 @@ final class LayerContrastUITests: XCTestCase {
             let menu = app.buttons["radar-layer-menu"]
             XCTAssertTrue(menu.waitForExistence(timeout: 30))
             sleep(2)
+            // Images for the review: TEST_RUNNER_SHOT_DIR=<dir> on xcodebuild, otherwise the runner's temporary directory.
+            let dir = ProcessInfo.processInfo.environment["SHOT_DIR"] ?? NSTemporaryDirectory()
+            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+            func shot(_ layer: String) {
+                try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("place-capsule-\(layer)-\(name).png"))
+            }
+            let place = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ort auswählen:")).firstMatch
+            XCTAssertTrue(place.exists)
+            print("HEADER \(name): place \(place.frame) layer menu \(menu.frame)")
+            XCTAssertGreaterThanOrEqual(place.frame.height, 44, "\(name): Ortskapsel bleibt mindestens 44 pt hoch")
+            shot("regenradar")
             let radarName = app.staticTexts.matching(NSPredicate(format: "label == %@", "Regenradar"))
             XCTAssertEqual(radarName.count, 1, "\(name): Regenradar steht nur in der Ebenenkapsel")
             XCTAssertEqual(menu.staticTexts.firstMatch.label, "Regenradar")
@@ -222,9 +233,7 @@ final class LayerContrastUITests: XCTestCase {
             sleep(2)
             XCTAssertEqual(radarName.count, 0, "\(name): kein Regenradar-Untertitel bei Temperatur")
             XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", "Berlin")).firstMatch.exists, "Ortsname bleibt")
-            let dir = "/private/tmp/claude-501/hist-shots"
-            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-            try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("place-capsule-temperatur-\(name).png"))
+            shot("temperatur")
             app.terminate()
         }
     }

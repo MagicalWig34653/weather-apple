@@ -497,6 +497,7 @@ struct RadarScreen: View {
                     Image(systemName: "chevron.down").font(.caption.bold())
                 }
                 .padding(.horizontal, 16).padding(.vertical, 11)
+                .frame(minHeight: 44)   // without the subtitle the headline alone sets the height; keep the 44 pt target like the layer capsule
                 .glassControl(Capsule(), floor: darkGlassFloor)
             }
             .glassSheetSource(.places, in: glassNamespace)
