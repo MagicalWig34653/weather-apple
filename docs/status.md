@@ -1,5 +1,11 @@
 # Fortsetzbarer Arbeitsstand
 
+**6.12.2026, TestFlight-Build nachgeholt (Build 66, Quellstand `9b66a3d`; Karte 7DCF6BDE, Auftrag Brain f-7c27e6b9).**
+- **Seit Build 65 neu:** Ortskapsel ohne „Regenradar“-Untertitel, Kapselhöhen 51/44 pt (`3549fe6`, `fae83e2`, `8509f45`), englische Quellzeilen (`769dd7c`); Build 66 nur `Base.xcconfig`.
+- **Geprüft:** `WeatherTests` 911/0, `check_l10n --strict` Exit 0, `testPlaceCapsuleDoesNotRepeatLayerName` grün. Archiv aus sauberem Stand, 66 in fünf Bundles, codesign ok. Opt-in `testProductionReadOnlySources*` rot: veraltete Erwartung (zählt deutsches „umprojiziert“, App zeigt englisch „reprojected“ einmal). Dunkelbild der Kopfzeile im Simulator hell gerendert; echtes Gerät, iPad, übrige UI-Klassen nicht geprüft.
+- **TestFlight 0.1.1 (66)** am 6.12. 16:33 Uhr über das freigegebene Upload-Tor angenommen (`Upload succeeded`, `EXPORT SUCCEEDED`). ASC: `VALID`, `usesNonExemptEncryption=false`, intern `IN_BETA_TESTING` („ich + papa“), extern `READY_FOR_BETA_SUBMISSION` (nicht zugewiesen), „Was testen“ de-DE gesetzt und zurückgelesen. Prerelease: `testflight-0.1.1-66`.
+- **Belege:** Orchestrator `runtime/nachweise/showers-testflight-nachholen/`.
+
 **4.12.2026, Board aufgeräumt; Ortskapsel ohne „Regenradar“-Untertitel (Karte F8948248; Auftrag Brain f-64d6d0b2, Nachforderung nach Abnahme „Block“).**
 - **Board-Abgleich (38 bereite Karten):** geschlossen mit Beleg 48D6EE30 (`806c9f2`), C9195FE2 (`6c4cbc3`), 7E5E5198 (`cf24ca1`/`54b6a64`), 994A5BD9 (überholt durch Linos Entscheidung 24.11., `1cc5db3`), 342730E5 (Backend `c1ee816`/`ea55b42`). Nur Lino: 2A7BDA20, 958D1CCA, 6680A07A, 86DD59B6. Übrige App-Karten: C0A0FB10 (Info-Menü ruckelig, Profiling), 8C36F303 (Beobachtung). Release- und Backend-Karten sonst unberührt.
 - **Umsetzung:** Die Ortskapsel zeigte immer „Regenradar“ als Untertitel, auch bei Temperatur, und doppelt zur Ebenenkapsel rechts. Der Untertitel entfällt (`RadarScreen.header`, `3549fe6`); die Kapsel hält mindestens 44 pt (`fae83e2`). Messpunkt „Ort: Untertitel“ aus `LayerContrastUITests.elements` entfernt. Frage an Lino (Board 8454AF15), ob die Unterzeile ganz wegbleiben soll.
