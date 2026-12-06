@@ -1,5 +1,11 @@
 # Fortsetzbarer Arbeitsstand
 
+**7.12.2026, Fokuspunkt lässt sich wieder setzen (Karte 953FF375, Auftrag Brain f-51f9b11f).**
+- **Ursache:** Der Live-Server liefert `temperature` seit 6.12. als `source: wms` ohne `scale` (am 20.11. noch `icon_d2`). `RadarLayerManifest.nativeScale` ist dann nil; `RadarMap.setProbe` und `RadarScreen.canReadValue` verlangten die Skala, also setzte Tippen auf der Karte nichts und der Knopf „Wert in Kartenmitte“ fehlte. Keine Regression der Builds 64 bis 66 im App-Code; Langdruck (Ort wählen) war nie betroffen.
+- **Fix:** Fokuspunkt wird auch ohne Skala gesetzt, Kapsel „Für diese Quelle kein Wert“ (`TEMP_READOUT_SOURCE`, de/en); kein Wert wird geraten. `RadarMap.swift`, `RadarScreen.swift`.
+- **Rot/grün:** `FocusPointUITests/testTapSetsFocusPointOnWmsTemperatureWithoutValue` rot vor dem Fix (kein `radar-readout` nach Tippen, hell), grün danach (hell und dunkel); `testTapSetsReadoutPointOnTemperature` (ICON-D2) und `testLongPressPicksPlace` grün. `WeatherTests` 911/0. `WeatherSmokeTests/testScaleLegendHumiditySwitchAndForestAttribution` war auch auf `main` rot (Ortskapsel 138,7 pt seit Build 66), Schwelle 150 auf 120 gesenkt.
+- **Nicht geprüft:** volle UI-Suite, echtes Gerät. Offen bei Lino: Server wieder auf ICON-D2 (siehe `entscheidungen.md`).
+
 **6.12.2026, TestFlight-Build nachgeholt (Build 66, Quellstand `9b66a3d`; Karte 7DCF6BDE, Auftrag Brain f-7c27e6b9).**
 - **Seit Build 65 neu:** Ortskapsel ohne „Regenradar“-Untertitel, Kapselhöhen 51/44 pt (`3549fe6`, `fae83e2`, `8509f45`), englische Quellzeilen (`769dd7c`); Build 66 nur `Base.xcconfig`.
 - **Geprüft:** `WeatherTests` 911/0, `check_l10n --strict` Exit 0, `testPlaceCapsuleDoesNotRepeatLayerName` grün. Archiv aus sauberem Stand, 66 in fünf Bundles, codesign ok. Opt-in `testProductionReadOnlySources*` rot: veraltete Erwartung (zählt deutsches „umprojiziert“, App zeigt englisch „reprojected“ einmal). Dunkelbild der Kopfzeile im Simulator hell gerendert; echtes Gerät, iPad, übrige UI-Klassen nicht geprüft.

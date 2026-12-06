@@ -136,6 +136,7 @@
 "TEMP_RANGE_BETWEEN" = "%@ bis %@%@%@";
 "TEMP_READOUT" = "Etwa %@ (Modell)";
 "TEMP_READOUT_SPOKEN" = "Etwa %@, Modellwert";
+"TEMP_READOUT_SOURCE" = "Für diese Quelle kein Wert";
 "TEMP_READOUT_NONE" = "Kein Wert an dieser Stelle";
 "TEMP_READOUT_UNREADABLE" = "Wert nicht lesbar";
 "TEMP_READOUT_HINT" = "Antippen der Karte nennt den Modellwert an dieser Stelle. Die Abfrage läuft auf dem Gerät, ohne Netz und ohne Standort.";

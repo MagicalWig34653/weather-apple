@@ -48,7 +48,7 @@ struct RadarScreen: View {
     }
 
     /// Value readout exists only for 2 m fields with a known native scale.
-    private var canReadValue: Bool { store.layers.activeManifest?.nativeScale != nil && store.activeLayer.isAirField }
+    private var canReadValue: Bool { store.activeLayer.isAirField }
 
     var body: some View {
         ZStack(alignment: .top) {
