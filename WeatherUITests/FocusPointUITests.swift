@@ -1,129 +1,88 @@
 import XCTest
 
 /// Karte 953FF375 (TestFlight, iPhone): "Ich kann keinen Fokuspunkt mehr setzen".
-/// Setting a point on the map: a tap on a 2 m field reads the value there (scope capsule), a long press picks the place.
+/// Setting a point on the map: a tap on a 2 m field reads the value there from the shown image (scope capsule), a long press picks the place.
 @MainActor
 final class FocusPointUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
-    private func launch(_ appearance: XCUIDevice.Appearance) -> XCUIApplication {
+    private func launch(_ appearance: XCUIDevice.Appearance, layers: String, extra: [String] = []) -> XCUIApplication {
         let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: [
-            "-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestLayers", "all"]))
+            "-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestLayers", layers] + extra))
         app.launch()
+        XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
+        // With the fixture arguments the appearance set before launch does not reach the app: switch while it runs.
+        XCUIDevice.shared.appearance = appearance == .dark ? .light : .dark
+        XCUIDevice.shared.appearance = appearance
         return app
     }
 
-    private func shot(_ app: XCUIApplication, _ name: String) {
-        let dir = ProcessInfo.processInfo.environment["SHOT_DIR"] ?? NSTemporaryDirectory()
-        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+    private func readout(_ app: XCUIApplication, containing text: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "radar-readout", text)).firstMatch
     }
 
-    func testTapSetsReadoutPointOnTemperature() throws {
+    private func tapTemperature(_ app: XCUIApplication, at point: CGVector) throws {
+        try XCTUnwrap(openLayerEntry(app, group: nil, entry: "Temperatur")).tap()
+        sleep(3)
+        app.coordinate(withNormalizedOffset: point).tap()
+    }
+
+    /// ICON-D2 with its native scale (the way since P5): the value comes from the shown image, light and dark.
+    func testTapShowsTheTemperatureFromTheImage() throws {
+        var lightness = 0.0
         for (appearance, name) in [(XCUIDevice.Appearance.light, "hell"), (.dark, "dunkel")] {
-            let app = launch(appearance)
-            XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
-            let entry = try XCTUnwrap(openLayerEntry(app, group: nil, entry: "Temperatur"))
-            entry.tap()
-            sleep(3)
-            shot(app, "fokus-vorher-\(name)")
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.45)).tap()
-            XCTAssertTrue(app.descendants(matching: .any)["radar-readout"].waitForExistence(timeout: 10), "\(name): Tippen setzt den Messpunkt")
-            shot(app, "fokus-nachher-\(name)")
+            let app = launch(appearance, layers: "all", extra: ["-UITestScaleImage"])
+            let point = CGVector(dx: 0.4, dy: 0.45)
+            try tapTemperature(app, at: point)
+            let value = readout(app, containing: "Modellwert")
+            XCTAssertTrue(value.waitForExistence(timeout: 10), "\(name): Tippen zeigt die Temperatur am Punkt")
+            sleep(4)
+            XCTAssertTrue(value.exists, "\(name): der Fokuspunkt bleibt gesetzt")
+            captionedShot(app, "alt-wert-\(name)", mark: point, caption: "Testdaten. Hier prüfen: Im Kreis getippt, unten steht der Wert.")
+            let lum = UITestLaunch.meanLuminance(app.screenshot().image)
+            if appearance == .light { lightness = lum } else { XCTAssertLessThan(lum, lightness - 0.05, "das Dunkelbild ist wirklich dunkel") }
             app.terminate()
         }
     }
 
     func testLongPressPicksPlace() throws {
         for (appearance, name) in [(XCUIDevice.Appearance.light, "hell"), (.dark, "dunkel")] {
-            let app = launch(appearance)
-            XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
+            let app = launch(appearance, layers: "all")
             sleep(2)
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.45)).press(forDuration: 1.2)
             let picked = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Kartenpunkt")).firstMatch
             XCTAssertTrue(picked.waitForExistence(timeout: 10), "\(name): Langdruck wählt einen Kartenpunkt")
-            shot(app, "fokus-langdruck-\(name)")
             app.terminate()
         }
     }
 
-    /// The live server delivers the temperature from the WMS source (no native scale). The tap must set the focus point AND name
-    /// the temperature there, taken from the DWD point query (stubbed: 3.4 °C), and the point stays (Karte 953FF375).
-    func testTapOnWmsTemperatureShowsTheValueAtThePoint() throws {
+    /// Server fallback without a native scale (WMS image): the point is set and the capsule says there is no value right now.
+    /// No value is fetched elsewhere (the tapped point stays on the device) and no read-centre button offers one.
+    func testWmsFallbackSetsThePointAndSaysThereIsNoValue() throws {
         for (appearance, name) in [(XCUIDevice.Appearance.light, "hell"), (.dark, "dunkel")] {
-            let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: [
-                "-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestLayers", "wms"]))
-            app.launch()
-            XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
-            let entry = try XCTUnwrap(openLayerEntry(app, group: nil, entry: "Temperatur"))
-            entry.tap()
-            sleep(3)
-            shot(app, "fokus-wms-vorher-\(name)")
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.45)).tap()
-            let value = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "radar-readout", "3 °C")).firstMatch
-            XCTAssertTrue(value.waitForExistence(timeout: 10), "\(name): Tippen zeigt die Temperatur am Punkt")
-            sleep(4)
-            XCTAssertTrue(value.exists, "\(name): der Fokuspunkt bleibt gesetzt")
-            shot(app, "fokus-wms-nachher-\(name)")
-            app.buttons["radar-read-center"].tap()
-            XCTAssertTrue(value.waitForExistence(timeout: 10), "\(name): Knopf Kartenmitte zeigt ebenfalls den Wert")
-            shot(app, "fokus-wms-mitte-\(name)")
+            let app = launch(appearance, layers: "wms")
+            let point = CGVector(dx: 0.4, dy: 0.45)
+            try tapTemperature(app, at: point)
+            let note = readout(app, containing: "Gerade kein Wert")
+            XCTAssertTrue(note.waitForExistence(timeout: 10), "\(name): Tippen setzt den Punkt und sagt, dass gerade kein Wert da ist")
+            XCTAssertFalse(readout(app, containing: "Modellwert").exists, "\(name): kein Wert aus anderer Quelle")
+            XCTAssertFalse(app.buttons["radar-read-center"].exists, "\(name): kein Knopf, der nichts liefert")
+            sleep(2)
+            captionedShot(app, "alt-ersatz-\(name)", mark: point, caption: "Testdaten, Server-Ersatzbild. Hier prüfen: Punkt gesetzt, ehrliche Meldung.")
             app.terminate()
-        }
-    }
-
-    /// Loading, no value for this time, not loaded: each says what is going on (and what to do) in the capsule.
-    func testTapOnWmsTemperatureShowsLoadingAndErrorStates() throws {
-        let states = [("loading", "wird geladen", "Wert lädt noch, unten steht der Ladehinweis."),
-                      ("time", "neuere Zeit", "DWD hat für die Zeit nichts, unten steht der nächste Schritt."),
-                      ("failed", "Tippe noch einmal", "Abruf gescheitert, unten steht der nächste Schritt.")]
-        var lightness: [String: Double] = [:]
-        for (appearance, name) in [(XCUIDevice.Appearance.light, "hell"), (.dark, "dunkel")] {
-            for (state, text, caption) in states {
-                let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: [
-                    "-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestLayers", "wms"]))
-                app.launchEnvironment["UITEST_POINT"] = state
-                app.launch()
-                XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
-                // With the fixture arguments the appearance set before launch does not reach the app: switch while it runs.
-                XCUIDevice.shared.appearance = appearance == .dark ? .light : .dark
-                XCUIDevice.shared.appearance = appearance
-                let entry = try XCTUnwrap(openLayerEntry(app, group: nil, entry: "Temperatur"))
-                entry.tap()
-                sleep(3)
-                let point = CGVector(dx: 0.4, dy: 0.45)
-                app.coordinate(withNormalizedOffset: point).tap()
-                let capsule = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "radar-readout", text)).firstMatch
-                XCTAssertTrue(capsule.waitForExistence(timeout: 10), "\(name) \(state)")
-                sleep(1)
-                captionedShot(app, "zustand-\(state)-\(name)", mark: point, caption: "Testdaten. Hier prüfen: \(caption)")
-                let lum = UITestLaunch.meanLuminance(app.screenshot().image)
-                if appearance == .light { lightness[state] = lum } else {
-                    XCTAssertLessThan(lum, try XCTUnwrap(lightness[state]) - 0.05, "\(state): das Dunkelbild ist wirklich dunkel")
-                }
-                app.terminate()
-            }
         }
     }
 
     /// Largest text size: the longest message stays clear of the button column (it ran underneath it).
     func testLongReadoutStaysClearOfTheButtonsAtLargestText() throws {
-        let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(.light, extra: [
-            "-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestLayers", "wms",
-            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]))
-        app.launchEnvironment["UITEST_POINT"] = "time"
-        app.launch()
-        XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
-        let entry = try XCTUnwrap(openLayerEntry(app, group: nil, entry: "Temperatur"))
-        entry.tap()
-        sleep(3)
+        let app = launch(.light, layers: "wms", extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         let point = CGVector(dx: 0.4, dy: 0.45)
-        app.coordinate(withNormalizedOffset: point).tap()
-        let capsule = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "radar-readout", "neuere Zeit")).firstMatch
+        try tapTemperature(app, at: point)
+        let capsule = readout(app, containing: "Gerade kein Wert")
         XCTAssertTrue(capsule.waitForExistence(timeout: 10))
         sleep(1)
-        captionedShot(app, "zustand-time-groesste-schrift", mark: point, caption: "Testdaten, größte Schrift. Hier prüfen: Meldung ganz lesbar, Knöpfe frei.")
-        let column = app.buttons["radar-read-center"].frame
+        captionedShot(app, "alt-ersatz-groesste-schrift", mark: point, caption: "Testdaten, größte Schrift. Hier prüfen: Meldung ganz lesbar, Knöpfe frei.")
+        let column = app.buttons["radar-legend-toggle"].frame
         XCTAssertLessThanOrEqual(capsule.frame.maxX, column.minX, "Meldung \(capsule.frame) liegt unter dem Knopf \(column)")
     }
 }

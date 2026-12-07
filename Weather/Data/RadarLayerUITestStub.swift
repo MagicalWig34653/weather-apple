@@ -245,10 +245,13 @@ nonisolated enum UITestLayerImage {
             (width, height) = historySize
             phase = time.timeIntervalSince1970 / 3600 * 0.05
         } else { phase = 0 }
+        // `-UITestScaleImage`: temperature in a real scale colour (t2m-d2-v1, band 3 to 4 °C), so the value readout has a value.
+        let scaleColour = id == "temperature" && CommandLine.arguments.contains("-UITestScaleImage")
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
         for y in 0..<height {
             for x in 0..<width {
-                let (r, g, b, a) = color(id, Double(x) / Double(width) + phase.truncatingRemainder(dividingBy: 1), Double(y) / Double(height))
+                let (r, g, b, a) = scaleColour ? (1.0, 233.0 / 255, 162.0 / 255, 1.0)
+                    : color(id, Double(x) / Double(width) + phase.truncatingRemainder(dividingBy: 1), Double(y) / Double(height))
                 let i = (y * width + x) * 4
                 // Premultiplied RGBA.
                 pixels[i] = UInt8(r * a * 255); pixels[i + 1] = UInt8(g * a * 255); pixels[i + 2] = UInt8(b * a * 255); pixels[i + 3] = UInt8(a * 255)

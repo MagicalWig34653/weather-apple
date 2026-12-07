@@ -136,10 +136,7 @@
 "TEMP_RANGE_BETWEEN" = "%@ to %@%@%@";
 "TEMP_READOUT" = "About %@ (model)";
 "TEMP_READOUT_SPOKEN" = "About %@, model value";
-"TEMP_READOUT_LOADING" = "Loading value …";
-"TEMP_READOUT_TIME" = "No value for this time. Pick a later time.";
-"TEMP_READOUT_FAILED" = "Value not loaded. Tap again.";
-"TEMP_READOUT_HINT_DWD" = "Tap the map to get the model value at that point. The app asks the DWD for this point.";
+"TEMP_READOUT_SOURCE" = "No value right now. Try again later.";
 "TEMP_READOUT_NONE" = "No value at this spot";
 "TEMP_READOUT_UNREADABLE" = "Value not readable";
 "TEMP_READOUT_HINT" = "Tapping the map gives the model value at that spot. The lookup runs on the device, without network and without location.";
@@ -458,7 +455,7 @@
 "INFO_PRIVACY_1" = "No account and no analytics or advertising SDKs. Saved places, their names and your settings stay on your device and your paired Apple Watch. Only if you turn on rain alerts or warnings is a coarser location sent to the radar service (rain alerts: see below; warnings: warning area IDs).";
 "INFO_PRIVACY_2" = "Widgets and Apple Watch use saved places only and fetch their forecasts directly from the DWD. Pairing only transfers the current list of places, no location history. The most recent valid forecast for each place is stored locally for widgets.";
 "INFO_PRIVACY_3" = "The app loads radar images from the Showers radar service. The radar service itself keeps no access logs and stores no IP addresses or request details. A reverse proxy sits in front of it; it technically sees the IP address of every request and logs it for a limited time. Radar requests contain no location, no cookies and no identifier. In case of errors or outdated data, the app fetches the radar images directly from the DWD. Images of the additional layers come only from the radar service. If you show the lightning legend, the app loads the legend image directly from the DWD (for clouds, possibly from EUMETSAT); the respective provider technically sees your IP address but no location.";
-"INFO_PRIVACY_4" = "The app requests the forecast for a place directly from the DWD; the requested point and, as with any internet connection, your IP address are visible to the DWD. The same applies when you tap a point on the temperature map. Maps and search requests are processed by Apple: for place search, the search text and a fixed search area (Germany, not your location) go to Apple, never to the radar service or the DWD; Apple technically sees the IP address. Apple's privacy policy applies.";
+"INFO_PRIVACY_4" = "The app requests the forecast for a place directly from the DWD; the requested point and, as with any internet connection, your IP address are visible to the DWD. Maps and search requests are processed by Apple: for place search, the search text and a fixed search area (Germany, not your location) go to Apple, never to the radar service or the DWD; Apple technically sees the IP address. Apple's privacy policy applies.";
 "INFO_PRIVACY_5" = "The map on the Apple Watch is loaded through Apple Maps; the coordinate of the place is sent to Apple. The radar images come from the server without any location information.";
 "INFO_PRIVACY_6" = "Only if you turn on rain alerts for a place: the radar service receives your device token, a random installation ID, the grid cell of the radar image around the place (edge length about 0.7 km; no coordinates, no place name), and the threshold and lead time; no account. For a region, the server stores a rough area instead: the centre at a coarser resolution than a grid cell (about 2 km), the radius and the trigger share; the name of the region stays on the device. When you turn it off, delete the place or the region, or reset, this data is deleted.";
 "INFO_PRIVACY_LOCATION" = "Location access is optional and is only requested when you use it. No background location tracking. Point requests are not stored in an on-disk network cache.";

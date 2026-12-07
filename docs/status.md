@@ -1,12 +1,11 @@
 # Fortsetzbarer Arbeitsstand
 
-**7.12.2026, Fokuspunkt nennt wieder die Temperatur (Karte 953FF375, Auftrag f-51f9b11f, Nachforderung nach Abnahme „Block“).**
-- **Ursache (belegt):** Der DWD hat ICON-D2 verlegt (Backend-`docs/status.md`, 6.12.), der D2-Ingest des Servers läuft seitdem nicht, `temperature` fällt auf WMS zurück. Live-Manifest am 7.12. 07:58 UTC: `source: wms`, kein `scale` (Abnahme-Nachweis `live/temperature-latest.json`). Am 20.11. war es `icon_d2` (Fixture `produktion-20261120`); der genaue Umschalttag ist nicht bekannt. Die App las Werte nur mit nativer Skala. Kein Fehler aus den Builds 64 bis 66.
-- **Fix:** `Weather/Map/PointTemperature.swift`: Tippen oder „Wert in Kartenmitte“ holt den Wert beim DWD (`GetFeatureInfo`); Anzeige „Etwa N °C (Modell)“, sonst Ladehinweis, „Zu dieser Zeit kein Wert“ (DWD hält etwa 1,5 Tage vor) oder „Wert nicht geladen“. Die Wertkapsel gehört zum gemessenen Block über dem Regler und verdeckt „Rechtl. Informationen“ nicht mehr. Legenden- und Datenschutztext (de/en) nennen die DWD-Abfrage.
-- **Rot/grün:** `FocusPointUITests/testTapOnWmsTemperatureShowsTheValueAtThePoint` rot auf `2020570`, grün danach (hell/dunkel); `WeatherTests` 915/0 (neu `PointTemperatureTests`); `FocusPointUITests` 3/0; `FocusPointLiveUITests` (Opt-in, echte Dienste) grün; `check_l10n --strict` Exit 0.
-- **Rot auch auf `main`, nicht Teil dieses PR:** `WeatherSmokeTests/testScaleLegendHumiditySwitchAndForestAttribution` (Ortskapsel 138,7 statt über 150 pt seit Build 66). Die Lockerung auf 120 ist wieder entfernt.
-- **Offen:** echtes Gerät, volle UI-Suite, TestFlight-Build; Datenschutzseite des Servers nennt die Tipp-Abfrage noch nicht; D2-Ingest im Backend.
-- **Nachprüfung 2 (Zustandsbilder):** Laden, „keine Zeit“ und „nicht geladen“ als Bild belegt (390 pt, hell/dunkel; DEBUG-Schalter `UITEST_POINT`). Dabei gefunden und behoben: Bei größter Schrift lief die lange Meldung unter die Knopfspalte (Test vorher rot, nachher grün). `WeatherTests` 915/0, `FocusPointUITests` 5/0. Mit den Testdaten-Argumenten kam der Dunkelmodus erst nach Umschalten in der laufenden App an; die früheren `fokus-wms-*-dunkel`-Bilder waren in Wahrheit hell (die Live-Bilder nicht).
+**7.12.2026 abends, Temperaturwert beim Tippen: alter Weg gilt, DWD-Abfrage ausgebaut (Karte 953FF375, Auftrag f-51f9b11f).**
+- **Ursache (belegt):** Der DWD hatte ICON-D2 verlegt, der Server lieferte `temperature` als `wms` ohne Skala (Live-Manifest 7.12. 07:58 UTC), die App liest Werte nur mit Skala (`98ab1ae`, in den Builds bis 66). Das Backend ist seit `3bb30ab` (7.12. 10:14) repariert: abends wieder `source: icon_d2`, `scale: t2m-d2-v1`. Build 66 zeigt unverändert wieder einen Wert (Live-Lauf).
+- **Branch gegenüber Build 66:** Im Ersatzfall setzt Tippen den Punkt und sagt „Gerade kein Wert“ (statt gar nichts); die Wertanzeige verdeckt „Rechtl. Informationen“ nicht mehr und bleibt bei größter Schrift frei von der Knopfspalte. `PointTemperature` und die Textänderungen zur DWD-Abfrage sind entfernt.
+- **Tests:** `testWmsFallbackSetsThePointAndSaysThereIsNoValue` rot auf `70000b3`, grün danach; `testTapShowsTheTemperatureFromTheImage` (Teststub `-UITestScaleImage`); `WeatherTests` 911/0, `FocusPointUITests` 4/0; Live-Läufe Branch und Build 66 grün.
+- **Rot auch auf `main`, nicht Teil dieses PR:** `WeatherSmokeTests/testScaleLegendHumiditySwitchAndForestAttribution`.
+- **Offen:** echtes Gerät, volle UI-Suite, TestFlight-Build.
 
 **6.12.2026, TestFlight-Build nachgeholt (Build 66, Quellstand `9b66a3d`; Karte 7DCF6BDE, Auftrag Brain f-7c27e6b9).**
 - **Seit Build 65 neu:** Ortskapsel ohne „Regenradar“-Untertitel, Kapselhöhen 51/44 pt (`3549fe6`, `fae83e2`, `8509f45`), englische Quellzeilen (`769dd7c`); Build 66 nur `Base.xcconfig`.

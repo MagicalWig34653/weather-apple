@@ -184,9 +184,6 @@ struct RadarLayerLegendPanel: View {
                     if layer.isAirField, manifest?.nativeScale != nil {
                         Text(NSLocalizedString("TEMP_READOUT_HINT", value: "Antippen der Karte nennt den Modellwert an dieser Stelle. Die Abfrage läuft auf dem Gerät, ohne Netz und ohne Standort.", comment: "Readout hint"))
                             .font(.caption2)
-                    } else if manifest?.pointQueryLayer != nil {
-                        Text(NSLocalizedString("TEMP_READOUT_HINT_DWD", value: "Antippen der Karte nennt den Modellwert an dieser Stelle. Dafür fragt die App den DWD nach diesem Punkt.", comment: "Readout hint"))
-                            .font(.caption2)
                     }
                     if let manifest {
                         Text(manifest.sourceLine)

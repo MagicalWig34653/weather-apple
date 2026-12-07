@@ -1,6 +1,6 @@
 import XCTest
 
-/// Opt-in E2E against the real services (read only): Showers server manifest and image, DWD point query. No stubs.
+/// Opt-in E2E against the real services (read only): Showers server manifest and image, the value is read from the server image. No stubs.
 /// `TEST_RUNNER_FOKUS_LIVE=nachher` (or `vorher` on an old build); the images carry the tap point and a caption.
 @MainActor
 final class FocusPointLiveUITests: XCTestCase {
@@ -16,14 +16,14 @@ final class FocusPointLiveUITests: XCTestCase {
             sleep(6)
             let point = CGVector(dx: 0.36, dy: 0.45)
             app.coordinate(withNormalizedOffset: point).tap()
-            let value = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "radar-readout", "°C")).firstMatch
+            let value = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "radar-readout", "Modellwert")).firstMatch
             let found = value.waitForExistence(timeout: 20)
             sleep(2)
             captionedShot(app, "live-\(phase)-\(name)", mark: point,
-                 caption: phase == "vorher" ? "VORHER (Build 66), Temperatur, echte Daten. Hier prüfen: Im Kreis getippt, nichts passiert."
-                                            : "NACHHER, Temperatur, echte Daten. Hier prüfen: Im Kreis getippt, unten steht der Wert.")
-            if phase == "vorher" { app.terminate(); continue }
+                 caption: phase == "vorher" ? "Build 66 unverändert, echte Daten von heute Abend. Hier prüfen: Im Kreis getippt, unten steht der Wert."
+                                            : "HEUTE (Branch), Temperatur, echte Daten. Hier prüfen: Im Kreis getippt, unten steht der Wert.")
             XCTAssertTrue(found, "\(name): Wert am getippten Punkt")
+            if phase == "vorher" { app.terminate(); continue }
             app.buttons["radar-read-center"].tap()
             XCTAssertTrue(value.waitForExistence(timeout: 20), "\(name): Wert in Kartenmitte")
             sleep(2)

@@ -47,10 +47,8 @@ struct RadarScreen: View {
         var id: String { rawValue }
     }
 
-    /// Value readout exists for 2 m fields with a native scale, or with a DWD point query (WMS temperature).
-    private var canReadValue: Bool {
-        store.activeLayer.isAirField && (store.layers.activeManifest?.nativeScale != nil || store.layers.activeManifest?.pointQueryLayer != nil)
-    }
+    /// Value readout exists only for 2 m fields with a known native scale.
+    private var canReadValue: Bool { store.layers.activeManifest?.nativeScale != nil && store.activeLayer.isAirField }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -61,7 +59,6 @@ struct RadarScreen: View {
                      bottomInset: mapBottomInset + pillBlockHeight + 8, layer: store.activeLayer,
                      visibleManifest: store.activeLayer == .cloudmask ? store.layers.sunVisibleManifest?.backend : nil,
                      scale: store.layers.activeManifest?.nativeScale,
-                     pointQueryLayer: store.layers.activeManifest?.pointQueryLayer,
                      showForest: forestVisible,
                      readoutRevision: readoutRevision,
                      onReadout: { state in
