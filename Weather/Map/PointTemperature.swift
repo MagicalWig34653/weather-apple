@@ -65,7 +65,15 @@ enum PointTemperature {
     /// The DWD answers `InvalidDimensionValue` now and then for times it does have (observed on GetMap), so it is asked again.
     static func load(_ url: URL, attempts: Int = 3) async -> Result {
         #if DEBUG
-        if RadarLayerStore.uiTestMode != nil { return .value(3.4) }
+        if RadarLayerStore.uiTestMode != nil {
+            // UI tests pick the capsule state with UITEST_POINT; without it the point has a value.
+            switch ProcessInfo.processInfo.environment["UITEST_POINT"] {
+            case "loading": try? await Task.sleep(for: .seconds(600)); return .failed
+            case "time": return .unavailableTime
+            case "failed": return .failed
+            default: return .value(3.4)
+            }
+        }
         #endif
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 10

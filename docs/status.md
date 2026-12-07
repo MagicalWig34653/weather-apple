@@ -6,6 +6,7 @@
 - **Rot/grün:** `FocusPointUITests/testTapOnWmsTemperatureShowsTheValueAtThePoint` rot auf `2020570`, grün danach (hell/dunkel); `WeatherTests` 915/0 (neu `PointTemperatureTests`); `FocusPointUITests` 3/0; `FocusPointLiveUITests` (Opt-in, echte Dienste) grün; `check_l10n --strict` Exit 0.
 - **Rot auch auf `main`, nicht Teil dieses PR:** `WeatherSmokeTests/testScaleLegendHumiditySwitchAndForestAttribution` (Ortskapsel 138,7 statt über 150 pt seit Build 66). Die Lockerung auf 120 ist wieder entfernt.
 - **Offen:** echtes Gerät, volle UI-Suite, TestFlight-Build; Datenschutzseite des Servers nennt die Tipp-Abfrage noch nicht; D2-Ingest im Backend.
+- **Nachprüfung 2 (Zustandsbilder):** Laden, „keine Zeit“ und „nicht geladen“ als Bild belegt (390 pt, hell/dunkel; DEBUG-Schalter `UITEST_POINT`). Dabei gefunden und behoben: Bei größter Schrift lief die lange Meldung unter die Knopfspalte (Test vorher rot, nachher grün). `WeatherTests` 915/0, `FocusPointUITests` 5/0. Mit den Testdaten-Argumenten kam der Dunkelmodus erst nach Umschalten in der laufenden App an; die früheren `fokus-wms-*-dunkel`-Bilder waren in Wahrheit hell (die Live-Bilder nicht).
 
 **6.12.2026, TestFlight-Build nachgeholt (Build 66, Quellstand `9b66a3d`; Karte 7DCF6BDE, Auftrag Brain f-7c27e6b9).**
 - **Seit Build 65 neu:** Ortskapsel ohne „Regenradar“-Untertitel, Kapselhöhen 51/44 pt (`3549fe6`, `fae83e2`, `8509f45`), englische Quellzeilen (`769dd7c`); Build 66 nur `Base.xcconfig`.

@@ -19,7 +19,7 @@ final class FocusPointLiveUITests: XCTestCase {
             let value = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "radar-readout", "°C")).firstMatch
             let found = value.waitForExistence(timeout: 20)
             sleep(2)
-            shot(app, "live-\(phase)-\(name)", mark: point,
+            captionedShot(app, "live-\(phase)-\(name)", mark: point,
                  caption: phase == "vorher" ? "VORHER (Build 66), Temperatur, echte Daten. Hier prüfen: Im Kreis getippt, nichts passiert."
                                             : "NACHHER, Temperatur, echte Daten. Hier prüfen: Im Kreis getippt, unten steht der Wert.")
             if phase == "vorher" { app.terminate(); continue }
@@ -27,14 +27,18 @@ final class FocusPointLiveUITests: XCTestCase {
             app.buttons["radar-read-center"].tap()
             XCTAssertTrue(value.waitForExistence(timeout: 20), "\(name): Wert in Kartenmitte")
             sleep(2)
-            shot(app, "live-mitte-\(name)", mark: CGVector(dx: (app.buttons["radar-read-center"].frame.midX) / app.frame.width,
+            captionedShot(app, "live-mitte-\(name)", mark: CGVector(dx: (app.buttons["radar-read-center"].frame.midX) / app.frame.width,
                                                            dy: (app.buttons["radar-read-center"].frame.midY) / app.frame.height),
                  caption: "Knopf (Kreis) gedrückt. Hier prüfen: Wert der Kartenmitte steht unten, „Rechtl. Informationen“ bleibt frei.")
             app.terminate()
         }
     }
+}
 
-    private func shot(_ app: XCUIApplication, _ name: String, mark: CGVector, caption: String) {
+extension XCTestCase {
+    /// Screenshot with a caption above it and a circle at `mark` (evidence images).
+    @MainActor
+    func captionedShot(_ app: XCUIApplication, _ name: String, mark: CGVector, caption: String) {
         let image = app.screenshot().image
         let banner: CGFloat = 76
         let size = CGSize(width: image.size.width, height: image.size.height + banner)
