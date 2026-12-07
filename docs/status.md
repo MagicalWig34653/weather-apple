@@ -1,5 +1,12 @@
 # Fortsetzbarer Arbeitsstand
 
+**7.12.2026 abends, Temperaturwert beim Tippen: alter Weg gilt, DWD-Abfrage ausgebaut (Karte 953FF375, Auftrag f-51f9b11f).**
+- **Ursache (belegt):** Der DWD hatte ICON-D2 verlegt, der Server lieferte `temperature` als `wms` ohne Skala (Live-Manifest 7.12. 07:58 UTC), die App liest Werte nur mit Skala (`98ab1ae`, in den Builds bis 66). Das Backend ist seit `3bb30ab` (7.12. 10:14) repariert: abends wieder `source: icon_d2`, `scale: t2m-d2-v1`. Build 66 zeigt unverändert wieder einen Wert (Live-Lauf).
+- **Branch gegenüber Build 66:** Im Ersatzfall setzt Tippen den Punkt und sagt „Gerade kein Wert“ (statt gar nichts); die Wertanzeige verdeckt „Rechtl. Informationen“ nicht mehr und bleibt bei größter Schrift frei von der Knopfspalte. `PointTemperature` und die Textänderungen zur DWD-Abfrage sind entfernt.
+- **Tests:** `testWmsFallbackSetsThePointAndSaysThereIsNoValue` rot auf `70000b3`, grün danach; `testTapShowsTheTemperatureFromTheImage` (Teststub `-UITestScaleImage`); `WeatherTests` 911/0, `FocusPointUITests` 4/0; Live-Läufe Branch und Build 66 grün.
+- **Rot auch auf `main`, nicht Teil dieses PR:** `WeatherSmokeTests/testScaleLegendHumiditySwitchAndForestAttribution`.
+- **Offen:** echtes Gerät, volle UI-Suite, TestFlight-Build.
+
 **6.12.2026, TestFlight-Build nachgeholt (Build 66, Quellstand `9b66a3d`; Karte 7DCF6BDE, Auftrag Brain f-7c27e6b9).**
 - **Seit Build 65 neu:** Ortskapsel ohne „Regenradar“-Untertitel, Kapselhöhen 51/44 pt (`3549fe6`, `fae83e2`, `8509f45`), englische Quellzeilen (`769dd7c`); Build 66 nur `Base.xcconfig`.
 - **Geprüft:** `WeatherTests` 911/0, `check_l10n --strict` Exit 0, `testPlaceCapsuleDoesNotRepeatLayerName` grün. Archiv aus sauberem Stand, 66 in fünf Bundles, codesign ok. Opt-in `testProductionReadOnlySources*` rot: veraltete Erwartung (zählt deutsches „umprojiziert“, App zeigt englisch „reprojected“ einmal). Dunkelbild der Kopfzeile im Simulator hell gerendert; echtes Gerät, iPad, übrige UI-Klassen nicht geprüft.

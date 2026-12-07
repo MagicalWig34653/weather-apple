@@ -136,6 +136,7 @@
 "TEMP_RANGE_BETWEEN" = "%@ to %@%@%@";
 "TEMP_READOUT" = "About %@ (model)";
 "TEMP_READOUT_SPOKEN" = "About %@, model value";
+"TEMP_READOUT_SOURCE" = "No value right now. Try again later.";
 "TEMP_READOUT_NONE" = "No value at this spot";
 "TEMP_READOUT_UNREADABLE" = "Value not readable";
 "TEMP_READOUT_HINT" = "Tapping the map gives the model value at that spot. The lookup runs on the device, without network and without location.";
