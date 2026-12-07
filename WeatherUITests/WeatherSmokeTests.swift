@@ -523,8 +523,7 @@ final class WeatherSmokeTests: XCTestCase {
             // Header: the long layer title must not squeeze the place name (used to shrink to "Be…").
             let placeButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ort auswählen")).firstMatch
             XCTAssertTrue(placeButton.waitForExistence(timeout: 5))
-            // 120 (was 150): since build 66 the capsule has no layer subtitle, "Berlin" alone measures 138.7 pt (also red on main before this fix).
-            XCTAssertGreaterThan(placeButton.frame.width, large ? 100 : 120, "Ortsname darf nicht vom Ebenen-Menü verdrängt werden")
+            XCTAssertGreaterThan(placeButton.frame.width, large ? 100 : 150, "Ortsname darf nicht vom Ebenen-Menü verdrängt werden")
             let header = XCTAttachment(screenshot: app.screenshot())
             header.name = large ? "header-dew-xxxl" : "header-dew-normal"
             header.lifetime = .keepAlways

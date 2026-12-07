@@ -15,13 +15,15 @@ struct RadarMap: UIViewRepresentable {
     var layer: RadarLayer = .radar
     /// Sun layer only: manifest of the visible-channel helper layer (`nil` = backend does not offer it, mask only).
     var visibleManifest: RadarManifest?
-    /// 2 m fields: native colour scale of the shown manifest (`nil` = unknown scale, no value readout).
+    /// 2 m fields: native colour scale of the shown manifest (`nil` = no readout from the image).
     var scale: TemperatureScale?
+    /// WMS temperature without a scale: DWD layer that answers the value at the focus point.
+    var pointQueryLayer: String?
     /// Forest orientation layer on (only drawn over 2 m fields).
     var showForest = false
     /// Counts "read the value in the map centre" requests (VoiceOver action, button).
     var readoutRevision = 0
-    /// Local value readout of the tapped point (`nil` = none); never leaves the device.
+    /// Value readout of the focus point (`nil` = none): from the shown image, or from the DWD with `pointQueryLayer`.
     var onReadout: @MainActor (ReadoutState?) -> Void = { _ in }
     let onSelect: (CLLocationCoordinate2D) -> Void
     /// Latitude of the map centre after each move (world rain map coverage note).
@@ -150,6 +152,8 @@ struct RadarMap: UIViewRepresentable {
     @MainActor final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         var forestOverlay: ForestOverlay?
         var lastReadoutRevision = 0
+        private var pointQuery: Task<Void, Never>?
+        private var pointQueryKey: URL?
         private var probe: CLLocationCoordinate2D?
         private var probeAnnotation: ReadoutAnnotation?
         private var announceNext = false
@@ -220,15 +224,15 @@ struct RadarMap: UIViewRepresentable {
         // MARK: Value readout (local, from the shown image)
 
         func setProbe(_ coordinate: CLLocationCoordinate2D, announce: Bool) {
-            // Also without a native scale (WMS temperature): the focus point is set, the readout says that the source has no value.
-            guard parent.layer.isAirField else { return }
+            guard parent.layer.isAirField, parent.scale != nil || parent.pointQueryLayer != nil else { return }
             probe = coordinate
             announceNext = announce
             lastReadout = nil
+            pointQueryKey = nil   // a new tap asks again, also after a failed query
         }
 
         func refreshReadout(map: MKMapView) {
-            guard parent.layer.isAirField, let probe else {
+            guard parent.layer.isAirField, parent.scale != nil || parent.pointQueryLayer != nil, let probe else {
                 if probe != nil { clearProbe(map: map) }
                 return
             }
@@ -241,14 +245,7 @@ struct RadarMap: UIViewRepresentable {
                 map.addAnnotation(annotation)
             }
             guard let scale = parent.scale else {
-                // Fail closed (no guessed colour scale), but visible: the point stays set and the capsule names the reason.
-                let text = NSLocalizedString("TEMP_READOUT_SOURCE", value: "Für diese Quelle kein Wert", comment: "Readout: the layer source has no value scale")
-                let state = ReadoutState(text: text, spoken: text, announce: announceNext)
-                announceNext = false
-                guard state != lastReadout else { return }
-                lastReadout = state
-                let callback = parent.onReadout
-                Task { @MainActor in callback(state) }
+                queryPoint(probe)
                 return
             }
             guard let overlay = backendOverlay, let image = overlay.currentImage() else { return }
@@ -263,7 +260,36 @@ struct RadarMap: UIViewRepresentable {
             Task { @MainActor in callback(state) }
         }
 
+        /// WMS temperature: one DWD query per focus point and shown image; a short pause so that playback does not query every frame.
+        private func queryPoint(_ coordinate: CLLocationCoordinate2D) {
+            guard let layer = parent.pointQueryLayer, let date = parent.date,
+                  let slot = backendOverlay?.loader.manifest.slot(at: date) else { return }
+            let url = PointTemperature.url(layer: layer, latitude: coordinate.latitude, longitude: coordinate.longitude,
+                                           time: slot.time, run: PointTemperature.run(of: slot.url))
+            guard url != pointQueryKey else { return }
+            pointQueryKey = url
+            pointQuery?.cancel()
+            let loading = NSLocalizedString("TEMP_READOUT_LOADING", value: "Wert wird geladen …", comment: "Readout")
+            report(ReadoutState(text: loading, spoken: loading, announce: false))
+            pointQuery = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(300))
+                guard !Task.isCancelled else { return }
+                let text = PointTemperature.text(await PointTemperature.load(url))
+                guard let self, !Task.isCancelled, self.pointQueryKey == url else { return }
+                self.report(ReadoutState(text: text, spoken: text, announce: self.announceNext))
+                self.announceNext = false
+            }
+        }
+
+        private func report(_ state: ReadoutState) {
+            guard state != lastReadout else { return }
+            lastReadout = state
+            let callback = parent.onReadout
+            Task { @MainActor in callback(state) }
+        }
+
         private func clearProbe(map: MKMapView) {
+            pointQuery?.cancel(); pointQuery = nil; pointQueryKey = nil
             probe = nil; lastReadout = nil; announceNext = false
             if let annotation = probeAnnotation { map.removeAnnotation(annotation) }
             probeAnnotation = nil

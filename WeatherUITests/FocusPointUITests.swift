@@ -47,9 +47,9 @@ final class FocusPointUITests: XCTestCase {
         }
     }
 
-    /// The live server delivers the temperature from the WMS source (no native scale, no value readout). The tap must still set a
-    /// visible focus point and say that no value exists for this source, not do nothing (Karte 953FF375).
-    func testTapSetsFocusPointOnWmsTemperatureWithoutValue() throws {
+    /// The live server delivers the temperature from the WMS source (no native scale). The tap must set the focus point AND name
+    /// the temperature there, taken from the DWD point query (stubbed: 3.4 °C), and the point stays (Karte 953FF375).
+    func testTapOnWmsTemperatureShowsTheValueAtThePoint() throws {
         for (appearance, name) in [(XCUIDevice.Appearance.light, "hell"), (.dark, "dunkel")] {
             let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: [
                 "-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestLayers", "wms"]))
@@ -60,10 +60,14 @@ final class FocusPointUITests: XCTestCase {
             sleep(3)
             shot(app, "fokus-wms-vorher-\(name)")
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.45)).tap()
-            let readout = app.descendants(matching: .any).matching(identifier: "radar-readout").firstMatch
-            XCTAssertTrue(readout.waitForExistence(timeout: 10), "\(name): Tippen setzt einen sichtbaren Fokuspunkt")
-            XCTAssertTrue(readout.label.contains("kein Wert"), "\(name): Hinweis, dass die Quelle keinen Wert liefert: \(readout.label)")
+            let value = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "radar-readout", "3 °C")).firstMatch
+            XCTAssertTrue(value.waitForExistence(timeout: 10), "\(name): Tippen zeigt die Temperatur am Punkt")
+            sleep(4)
+            XCTAssertTrue(value.exists, "\(name): der Fokuspunkt bleibt gesetzt")
             shot(app, "fokus-wms-nachher-\(name)")
+            app.buttons["radar-read-center"].tap()
+            XCTAssertTrue(value.waitForExistence(timeout: 10), "\(name): Knopf Kartenmitte zeigt ebenfalls den Wert")
+            shot(app, "fokus-wms-mitte-\(name)")
             app.terminate()
         }
     }

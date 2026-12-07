@@ -47,8 +47,10 @@ struct RadarScreen: View {
         var id: String { rawValue }
     }
 
-    /// Value readout exists only for 2 m fields with a known native scale.
-    private var canReadValue: Bool { store.activeLayer.isAirField }
+    /// Value readout exists for 2 m fields with a native scale, or with a DWD point query (WMS temperature).
+    private var canReadValue: Bool {
+        store.activeLayer.isAirField && (store.layers.activeManifest?.nativeScale != nil || store.layers.activeManifest?.pointQueryLayer != nil)
+    }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -59,6 +61,7 @@ struct RadarScreen: View {
                      bottomInset: mapBottomInset + pillBlockHeight + 8, layer: store.activeLayer,
                      visibleManifest: store.activeLayer == .cloudmask ? store.layers.sunVisibleManifest?.backend : nil,
                      scale: store.layers.activeManifest?.nativeScale,
+                     pointQueryLayer: store.layers.activeManifest?.pointQueryLayer,
                      showForest: forestVisible,
                      readoutRevision: readoutRevision,
                      onReadout: { state in
@@ -105,6 +108,10 @@ struct RadarScreen: View {
                             .transition(.opacity)
                             .accessibilityIdentifier("radar-slot-status")
                     }
+                }
+                .allowsHitTesting(false)
+                VStack(spacing: 6) {
+                // The value readout belongs to this measured block: the map margin grows with it, so it never covers MapKit's legal link.
                     if let readout {
                         Label(readout.text, systemImage: "scope")
                             .font(.caption.weight(.medium))
@@ -112,10 +119,8 @@ struct RadarScreen: View {
                             .readableGlass(Capsule())
                             .accessibilityLabel(readout.spoken)
                             .accessibilityIdentifier("radar-readout")
+                            .allowsHitTesting(false)
                     }
-                }
-                .allowsHitTesting(false)
-                VStack(spacing: 6) {
                 // Same side margin as the slider card below (12 pt); the wide content at the large sizes left only 6 pt.
                 timePill.padding(.horizontal, 12)
                 // Home-button devices: the credit stays above the slider. Otherwise it is drawn below the slider (see `timeline`).

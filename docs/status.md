@@ -1,10 +1,11 @@
 # Fortsetzbarer Arbeitsstand
 
-**7.12.2026, Fokuspunkt lässt sich wieder setzen (Karte 953FF375, Auftrag Brain f-51f9b11f).**
-- **Ursache:** Der Live-Server liefert `temperature` seit 6.12. als `source: wms` ohne `scale` (am 20.11. noch `icon_d2`). `RadarLayerManifest.nativeScale` ist dann nil; `RadarMap.setProbe` und `RadarScreen.canReadValue` verlangten die Skala, also setzte Tippen auf der Karte nichts und der Knopf „Wert in Kartenmitte“ fehlte. Keine Regression der Builds 64 bis 66 im App-Code; Langdruck (Ort wählen) war nie betroffen.
-- **Fix:** Fokuspunkt wird auch ohne Skala gesetzt, Kapsel „Für diese Quelle kein Wert“ (`TEMP_READOUT_SOURCE`, de/en); kein Wert wird geraten. `RadarMap.swift`, `RadarScreen.swift`.
-- **Rot/grün:** `FocusPointUITests/testTapSetsFocusPointOnWmsTemperatureWithoutValue` rot vor dem Fix (kein `radar-readout` nach Tippen, hell), grün danach (hell und dunkel); `testTapSetsReadoutPointOnTemperature` (ICON-D2) und `testLongPressPicksPlace` grün. `WeatherTests` 911/0. `WeatherSmokeTests/testScaleLegendHumiditySwitchAndForestAttribution` war auch auf `main` rot (Ortskapsel 138,7 pt seit Build 66), Schwelle 150 auf 120 gesenkt.
-- **Nicht geprüft:** volle UI-Suite, echtes Gerät. Offen bei Lino: Server wieder auf ICON-D2 (siehe `entscheidungen.md`).
+**7.12.2026, Fokuspunkt nennt wieder die Temperatur (Karte 953FF375, Auftrag f-51f9b11f, Nachforderung nach Abnahme „Block“).**
+- **Ursache (belegt):** Der DWD hat ICON-D2 verlegt (Backend-`docs/status.md`, 6.12.), der D2-Ingest des Servers läuft seitdem nicht, `temperature` fällt auf WMS zurück. Live-Manifest am 7.12. 07:58 UTC: `source: wms`, kein `scale` (Abnahme-Nachweis `live/temperature-latest.json`). Am 20.11. war es `icon_d2` (Fixture `produktion-20261120`); der genaue Umschalttag ist nicht bekannt. Die App las Werte nur mit nativer Skala. Kein Fehler aus den Builds 64 bis 66.
+- **Fix:** `Weather/Map/PointTemperature.swift`: Tippen oder „Wert in Kartenmitte“ holt den Wert beim DWD (`GetFeatureInfo`); Anzeige „Etwa N °C (Modell)“, sonst Ladehinweis, „Zu dieser Zeit kein Wert“ (DWD hält etwa 1,5 Tage vor) oder „Wert nicht geladen“. Die Wertkapsel gehört zum gemessenen Block über dem Regler und verdeckt „Rechtl. Informationen“ nicht mehr. Legenden- und Datenschutztext (de/en) nennen die DWD-Abfrage.
+- **Rot/grün:** `FocusPointUITests/testTapOnWmsTemperatureShowsTheValueAtThePoint` rot auf `2020570`, grün danach (hell/dunkel); `WeatherTests` 915/0 (neu `PointTemperatureTests`); `FocusPointUITests` 3/0; `FocusPointLiveUITests` (Opt-in, echte Dienste) grün; `check_l10n --strict` Exit 0.
+- **Rot auch auf `main`, nicht Teil dieses PR:** `WeatherSmokeTests/testScaleLegendHumiditySwitchAndForestAttribution` (Ortskapsel 138,7 statt über 150 pt seit Build 66). Die Lockerung auf 120 ist wieder entfernt.
+- **Offen:** echtes Gerät, volle UI-Suite, TestFlight-Build; Datenschutzseite des Servers nennt die Tipp-Abfrage noch nicht; D2-Ingest im Backend.
 
 **6.12.2026, TestFlight-Build nachgeholt (Build 66, Quellstand `9b66a3d`; Karte 7DCF6BDE, Auftrag Brain f-7c27e6b9).**
 - **Seit Build 65 neu:** Ortskapsel ohne „Regenradar“-Untertitel, Kapselhöhen 51/44 pt (`3549fe6`, `fae83e2`, `8509f45`), englische Quellzeilen (`769dd7c`); Build 66 nur `Base.xcconfig`.
