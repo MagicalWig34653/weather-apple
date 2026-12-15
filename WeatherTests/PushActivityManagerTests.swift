@@ -152,6 +152,28 @@ final class PushActivityManagerTests: XCTestCase {
         XCTAssertEqual(manager.liveActivityMessages[id], RainActivityText.waitingForToken.text())
     }
 
+    /// Build 65 feedback "Live Activity aktualisiert nicht": a cold/background launch (or a failed status call at start)
+    /// leaves the capability `.unknown`; the activity token then used to stay unregistered until the next foreground.
+    func testActivityTokenIsRegisteredEvenWhenCapabilityIsStillUnknown() async throws {
+        let gateway = ActivityTestGateway(supported: true)
+        let defaults = UserDefaults(suiteName: "push-activity-\(UUID().uuidString)")!
+        let id = UUID()
+        var state = PushState()
+        var settings = PlacePushSettings(cell: .init(x: 1, y: 1))
+        settings.liveActivity = true
+        settings.subscriptionID = "sub-1"
+        state.places[id] = settings
+        defaults.set(try JSONEncoder().encode(state), forKey: PushManager.stateKey)
+        let manager = PushManager(gateway: gateway, secrets: FakeSecrets(), authorizer: FakeAuthorizer(.authorized),
+                                  registrar: FakeRegistrar(), defaults: defaults, activityManager: FakeRainActivities())
+        await manager.didRegister(deviceToken: Data([1, 2, 3, 4]))
+        XCTAssertEqual(manager.liveActivitySupport, .unknown)
+        let token = Data(repeating: 0xCD, count: 32)
+        await manager.receivedActivityToken(subscriptionID: "sub-1", data: token)
+        let put = await gateway.putTokens
+        XCTAssertEqual(put, [PushActivityWire.hex(token)], "token must reach the server without waiting for a foreground start()")
+    }
+
     func testRestoredPendingOptInReportsTokenBeforeSubscriptionPOST() async throws {
         let gateway = ActivityTestGateway(supported: true)
         let defaults = UserDefaults(suiteName: "push-activity-\(UUID().uuidString)")!

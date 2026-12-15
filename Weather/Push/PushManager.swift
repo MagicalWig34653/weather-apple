@@ -662,6 +662,9 @@ final class PushManager {
             return
         }
         activityTokens[subscriptionID] = token
+        // A background launch for a push-to-start activity (or a failed status call at start) leaves the capability
+        // unknown; `syncActivities` would then skip the token until the next foreground. Resolve it first.
+        if liveActivitySupport != .supported { await refreshLiveActivitySupport() }
         await sync()
     }
 
