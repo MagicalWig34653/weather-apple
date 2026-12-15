@@ -1,5 +1,10 @@
 # Fortsetzbarer Arbeitsstand
 
+**15.12.2026, Live Activity aktualisiert nicht (Build 65, Karte F2EF8B0C; Auftrag Brain f-ac461005).**
+- **Ursache:** `receivedActivityToken` synchronisierte bei `liveActivitySupport == .unknown` (Hintergrundstart durch Push-to-Start oder fehlgeschlagener Statusabruf); `syncActivities` übersprang dann `putActivityToken` bis zum nächsten Vordergrund, der Server konnte nicht aktualisieren.
+- **Fix:** Fähigkeit vor dem Sync nachladen (PR #5, `7ed9cc7`). Test `testActivityTokenIsRegisteredEvenWhenCapabilityIsStillUnknown` erst rot, dann grün; 912 Unit-Tests grün. Hypothese Server-Stale bleibt offen (Server nicht angefasst).
+- **Offen:** Kein TestFlight-Build (Upload-Tor-Prüfung wurde in dieser Session von der Berechtigungsprüfung abgelehnt). Gerätetest steht aus.
+
 **6.12.2026, TestFlight-Build nachgeholt (Build 66, Quellstand `9b66a3d`; Karte 7DCF6BDE, Auftrag Brain f-7c27e6b9).**
 - **Seit Build 65 neu:** Ortskapsel ohne „Regenradar“-Untertitel, Kapselhöhen 51/44 pt (`3549fe6`, `fae83e2`, `8509f45`), englische Quellzeilen (`769dd7c`); Build 66 nur `Base.xcconfig`.
 - **Geprüft:** `WeatherTests` 911/0, `check_l10n --strict` Exit 0, `testPlaceCapsuleDoesNotRepeatLayerName` grün. Archiv aus sauberem Stand, 66 in fünf Bundles, codesign ok. Opt-in `testProductionReadOnlySources*` rot: veraltete Erwartung (zählt deutsches „umprojiziert“, App zeigt englisch „reprojected“ einmal). Dunkelbild der Kopfzeile im Simulator hell gerendert; echtes Gerät, iPad, übrige UI-Klassen nicht geprüft.
