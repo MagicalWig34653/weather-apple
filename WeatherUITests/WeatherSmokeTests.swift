@@ -515,15 +515,18 @@ final class WeatherSmokeTests: XCTestCase {
             app.launch()
             let menu = app.buttons["radar-layer-menu"]
             XCTAssertTrue(menu.waitForExistence(timeout: 15))
+            let placeButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ort auswählen")).firstMatch
+            XCTAssertTrue(placeButton.waitForExistence(timeout: 5))
+            let placeWidth = placeButton.frame.width   // under the short radar title the name is shown in full
             let dewEntry = openLayerEntry(app, group: "Feuchtigkeit", entry: "Taupunkt")
             XCTAssertNotNil(dewEntry)
             let dew = dewEntry ?? app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Taupunkt")).firstMatch
             XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Relativ")).firstMatch.exists)
             dew.tap()
             // Header: the long layer title must not squeeze the place name (used to shrink to "Be…").
-            let placeButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ort auswählen")).firstMatch
             XCTAssertTrue(placeButton.waitForExistence(timeout: 5))
-            XCTAssertGreaterThan(placeButton.frame.width, large ? 100 : 150, "Ortsname darf nicht vom Ebenen-Menü verdrängt werden")
+            XCTAssertGreaterThan(placeButton.frame.width, 100, "Ortsname darf nicht vom Ebenen-Menü verdrängt werden")
+            XCTAssertGreaterThanOrEqual(placeButton.frame.width, placeWidth - 0.5, "Ortskapsel darf unter dem langen Ebenentitel nicht schmaler werden")
             let header = XCTAttachment(screenshot: app.screenshot())
             header.name = large ? "header-dew-xxxl" : "header-dew-normal"
             header.lifetime = .keepAlways

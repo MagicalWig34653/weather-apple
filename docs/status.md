@@ -1,5 +1,9 @@
 # Fortsetzbarer Arbeitsstand
 
+**20.12.2026, roter Smoke-Test Skala/Luftfeuchte/Waldbrand (Karte 03831328; Auftrag Brain f-15b41905).**
+- **Ursache (Test, nicht App):** Seit Karte F8948248 (4.12., Untertitel entfernt) ist die Ortskapsel nur so breit wie der Ortsname (138 pt bei „Berlin“); die feste Schwelle „> 150“ war veraltet. Der Name wird voll angezeigt.
+- **Fix:** Statt fester Zahl darf die Kapsel unter dem langen Ebenentitel nicht schmaler werden als unter „Regenradar“ (dazu weiter > 100). Vorher rot (138,7 < 150), Gegenprobe mit gestauchter Kapsel rot (128 < 138), danach grün; iPhone 18 Pro, nur dieser Test. App-Code unverändert.
+
 **15.12.2026, Live Activity aktualisiert nicht (Build 65, Karte F2EF8B0C; Auftrag Brain f-ac461005).**
 - **Ursache:** `receivedActivityToken` synchronisierte bei `liveActivitySupport == .unknown` (Hintergrundstart durch Push-to-Start oder fehlgeschlagener Statusabruf); `syncActivities` übersprang dann `putActivityToken` bis zum nächsten Vordergrund, der Server konnte nicht aktualisieren.
 - **Fix:** Fähigkeit vor dem Sync nachladen (PR #5, `7ed9cc7`). Test `testActivityTokenIsRegisteredEvenWhenCapabilityIsStillUnknown` erst rot, dann grün; 912 Unit-Tests grün. Hypothese Server-Stale bleibt offen (Server nicht angefasst).
