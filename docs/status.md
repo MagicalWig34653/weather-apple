@@ -1,5 +1,7 @@
 # Fortsetzbarer Arbeitsstand
 
+**24.12.2026, strenge HIG-Prüfung (Auftrag Brain f-d68591e4, Karte 536B7008).** Nur geprüft, kein Produktcode: 1 Blocker, 3 hoch, 11 mittel, 5 Nit (größte Schrift überlappt; Messung/Vorhersage nur farblich; heller Kontrast 2–3,3 : 1). Grundlage sind vorhandene Testbilder (1.–7.12.), iPad/Watch vom 9.11.; kein Build, kein Simulator. Ungeprüft: Widgets, Live-Aktivität, Watch-Radar, Querformat, iPad im heutigen Stand, VoiceOver. Liste: Orchestrator `runtime/nachweise/hig-showers.md`. Nächster Schritt: Umsetzung je Befund als eigener Auftrag.
+
 **24.12.2026, Pflege-Runde (Auftrag Brain f-fb2428ff).** Nur Analyse, kein Produktcode: Fundliste in [entflechten-2026-12-24.md](entflechten-2026-12-24.md), Karten F88C2005, 7385C3F6, 3B3BE74E (Aufräumen) und 31CDDABE, E9BB2008, BC79B06F (Nutzersicht), alle offen. Umsetzung je Karte als eigener Auftrag.
 
 **20.12.2026, roter Smoke-Test Skala/Luftfeuchte/Waldbrand (Karte 03831328; Auftrag Brain f-15b41905).**
