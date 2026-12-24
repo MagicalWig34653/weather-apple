@@ -271,6 +271,7 @@
 		D38FAC7702DE3A5C0B2EB57E /* WeatherApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2E378685B6423E6A54BB754 /* WeatherApp.swift */; };
 		D65844AAA670D09854C083AE /* PushRegionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D8C7A91E68D4D7D9EB20A5E /* PushRegionTests.swift */; };
 		D74D504B4AF8F7478D3CC10B /* WatchText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36E603EDEC8C918E3A13E9BE /* WatchText.swift */; };
+		D75625BDAE47EB149050EC00 /* HIGEvidenceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EE36342E520EC0CA2D5A19F /* HIGEvidenceUITests.swift */; };
 		D796AB46FE8AEC07189CE063 /* DWDRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E506014F74FCB1F262D83D /* DWDRequest.swift */; };
 		D81AC4B5F584FCBCE81CF6CB /* WidgetDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DDD96871F9C93A57ADE2B19 /* WidgetDiagnostics.swift */; };
 		D8C6A4CDF87E67D3A6869D63 /* TimelineGapText.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4F22199B894615F5E2527F /* TimelineGapText.swift */; };
@@ -423,6 +424,7 @@
 		0DDD96871F9C93A57ADE2B19 /* WidgetDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDiagnostics.swift; sourceTree = "<group>"; };
 		0E0A7123E44B551977B3F020 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		0E40B5AB7E014FA16168E297 /* PlaceMarkerAndBubbleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceMarkerAndBubbleTests.swift; sourceTree = "<group>"; };
+		0EE36342E520EC0CA2D5A19F /* HIGEvidenceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HIGEvidenceUITests.swift; sourceTree = "<group>"; };
 		0EFD0A2AE2419AA5BE482E7C /* TimelineThumbZOrderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineThumbZOrderUITests.swift; sourceTree = "<group>"; };
 		11188E89FC9B3090178637B0 /* SharedOutlookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedOutlookTests.swift; sourceTree = "<group>"; };
 		124CCDCE0B21615F50207858 /* WarnSettingsPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarnSettingsPresentationTests.swift; sourceTree = "<group>"; };
@@ -692,6 +694,7 @@
 				E4CFC1FCA168B1C376A2287D /* CloudRemnantUITests.swift */,
 				3B5C3EE7EFF1059C786B657F /* CreditLineLayoutTests.swift */,
 				420DD5AAE9E397BDE7500B5A /* ForecastRefreshUITests.swift */,
+				0EE36342E520EC0CA2D5A19F /* HIGEvidenceUITests.swift */,
 				D8CE5884029C41C4CEA414DC /* LayerContrastUITests.swift */,
 				F0A76C723F5D7B064629F385 /* LayerMenuPrototypeTests.swift */,
 				5FE13D6D0A8670430868614E /* MapScrubRevealUITests.swift */,
@@ -1325,7 +1328,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					1AA63F774A34B4A7C71A2CE8 = {
 						DevelopmentTeam = J2DU2P47XW;
@@ -1773,6 +1776,7 @@
 				5A192CD939C8A1F009FD633F /* CloudRemnantUITests.swift in Sources */,
 				16DD65C9A473129E377D62D6 /* CreditLineLayoutTests.swift in Sources */,
 				326ED4FBD2A1D414754F25E7 /* ForecastRefreshUITests.swift in Sources */,
+				D75625BDAE47EB149050EC00 /* HIGEvidenceUITests.swift in Sources */,
 				422672D34F60D095975E5A39 /* LayerContrastUITests.swift in Sources */,
 				CF959FAC75551254C2A4DDE8 /* LayerMenuPrototypeTests.swift in Sources */,
 				3C58939AD73B9B407FBD00C5 /* MapScrubRevealUITests.swift in Sources */,

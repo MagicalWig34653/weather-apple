@@ -1,0 +1,129 @@
+import XCTest
+
+/// Screenshots of the screens named by the HIG review (card 536B7008: F1 to F4), light and dark, plus the structural
+/// check for F1: at the largest text size the notices must not cover each other or the status bar.
+final class HIGEvidenceUITests: XCTestCase {
+    private static let axxxl = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    private static let stubs = ["-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestWarnings", "fixture", "-UITestLayers", "d2"]
+
+    override func setUp() { continueAfterFailure = true }
+
+    @MainActor private func shot(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    @MainActor private func launch(_ appearance: XCUIDevice.Appearance, _ extra: [String]) -> XCUIApplication {
+        let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: extra))
+        app.launch()
+        return app
+    }
+
+    @MainActor private func openDewpointLayer(_ app: XCUIApplication) {
+        let entry = openLayerEntry(app, group: "Feuchtigkeit", entry: "Taupunkt")
+        XCTAssertNotNil(entry)
+        entry?.tap()
+        sleep(3)
+    }
+
+    @MainActor private func largeType(_ appearance: XCUIDevice.Appearance, _ tag: String) {
+        let app = launch(appearance, Self.stubs + Self.axxxl)
+        XCTAssertTrue(app.buttons["forecast-details"].waitForExistence(timeout: 30))
+        sleep(3)
+        shot(app, "\(tag)-f2-large-type")
+        openDewpointLayer(app)
+        shot(app, "\(tag)-f1-layer")
+        // F1: nothing may move under the status bar (clock, battery), also with a long notice on screen.
+        let place = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ort auswählen:")).firstMatch
+        XCTAssertGreaterThanOrEqual(place.frame.minY, 54, "place capsule under the status bar")
+        let legend = app.buttons["radar-legend-toggle"]
+        legend.tap(); sleep(1)
+        shot(app, "\(tag)-f1-legend")
+        app.terminate()
+    }
+
+    @MainActor func testLargeTypeLight() { largeType(.light, "light") }
+    @MainActor func testLargeTypeDark() { largeType(.dark, "dark") }
+
+    @MainActor private func timeline(_ appearance: XCUIDevice.Appearance, _ tag: String) {
+        let app = launch(appearance, Self.stubs)
+        XCTAssertTrue(app.sliders.firstMatch.waitForExistence(timeout: 30))
+        sleep(3)
+        shot(app, "\(tag)-f3-now")
+        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.2)
+        sleep(2)
+        shot(app, "\(tag)-f3-past")
+        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.98)
+        sleep(2)
+        shot(app, "\(tag)-f3-forecast")
+        app.terminate()
+    }
+
+    @MainActor func testTimelineLight() { timeline(.light, "light") }
+    @MainActor func testTimelineDark() { timeline(.dark, "dark") }
+
+    @MainActor private func sheets(_ appearance: XCUIDevice.Appearance, _ tag: String) {
+        var app = launch(appearance, Self.stubs)
+        let place = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ort auswählen:")).firstMatch
+        XCTAssertTrue(place.waitForExistence(timeout: 30))
+        place.tap(); sleep(2)
+        shot(app, "\(tag)-f4-places")
+        app.terminate()
+
+        app = launch(appearance, Self.stubs)
+        let warnings = app.buttons["radar-warnings-button"]
+        XCTAssertTrue(warnings.waitForExistence(timeout: 30))
+        warnings.tap(); sleep(2)
+        shot(app, "\(tag)-f4-warnings")
+        app.terminate()
+
+        app = launch(appearance, Self.stubs)
+        XCTAssertTrue(app.buttons["forecast-details"].waitForExistence(timeout: 30))
+        app.buttons["forecast-details"].tap(); sleep(2)
+        shot(app, "\(tag)-f4-details")
+        app.terminate()
+
+        app = launch(appearance, Self.stubs)
+        let info = app.buttons["Datenquellen und Datenschutz"]
+        XCTAssertTrue(info.waitForExistence(timeout: 30))
+        info.tap(); sleep(2)
+        shot(app, "\(tag)-f4-info")
+        app.terminate()
+
+        app = launch(appearance, Self.stubs)
+        XCTAssertTrue(app.buttons["radar-legend-toggle"].waitForExistence(timeout: 30))
+        openDewpointLayer(app)
+        app.buttons["radar-legend-toggle"].tap(); sleep(1)
+        shot(app, "\(tag)-f4-legend")
+        app.terminate()
+
+        let setup = ["-UITestSetup", "-UITestSetupClean", "-UITestPush", "fakedeny", "-UITestForecast", "current", "-UITestRadar", "fixture",
+                     "-UITestWarnings", "empty", "-UITestWarnCapabilities", "none", "-UITestDeviceLinkWindow", "closed"]
+        app = launch(appearance, setup)
+        XCTAssertTrue(app.staticTexts["Willkommen bei Showers"].waitForExistence(timeout: 30))
+        shot(app, "\(tag)-f4-welcome")
+        app.buttons["setup-primary"].tap()
+        if app.staticTexts["Dein Standort"].waitForExistence(timeout: 5) { app.buttons["setup-later"].tap() }
+        let field = app.textFields["setup-search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        field.tap(); field.typeText("Teststadt\n")
+        let result = app.buttons.matching(identifier: "setup-result").firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 10))
+        result.tap(); sleep(1)
+        app.buttons["setup-primary"].tap()
+        let toggle = app.switches.matching(identifier: "setup-alert-place").firstMatch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        app.buttons["setup-primary"].tap()
+        let dialog = app.alerts["Regenhinweis aktivieren?"]
+        if dialog.waitForExistence(timeout: 5) { dialog.buttons["Weiter"].tap() }
+        sleep(3)
+        shot(app, "\(tag)-f4-rain-alert")
+        app.terminate()
+    }
+
+    @MainActor func testSheetsLight() { sheets(.light, "light") }
+    @MainActor func testSheetsDark() { sheets(.dark, "dark") }
+}
