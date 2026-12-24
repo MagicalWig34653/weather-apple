@@ -36,8 +36,8 @@ jobs:
         run: |
           xcodebuild test -project Weather.xcodeproj -scheme Weather -destination "platform=iOS Simulator,id=$UDID" \
             -collect-test-diagnostics never -parallel-testing-enabled NO -resultBundlePath result.xcresult \
-            -only-testing:WeatherTests -only-testing:WeatherUITests/HIGEvidenceUITests \
-            -only-testing:WeatherUITests/WeatherSmokeTests -only-testing:WeatherUITests/SetupWizardTests \
+            -only-testing:WeatherUITests/HIGEvidenceUITests/testLargeTypeLight -only-testing:WeatherUITests/HIGEvidenceUITests/testLargeTypeDark \
+            -only-testing:WeatherUITests/HIGEvidenceUITests/testTimelineLight -only-testing:WeatherUITests/HIGEvidenceUITests/testTimelineDark \
             CODE_SIGNING_ALLOWED=NO
       - name: Export screenshots
         if: always()

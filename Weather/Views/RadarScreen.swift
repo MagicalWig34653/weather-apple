@@ -673,6 +673,8 @@ struct RadarScreen: View {
                 }
                 .minimumScaleFactor(0.7)
                 .multilineTextAlignment(.center)
+                Text(store.activeLayer.frameCaption(isForecast: forecast)).font(.subheadline.weight(.semibold))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
             .foregroundStyle(.primary)
             .accessibilityHidden(true)
@@ -944,11 +946,9 @@ struct RadarScreen: View {
             let statusReplacesSummary = status != nil && status != .refreshing
             HStack(spacing: 6) {
                 if statusReplacesSummary, let status { forecastStatusIcon(status) }
-                Text(dynamicTypeSize.isAccessibilitySize ? Self.forecastDetailsPillText
-                     : (statusReplacesSummary && status != nil ? forecastStatusShownText(status!) : forecastSummaryShownText(forecast)))
+                Text((statusReplacesSummary && status != nil ? forecastStatusShownText(status!) : forecastSummaryShownText(forecast)))
                     .font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
-                    .detailsPillBreak(dynamicTypeSize.isAccessibilitySize)
                     // The spoken label adds "Aktualisiere …" (no age); it is not shown as text.
                     .accessibilityLabel(status == .refreshing
                         ? "\(forecast.summary(at: displayNow)). \(forecastStatusText(.refreshing))"
