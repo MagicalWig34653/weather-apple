@@ -15,20 +15,20 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - name: Select the newest Xcode
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -v -i beta | sort -V | tail -1)"
+          sudo xcode-select -s /Applications/Xcode_27.3.app
           xcodebuild -version
           tools/check_l10n.sh
       - name: Boot a simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
           runtimes = json.load(sys.stdin)["devices"]
-          phones = [d for r in sorted(runtimes) if "iOS-" in r for d in runtimes[r] if d["name"].endswith("Pro") and "iPhone" in d["name"]]
+          phones = [d for r in sorted(runtimes) if "iOS-" in r for d in runtimes[r] if d["name"] == "iPhone 18 Pro"]
           print(phones[-1]["udid"])')
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$UDID" -b
