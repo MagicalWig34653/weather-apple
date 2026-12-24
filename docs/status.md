@@ -1,5 +1,7 @@
 # Fortsetzbarer Arbeitsstand
 
+**24.12.2026, Pflege-Runde (Auftrag Brain f-fb2428ff).** Nur Analyse, kein Produktcode: Fundliste in [entflechten-2026-12-24.md](entflechten-2026-12-24.md), Karten F88C2005, 7385C3F6, 3B3BE74E (Aufräumen) und 31CDDABE, E9BB2008, BC79B06F (Nutzersicht), alle offen. Umsetzung je Karte als eigener Auftrag.
+
 **20.12.2026, roter Smoke-Test Skala/Luftfeuchte/Waldbrand (Karte 03831328; Auftrag Brain f-15b41905).**
 - **Ursache (Test, nicht App):** Seit Karte F8948248 (4.12., Untertitel entfernt) ist die Ortskapsel nur so breit wie der Ortsname (138 pt bei „Berlin“); die feste Schwelle „> 150“ war veraltet. Der Name wird voll angezeigt.
 - **Fix:** Statt fester Zahl darf die Kapsel unter dem langen Ebenentitel nicht schmaler werden als unter „Regenradar“ (dazu weiter > 100). Vorher rot (138,7 < 150), Gegenprobe mit gestauchter Kapsel rot (128 < 138), danach grün; iPhone 18 Pro, nur dieser Test. App-Code unverändert.
