@@ -24,10 +24,10 @@ struct InformationSheet: View {
         switch push.testState {
         case .sent:
             Label(NSLocalizedString("PUSH_TEST_SENT", value: "Testmeldung gesendet. Sie sollte gleich ankommen (höchstens 3 pro Stunde).", comment: "Info"), systemImage: "checkmark.circle")
-                .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("push-test-result")
+                .font(.footnote).foregroundStyle(Color.secondaryText).accessibilityIdentifier("push-test-result")
         case .failed(let message):
             Label(message, systemImage: "exclamationmark.triangle")
-                .font(.footnote).foregroundStyle(.orange).accessibilityIdentifier("push-test-result")
+                .font(.footnote).foregroundStyle(Color.warningText).accessibilityIdentifier("push-test-result")
         case .idle, .sending: EmptyView()
         }
     }
@@ -125,9 +125,7 @@ struct InformationSheet: View {
                     SitePageButton(page: .privacy, selection: $sitePage)
                 } header: {
                     Text(NSLocalizedString("INFO_ROW_ALERTS", value: "Mitteilungen", comment: "Info"))
-                } footer: {
-                    Text(NSLocalizedString("INFO_ALERTS_FOOTER", value: "Einstellen kannst du Regenhinweise je Ort (Glockensymbol) oder für Regionen unter „Deine Orte“. Ausschalten löscht die Registrierung auf dem Server.", comment: "Info"))
-                }
+                } footer: { Text(NSLocalizedString("INFO_ALERTS_FOOTER", value: "Einstellen kannst du Regenhinweise je Ort (Glockensymbol) oder für Regionen unter „Deine Orte“. Ausschalten löscht die Registrierung auf dem Server.", comment: "Info")).foregroundStyle(Color.secondaryText) }
     }
 
     @ViewBuilder private var sourcesContent: some View {
@@ -170,7 +168,7 @@ struct InformationSheet: View {
             SitePageButton(page: .support, selection: $sitePage)
             SitePageButton(page: .about, selection: $sitePage)
         }
-        Section { Text(NSLocalizedString("INFO_SUPPORT_FOOTER", value: "Showers", comment: "Info")).font(.footnote).foregroundStyle(.secondary) }
+        Section { Text(NSLocalizedString("INFO_SUPPORT_FOOTER", value: "Showers", comment: "Info")).font(.footnote).foregroundStyle(Color.secondaryText) }
     }
 
     // MARK: Layer sources
@@ -195,7 +193,7 @@ struct InformationSheet: View {
             Link("EUMETSAT · EUMETView", destination: URL(string: "https://view.eumetsat.int")!)
         }
         Text(NSLocalizedString("INFO_LAYER_SOURCES_NOTE", value: "Die Ebenen Regen Europa und Welt, Luftdruck, Blitze, Wolken, Sonne, Temperatur und Feuchtigkeit liefert der Showers-Radar-Dienst. Sind sie dort nicht verfügbar, sind sie ausgegraut. Ein Direktabruf beim DWD ist dafür nicht vorgesehen.", comment: "Info"))
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Color.secondaryText)
     }
 
     // MARK: Radar past setting
@@ -226,9 +224,7 @@ struct InformationSheet: View {
             }
         } header: {
             Text(NSLocalizedString("INFO_ROW_PAST", value: "Maximale Vergangenheit", comment: "Info"))
-        } footer: {
-            Text(pastFooter)
-        }
+        } footer: { Text(pastFooter).foregroundStyle(Color.secondaryText) }
     }
 
     /// Steps beyond what the server offers are disabled; the direct DWD path has no longer past at all.

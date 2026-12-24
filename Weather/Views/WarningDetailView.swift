@@ -15,7 +15,7 @@ struct WarningDetailView: View {
                     .accessibilityIdentifier("warning-headline")
                 Text(P.timeRange(onset: warning.onset, expires: warning.expires, now: now))
                     .font(.subheadline)
-                if let affects = P.affects(placeNames) { Text(affects).font(.subheadline).foregroundStyle(.secondary) }
+                if let affects = P.affects(placeNames) { Text(affects).font(.subheadline).foregroundStyle(Color.secondaryText) }
             }
             Section {
                 Text(warning.text).textSelection(.enabled).accessibilityIdentifier("warning-text")
@@ -29,9 +29,9 @@ struct WarningDetailView: View {
                 Text(P.sourceLine(sent: warning.sent, now: now)).font(.footnote)
                     .accessibilityIdentifier("warning-source")
                 if let hint = P.languageHint(warningLang: warning.lang, appLang: WarnFeedStore.appLanguage()) {
-                    Text(hint).font(.footnote).foregroundStyle(.secondary)
+                    Text(hint).font(.footnote).foregroundStyle(Color.secondaryText)
                 }
-                Label(P.disclaimer(), systemImage: "info.circle").font(.footnote).foregroundStyle(.secondary)
+                Label(P.disclaimer(), systemImage: "info.circle").font(.footnote).foregroundStyle(Color.secondaryText)
             }
         }
         .navigationTitle("WARN_DETAIL_TITLE")
@@ -52,7 +52,7 @@ struct WarningLevelLabel: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(WarningPresentation.levelTitle(warning.severity)).font(.subheadline.weight(.semibold))
-                Text(WarningPresentation.kindTitle(warning.kind)).font(.caption).foregroundStyle(.secondary)
+                Text(WarningPresentation.kindTitle(warning.kind)).font(.caption).foregroundStyle(Color.secondaryText)
             }
         }
         .fixedSize(horizontal: false, vertical: true)

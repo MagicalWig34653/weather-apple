@@ -79,7 +79,7 @@ struct PlacesSheet: View {
                     Section { HStack { ProgressView(); Text(NSLocalizedString("PLACES_SEARCHING", value: "Orte werden gesucht …", comment: "Places")) } }
                 }
                 if let searchMessage {
-                    Section { Text(searchMessage).foregroundStyle(.secondary) }
+                    Section { Text(searchMessage).foregroundStyle(Color.secondaryText) }
                 }
                 if !results.isEmpty {
                     Section(NSLocalizedString("PLACES_RESULTS_SECTION", value: "Suchergebnisse", comment: "Places")) {
@@ -100,7 +100,7 @@ struct PlacesSheet: View {
                 }
                 Section {
                     Text(NSLocalizedString("PLACES_FOOTNOTE", value: "Orte und eigene Namen bleiben auf diesem Gerät. Die Suche verwendet Apple-Kartendienste. Zum Speichern eines ausgewählten Orts auf das Lesezeichen in der Karte tippen.", comment: "Places"))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(.footnote).foregroundStyle(Color.secondaryText)
                 }
             }
             .navigationTitle(NSLocalizedString("PLACES_TITLE", value: "Deine Orte", comment: "Places"))
@@ -143,10 +143,10 @@ struct PlacesSheet: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Label(RegionText.title(entry.settings), systemImage: "circle.dashed").foregroundStyle(.primary)
-                            Text(RegionText.detail(entry.settings)).font(.caption).foregroundStyle(.secondary)
+                            Text(RegionText.detail(entry.settings)).font(.caption).foregroundStyle(Color.secondaryText)
                         }
                         Spacer()
-                        Image(systemName: push.regionStatus(for: entry.id) == .active ? "bell.fill" : "clock").foregroundStyle(.secondary)
+                        Image(systemName: push.regionStatus(for: entry.id) == .active ? "bell.fill" : "clock").foregroundStyle(Color.secondaryText)
                     }.contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("region-row")
@@ -160,11 +160,11 @@ struct PlacesSheet: View {
             if push.regionSupport != .supported { RegionSupportNote(support: push.regionSupport).font(.footnote) }
             else if !push.canAddRegion {
                 Label(String(format: NSLocalizedString("PLACES_REGION_LIMIT", value: "Höchstens %1$lld Regionen (insgesamt höchstens %2$lld Hinweise).", comment: "Places"), PushGrid.maxRegions, PushManager.maxSubscriptions), systemImage: "info.circle")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color.secondaryText)
             }
-            if let notice = push.regionNotice { Label(notice, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
+            if let notice = push.regionNotice { Label(notice, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(Color.warningText) }
         } header: { Text(NSLocalizedString("PLACES_REGIONS_HEADER", value: "Regionen", comment: "Places")) }
-        footer: { Text(NSLocalizedString("PLACES_REGIONS_FOOTER", value: "Regenhinweis für einen Umkreis (5, 10 oder 25 km) statt für einen einzelnen Ort. Name und Mittelpunkt bleiben auf diesem Gerät; der Server erhält nur einen groben Bereich.", comment: "Places")) }
+        footer: { Text(NSLocalizedString("PLACES_REGIONS_FOOTER", value: "Regenhinweis für einen Umkreis (5, 10 oder 25 km) statt für einen einzelnen Ort. Name und Mittelpunkt bleiben auf diesem Gerät; der Server erhält nur einen groben Bereich.", comment: "Places")).foregroundStyle(Color.secondaryText) }
     }
 
     @MainActor private func search() async {
@@ -210,7 +210,7 @@ extension PlacesSheet {
         VStack(alignment: .leading, spacing: 4) {
             Text(item.name ?? NSLocalizedString("PLACES_ITEM_FALLBACK", value: "Ort", comment: "Places")).foregroundStyle(.primary)
             if let address = item.address?.shortAddress {
-                Text(address).font(.caption).foregroundStyle(.secondary)
+                Text(address).font(.caption).foregroundStyle(Color.secondaryText)
             }
         }
     }

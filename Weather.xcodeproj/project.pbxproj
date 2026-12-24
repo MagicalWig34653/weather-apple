@@ -131,6 +131,7 @@
 		64E13A277E0DCDBA13FDE619 /* ForecastInterpretation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408AB90A46B56EE3B628B952 /* ForecastInterpretation.swift */; };
 		64E71B8142FC610379D129BF /* WatchStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D6401AEA8F3959BA644C27A /* WatchStore.swift */; };
 		64FEC0D54D545515DD2E9798 /* SolarPositionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0381B38C8CCD1EB6F664EA1 /* SolarPositionTests.swift */; };
+		661722DF42BB70893E5910A9 /* AppColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA7E92C1CAE769F61E141179 /* AppColors.swift */; };
 		66CB4B85914343D0D725F840 /* SharedDeepLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93CC3534C43A60FAD5186B36 /* SharedDeepLinkTests.swift */; };
 		66D70FBFDE9009CDB6C5AEF2 /* forest-de-v1.json in Resources */ = {isa = PBXBuildFile; fileRef = 61CDEBBB74B55C46B73047CE /* forest-de-v1.json */; };
 		6812FD8FAAB77DECD499DB5A /* LoadProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 929791C7C2AE64A582DDE099 /* LoadProgress.swift */; };
@@ -322,6 +323,7 @@
 		FCB14B8EA83290BAB381717B /* WidgetTimelineBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10F57EC5F818EF91ED7A88D /* WidgetTimelineBuilder.swift */; };
 		FE1634B5E48A983D75962FB4 /* WarningPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C4D5051D6C7F6CFFEE70D6A /* WarningPresentation.swift */; };
 		FE729001EDD401716B119CC1 /* RadarMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62EBA2CD8D6F764BF574CD77 /* RadarMap.swift */; };
+		FE86CA4F5F6F0A5BBF73FBDE /* AppColorContrastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B57561F874133C93D169D9E /* AppColorContrastTests.swift */; };
 		FED91F7178B06B120AA5E586 /* SavedPlace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C611C7CE40C6A89732B8A51 /* SavedPlace.swift */; };
 /* End PBXBuildFile section */
 
@@ -464,6 +466,7 @@
 		2A431F0EB73E93D9F4B66FA2 /* UpdateProgressBarUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateProgressBarUITests.swift; sourceTree = "<group>"; };
 		2A6F107BC509B5051E519DE0 /* P3-Handoff.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "P3-Handoff.md"; sourceTree = "<group>"; };
 		2B334D4CAB185CB1A790DCEC /* WeatherWidgetPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherWidgetPreviews.swift; sourceTree = "<group>"; };
+		2B57561F874133C93D169D9E /* AppColorContrastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColorContrastTests.swift; sourceTree = "<group>"; };
 		2CD5AC31890B48D87B88F8FE /* PlaceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceStore.swift; sourceTree = "<group>"; };
 		2EA57F15F6B59F2C32BE0DB4 /* PushActivityGatewayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushActivityGatewayTests.swift; sourceTree = "<group>"; };
 		2EDC42A828AFBCEB6EB42CC2 /* DWDClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DWDClient.swift; sourceTree = "<group>"; };
@@ -599,6 +602,7 @@
 		C7F77743C855FDB0375CE1B0 /* RadarWorldUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadarWorldUITests.swift; sourceTree = "<group>"; };
 		C83388E48F60EAB3D0B9B5BF /* InstallationIDDisplayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallationIDDisplayTests.swift; sourceTree = "<group>"; };
 		C9F3EDD496FC77265F0FDADD /* WidgetDeepLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDeepLink.swift; sourceTree = "<group>"; };
+		CA7E92C1CAE769F61E141179 /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
 		CAAAB079DACF334411962D34 /* WeatherWatchWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherWatchWidgetsBundle.swift; sourceTree = "<group>"; };
 		CAC3122E5DF3F3D1DDDCA43A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CB3689859954B0D5427E9040 /* AppWidgetIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppWidgetIntegrationTests.swift; sourceTree = "<group>"; };
@@ -751,6 +755,7 @@
 		3BC6695B55BD513AD1892B65 /* WeatherTests */ = {
 			isa = PBXGroup;
 			children = (
+				2B57561F874133C93D169D9E /* AppColorContrastTests.swift */,
 				CB3689859954B0D5427E9040 /* AppWidgetIntegrationTests.swift */,
 				FFEA92DFC8BAB20EC3AA6738 /* DataLocalizationTests.swift */,
 				40D5E94DAF4534E86C23D4AE /* DeviceLinkTests.swift */,
@@ -840,6 +845,7 @@
 		51A3C79697AE9BE8FF7E3A68 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				CA7E92C1CAE769F61E141179 /* AppColors.swift */,
 				B41AD6A302CA6A069044C960 /* ForecastInterpretationSection.swift */,
 				EBEB273A74F0043348EF420D /* InformationSheet.swift */,
 				4F1A98930D2C852227B758FC /* MapChromeVisibility.swift */,
@@ -1467,6 +1473,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				661722DF42BB70893E5910A9 /* AppColors.swift in Sources */,
 				ACA430CA6CF707D97A67B5DB /* AppLanguage.swift in Sources */,
 				A53B8DCC4AEE2DFA3E640074 /* DWDClient.swift in Sources */,
 				1971EF68FE4A4792B48C2424 /* DWDRadarTimeline+App.swift in Sources */,
@@ -1604,6 +1611,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FE86CA4F5F6F0A5BBF73FBDE /* AppColorContrastTests.swift in Sources */,
 				D3780BCBAD82DB83E7CEE7FC /* AppWidgetIntegrationTests.swift in Sources */,
 				3CB382FE7AF3F439CDE32B99 /* DWDDataTests.swift in Sources */,
 				174394D11B7DA06ECE212E46 /* DataLocalizationTests.swift in Sources */,

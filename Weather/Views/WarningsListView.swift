@@ -74,15 +74,15 @@ struct WarningsListView: View {
     private var statusNotices: some View {
         VStack(spacing: 2) {
             if case .failed = feed.state, feed.fetchedAt != nil {
-                Label(P.failedNotice(), systemImage: "wifi.exclamationmark").foregroundStyle(.orange)
+                Label(P.failedNotice(), systemImage: "wifi.exclamationmark").foregroundStyle(Color.warningText)
                     .accessibilityIdentifier("warn-failed")
             }
             if let staleness = feed.staleness(now: now), let notice = P.staleNotice(staleness) {
-                Label(notice, systemImage: "clock.badge.exclamationmark").foregroundStyle(.orange)
+                Label(notice, systemImage: "clock.badge.exclamationmark").foregroundStyle(Color.warningText)
                     .accessibilityIdentifier("warn-stale")
             }
             if let fetchedAt = feed.fetchedAt {
-                Text(P.standLine(fetchedAt: fetchedAt, now: now)).foregroundStyle(.secondary)
+                Text(P.standLine(fetchedAt: fetchedAt, now: now)).foregroundStyle(Color.secondaryText)
                     .accessibilityIdentifier("warn-stand")
             }
         }
@@ -92,7 +92,7 @@ struct WarningsListView: View {
     }
 
     private var disclaimer: some View {
-        Text(P.disclaimer()).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        Text(P.disclaimer()).font(.caption).foregroundStyle(Color.secondaryText).multilineTextAlignment(.center)
             .frame(maxWidth: .infinity).padding(.horizontal, 8)
             .accessibilityIdentifier("warn-disclaimer")
     }
@@ -138,11 +138,11 @@ struct WarningsListView: View {
         VStack(spacing: 12) {
             if content == .loading { ProgressView().controlSize(.large) } else {
                 Image(systemName: P.contentSymbol(content)).font(.system(size: 40, weight: .light))
-                    .foregroundStyle(content == .unavailable ? Color.orange : Color.secondary).accessibilityHidden(true)
+                    .foregroundStyle(content == .unavailable ? Color.warningText : Color.secondaryText).accessibilityHidden(true)
             }
             Text(text).font(.headline).multilineTextAlignment(.center).accessibilityIdentifier("warn-empty")
             if let detail = P.contentDetail(content) {
-                Text(detail).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(detail).font(.subheadline).foregroundStyle(Color.secondaryText).multilineTextAlignment(.center)
             }
             if content == .unavailable {
                 Button("WARN_RETRY") { Task { await feed.refresh(force: true) } }.buttonStyle(.bordered)
@@ -155,7 +155,7 @@ struct WarningsListView: View {
         VStack(spacing: 0) {
             WarnMapView(severityByCell: WarnOverlayModel.maxSeverityByCell(shown))
             VStack(alignment: .leading, spacing: 6) {
-                Text("WARN_MAP_LEGEND").font(.caption).foregroundStyle(.secondary)
+                Text("WARN_MAP_LEGEND").font(.caption).foregroundStyle(Color.secondaryText)
                 disclaimer
             }
             .padding(12).frame(maxWidth: .infinity, alignment: .leading).background(.regularMaterial)
@@ -188,10 +188,10 @@ private struct WarningCard: View {
                 }
                 Text(warning.headline).font(.headline)
                 Text(P.timeRange(onset: warning.onset, expires: warning.expires, now: now)).font(.subheadline)
-                Text(warning.text).font(.subheadline).foregroundStyle(.secondary)
+                Text(warning.text).font(.subheadline).foregroundStyle(Color.secondaryText)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
                 if let affects = P.affects(showsPlaces) { Text(affects).font(.footnote) }
-                Text(P.sourceLine(sent: warning.sent, now: now)).font(.caption).foregroundStyle(.secondary)
+                Text(P.sourceLine(sent: warning.sent, now: now)).font(.caption).foregroundStyle(Color.secondaryText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if !dynamicTypeSize.isAccessibilitySize {

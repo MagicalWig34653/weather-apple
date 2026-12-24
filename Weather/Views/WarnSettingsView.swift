@@ -12,14 +12,12 @@ struct WarnSettingsView: View {
             Section {
                 ForEach(rows.indices, id: \.self) { index in rowView(rows[index]) }
                 if let notice = manager.notice {
-                    Text(P.noticeText(notice)).font(.footnote).foregroundStyle(.secondary)
+                    Text(P.noticeText(notice)).font(.footnote).foregroundStyle(Color.secondaryText)
                         .accessibilityIdentifier("warn-notice")
                 }
             } header: {
                 Text("WARN_HEADER")
-            } footer: {
-                Text("WARN_FOOTER")
-            }
+            } footer: { Text("WARN_FOOTER").foregroundStyle(Color.secondaryText) }
         }
     }
 
@@ -27,7 +25,7 @@ struct WarnSettingsView: View {
         switch row {
         case .disclaimer:
             Label(P.disclaimer(), systemImage: "info.circle")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Color.secondaryText)
                 .accessibilityIdentifier("warn-disclaimer")
         case .mainToggle:
             Toggle("WARN_TOGGLE", isOn: Binding(
@@ -59,7 +57,7 @@ struct WarnSettingsView: View {
                 set: { on in Task { await manager.setTimeSensitive(on) } }))
             .accessibilityIdentifier("warn-time-sensitive")
         case .timeSensitiveHint:
-            Text(P.timeSensitiveHint()).font(.footnote).foregroundStyle(.secondary)
+            Text(P.timeSensitiveHint()).font(.footnote).foregroundStyle(Color.secondaryText)
         }
     }
 }

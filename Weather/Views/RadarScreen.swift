@@ -35,6 +35,8 @@ struct RadarScreen: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var legendTop: CGFloat = 0
     @State private var pillBlockTop: CGFloat?
+    /// Top of the hints above the time pill; at the accessibility sizes the top stack ends here and scrolls.
+    @State private var bottomHintsTop: CGFloat?
     /// Height of the pill block (pill, on home-button devices also the credit): Apple's legal link sits above it, never under the pill.
     @State private var pillBlockHeight: CGFloat = 0
     /// Bottom safe area of the device (home indicator), measured outside the slider inset.
@@ -97,7 +99,8 @@ struct RadarScreen: View {
                             .readableGlass(Capsule())
                             .accessibilityHidden(true)
                     }
-                    if let slot = heldFeedback {
+                    // At the accessibility sizes the status message above already says that the image is missing.
+                    if let slot = heldFeedback, !(slot.failed && dynamicTypeSize.isAccessibilitySize && !statusMessages.isEmpty) {
                         Label(slot.text, systemImage: slot.failed ? "exclamationmark.triangle.fill" : "clock.arrow.circlepath")
                             .font(.caption.weight(.medium))
                             .padding(.horizontal, 12).padding(.vertical, 7)
@@ -115,6 +118,7 @@ struct RadarScreen: View {
                     }
                 }
                 .allowsHitTesting(false)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("radarScreen")).minY } action: { bottomHintsTop = $0 }
                 VStack(spacing: 6) {
                 // Same side margin as the slider card below (12 pt); the wide content at the large sizes left only 6 pt.
                 timePill.padding(.horizontal, 12)
@@ -188,13 +192,13 @@ struct RadarScreen: View {
                                 Group {
                                     if store.activeLayer == .radar {
                                         RadarLegendPanel(legend: .precipitationRadar,
-                                                         maxHeight: pillBlockTop.map { max(0, $0 - legendTop - 8) })
+                                                         maxHeight: legendMaxHeight)
                                     } else {
                                         RadarLayerLegendPanel(
                                             layer: store.activeLayer, manifest: store.layers.activeManifest,
                                             humidityChoices: [RadarLayer.dewpoint, .humidity].filter { store.layers.availability($0) == .available },
                                             onSelectLayer: { store.layers.select($0) },
-                                            maxHeight: pillBlockTop.map { max(0, $0 - legendTop - 8) })
+                                            maxHeight: legendMaxHeight)
                                     }
                                 }
                                 .glassEffectID("legend-panel", in: glassNamespace)
@@ -247,6 +251,7 @@ struct RadarScreen: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
+            .modifier(ScrollsAtAccessibilitySizes(maxHeight: bottomHintsTop.map { max(0, $0 - 4) }))
             // While the slider is dragged the whole top block (header, forecast, notices, legend, map buttons) fades out. Only
             // opacity changes, so no layout moves and the finger on the slider is never disturbed; hidden controls can neither be
             // tapped nor reached by VoiceOver. Reduce Motion: switches instantly.
@@ -349,6 +354,11 @@ struct RadarScreen: View {
             if phase != .active { store.isPlaying = false; scrubIndex = nil; chrome.dragEnded() }
         }
         .onDisappear { chrome.dragEnded() }
+    }
+
+    /// At the accessibility sizes the panel shows all of its rows and the whole top stack scrolls.
+    private var legendMaxHeight: CGFloat? {
+        dynamicTypeSize.isAccessibilitySize ? nil : pillBlockTop.map { max(0, $0 - legendTop - 8) }
     }
 
     private struct LayerPollKey: Equatable { let layer: RadarLayer; let active: Bool }
@@ -794,7 +804,7 @@ struct RadarScreen: View {
             Text(store.activeLayer != .radar
                  ? (store.layers.isLoading ? String(format: NSLocalizedString("TIMELINE_LOADING_LAYER", value: "%@ lädt …", comment: "Radar"), store.activeLayer.title) : String(format: NSLocalizedString("TIMELINE_NO_TIMES_LAYER", value: "Keine Zeiten für %@", comment: "Radar"), store.activeLayer.title))
                  : store.isLoading ? NSLocalizedString("TIMELINE_LOADING_RADAR", value: "Radar lädt …", comment: "Radar") : NSLocalizedString("TIMELINE_NO_TIMES_RADAR", value: "Keine Radarzeiten", comment: "Radar"))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
@@ -968,7 +978,7 @@ struct RadarScreen: View {
                 .accessibilityIdentifier("forecast-refresh-spinner")
                 .accessibilityHidden(!Self.exposeSpinnerForUITests)
         } else {
-            Image(systemName: "exclamationmark.triangle").font(.caption.weight(.semibold)).foregroundStyle(.orange).accessibilityHidden(true)
+            Image(systemName: "exclamationmark.triangle").font(.caption.weight(.semibold)).foregroundStyle(Color.warningText).accessibilityHidden(true)
         }
     }
 
@@ -1064,9 +1074,11 @@ struct RainChart: View {
                         .accessibilityLabel(String(format: NSLocalizedString("RADAR_CHART_NO_DATA", value: "Keine Daten um %@", comment: "Radar"), sample.date.formatted(date: .omitted, time: .shortened)))
                 }
             }
-            RuleMark(x: .value(NSLocalizedString("RADAR_CHART_NOW", value: "Jetzt", comment: "Radar"), Date())).foregroundStyle(.secondary)
+            RuleMark(x: .value(NSLocalizedString("RADAR_CHART_NOW", value: "Jetzt", comment: "Radar"), Date())).foregroundStyle(Color.secondaryText)
         }
         .chartYScale(domain: 0...max(1, forecast.samples.compactMap(\.rateMMPerHour).max() ?? 1))
+        .chartXAxis { AxisMarks { _ in AxisGridLine(); AxisTick(); AxisValueLabel().foregroundStyle(Color.secondaryText) } }
+        .chartYAxis { AxisMarks { _ in AxisGridLine(); AxisTick(); AxisValueLabel().foregroundStyle(Color.secondaryText) } }
         .chartXAxis(compact ? .hidden : .automatic)
         .chartYAxis(compact ? .hidden : .automatic)
         .accessibilityLabel(NSLocalizedString("RADAR_CHART_LABEL", value: "Niederschlagsverlauf", comment: "Radar"))
@@ -1097,10 +1109,10 @@ struct ForecastDetails: View {
                         RainChart(forecast: forecast).frame(height: 220)
                         SunPlaceSection(store: store, now: context.date)
                         Text(NSLocalizedString("RADAR_DETAILS_CAPTION", value: "Durchschnittliche Intensität in mm/h für Fünf-Minuten-Intervalle. Gestrichelte Markierungen zeigen fehlende Werte.", comment: "Radar"))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Color.secondaryText)
                         LabeledContent(NSLocalizedString("RADAR_DETAILS_RUN", value: "Datenlauf", comment: "Radar"), value: forecast.referenceTime.formatted(date: .abbreviated, time: .shortened))
                         Text(String(format: NSLocalizedString("RADAR_DETAILS_SOURCE_AGE", value: "DWD · %@", comment: "Radar"), forecast.ageDescription(at: context.date)))
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Color.secondaryText)
                         LabeledContent(NSLocalizedString("RADAR_DETAILS_IMAGES", value: "Radarbilder", comment: "Radar"), value: store.radarSource.label)
                         if store.forecastFailureConfirmed || store.forecastStatus(now: context.date) == .serverBehind || forecast.isStale(at: context.date) {
                             Label(store.forecastFailureConfirmed
@@ -1108,13 +1120,13 @@ struct ForecastDetails: View {
                                   : store.forecastStatus(now: context.date) == .serverBehind
                                   ? String(format: NSLocalizedString("RADAR_DETAILS_SERVER_BEHIND", value: "Der Wetterdienst hat noch keinen neueren Stand als diese Prognose, %@. Die App fragt weiter nach.", comment: "Radar"), forecast.ageDescription(at: context.date))
                                   : NSLocalizedString("RADAR_DETAILS_NOT_CONFIRMED", value: "Die Prognose ist nicht aktuell bestätigt.", comment: "Radar"), systemImage: "exclamationmark.triangle")
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(Color.warningText)
                         }
                         ForecastInterpretationSection(forecast: forecast, hasCurrentError: store.forecastFailureConfirmed)
                         Text(NSLocalizedString("RADAR_MAP_HINT_SENTENCE", value: "Lange auf die Karte drücken, um einen Ort zu wählen.", comment: "Radar"))
                         Text(NSLocalizedString("RADAR_DETAILS_DISCLAIMER", value: "Radarprognosen beschreiben die erwartete Entwicklung. Gerade bei entstehenden oder sich auflösenden Schauern können Beginn, Ende und Intensität abweichen.", comment: "Radar"))
                         Text(String(format: NSLocalizedString("RADAR_DETAILS_MODIFICATION", value: "%@. Niederschlagswerte der Ortsprognose umgerechnet und aufbereitet.", comment: "Radar"), ServerSourceText.localized(store.radarAttribution.modificationNotice)))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(Color.secondaryText)
                     } else {
                         ContentUnavailableView(NSLocalizedString("RADAR_DETAILS_EMPTY_TITLE", value: "Keine Ortsprognose", comment: "Radar"), systemImage: "cloud.rain", description: Text(store.forecastError ?? NSLocalizedString("RADAR_DETAILS_EMPTY_HINT", value: "Bitte Wetterdaten aktualisieren.", comment: "Radar")))
                     }
@@ -1154,7 +1166,7 @@ struct SunPlaceSection: View {
                   systemImage: "sun.max")
                 .accessibilityIdentifier("place-sun-line")
             if let cloud, let line = SunPlace.cloudLine(cloud.state, slotTime: cloud.slot, now: now) {
-                Text(line).font(.subheadline).foregroundStyle(.secondary)
+                Text(line).font(.subheadline).foregroundStyle(Color.secondaryText)
                     .accessibilityIdentifier("place-cloud-line")
             }
         }
@@ -1216,5 +1228,22 @@ private extension View {
     /// instead of breaking inside a word.
     @ViewBuilder func detailsPillBreak(_ active: Bool) -> some View {
         if active { lineLimit(2).minimumScaleFactor(0.7) } else { self }
+    }
+}
+
+/// Large text makes header, forecast and notices taller than the screen; without a limit they covered each other,
+/// the status bar and the time pill (HIG review, finding F1). The stack then ends above the pill and scrolls.
+private struct ScrollsAtAccessibilitySizes: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let maxHeight: CGFloat?
+
+    func body(content: Content) -> some View {
+        if dynamicTypeSize.isAccessibilitySize, let maxHeight {
+            ScrollView { content }
+                .scrollBounceBehavior(.basedOnSize)
+                .frame(maxHeight: maxHeight)
+        } else {
+            content
+        }
     }
 }
