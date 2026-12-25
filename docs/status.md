@@ -1,5 +1,9 @@
 # Fortsetzbarer Arbeitsstand
 
+**25.12.2026 17:10, Ortssuche (Karte 31CDDABE; Auftrag Brain f-437b77f1).** Lino: trotz roter Fremd-Tests übernehmen und TestFlight bauen (Frage CD0A872D). PR #10 zusammengeführt (`6547825`), Build-Nummer 67 auf `main` (`64f79df`). **Noch kein Archiv, kein Upload:** `sparsam` hatte 20 Minuten keinen Platz.
+- Nächste Schritte: Release-Archiv von `64f79df` über `tools/sparsam` (Ziel `runtime/nachweise/f-437b77f1/Showers67.xcarchive` im Orchestrator), `archiv-pruefung.txt` wie bei Build 66, Brain sichtet Bilder (`showers-67.json`, `brain_gesehen`), `upload-tor.py pruefen`, Upload über `tools/testflight-upload.sh showers 67`, „Was testen“ per `asc` setzen und zurücklesen, Gruppen zuweisen, Prerelease.
+- Bilder iPad dunkel: Lauf 51809278334 (Zweig `brain/31cddabe-ipad-dark`), Artefakt an die Karte, Zweig löschen.
+
 **25.12.2026 abends, Ortssuche (Karte 31CDDABE; Auftrag Brain f-437b77f1).** Code `91b74e5`, CI-Lauf 51776378527: alle Such-Tests grün (Unit, iPhone hell/dunkel, iPad hell, Einrichtung hell/dunkel), „Suchergebnisse“ sichtbar. Lauf trotzdem **rot**, daher nicht gemergt und kein TestFlight-Build.
 - Rot: `testScaleLegendStaysWithinPanelAboveTimePill` und `testE2ESystemNotificationDenied` (beide auch auf `main` rot, Vergleich 51771328014); `testPerStepWorkWithFullSeventyTwoHourManifestIsCheap` (Zeitgrenze, auf `main` diesmal grün); `testE2ESystemDialogsLocationAndNotifications` (auf `main` grün, in PR #8, #9 und hier rot an derselben Stelle).
 - Offen: Frage CD0A872D an der Karte (trotz roter Fremd-Tests mergen?). Bei Ja: Merge von PR #10, TestFlight. PR #8 behebt die Legende bei großer Schrift. Temporärer Zweig `brain/31cddabe-red` ist gelöscht.
