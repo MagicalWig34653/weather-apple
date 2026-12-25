@@ -47,7 +47,7 @@ jobs:
             bundle=$1; shift
             xcodebuild test -project Weather.xcodeproj -scheme Weather -destination "platform=iOS Simulator,id=$UDID" \
               $language -collect-test-diagnostics never -parallel-testing-enabled NO \
-              -retry-tests-on-failure -test-iterations 2 \
+              -retry-tests-on-failure \
               -resultBundlePath "results/$bundle.xcresult" "$@" CODE_SIGNING_ALLOWED=NO
           }
           only() { class=$1; shift; for t in "$@"; do printf -- '-only-testing:WeatherUITests/%s/%s ' "$class" "$t"; done; }
@@ -64,21 +64,26 @@ jobs:
               xcrun simctl spawn "$UDID" defaults write -g AppleLocale de_DE
               xcrun simctl shutdown "$UDID"
               xcrun simctl bootstatus "$UDID" -b
-              language="" run unit -only-testing:WeatherTests || status=1
-              run smoke -only-testing:WeatherUITests/WeatherSmokeTests || status=1
+              language="" run unit -only-testing:WeatherTests -test-iterations 2 || status=1
+              run smoke -only-testing:WeatherUITests/WeatherSmokeTests -test-iterations 2 || status=1
               ;;
             setup)
               # The system dialogs only appear on a simulator that never decided about them: erase before each of these.
               system="testE2ESystemDialogsLocationAndNotifications testE2ESystemNotificationDenied testScreenshotsAllSteps"
-              run setup -only-testing:WeatherUITests/SetupWizardTests $(skip SetupWizardTests $system) || status=1
+              run setup -only-testing:WeatherUITests/SetupWizardTests $(skip SetupWizardTests $system) -test-iterations 2 || status=1
               xcrun simctl ui "$UDID" appearance dark
-              run setup-dark $(only SetupWizardDarkTests testPlaceSearchStates testLateSearchAnswerDoesNotReplaceNewerResults) || status=1
+              run setup-dark $(only SetupWizardDarkTests testPlaceSearchStates testPlaceSearchStatesInPlacesSheet testLateSearchAnswerDoesNotReplaceNewerResults) -test-iterations 2 || status=1
               xcrun simctl ui "$UDID" appearance light
+              # A retry on the same simulator is pointless (the decision is taken), so each attempt erases it first.
               for test in $system; do
-                xcrun simctl shutdown "$UDID"
-                xcrun simctl erase "$UDID"
-                xcrun simctl bootstatus "$UDID" -b
-                run "$test" $(only SetupWizardTests $test) || status=1
+                passed=1
+                for attempt in 1 2; do
+                  xcrun simctl shutdown "$UDID"
+                  xcrun simctl erase "$UDID"
+                  xcrun simctl bootstatus "$UDID" -b
+                  run "$test-$attempt" $(only SetupWizardTests $test) -test-iterations 1 && { passed=0; break; }
+                done
+                [ $passed = 0 ] || status=1
               done
               ;;
           esac

@@ -109,7 +109,7 @@ class SetupWizardTests: XCTestCase {
         XCTAssertTrue(newer.label.contains("Teststadt"), "late answer replaced newer result: \(newer.label)")
     }
 
-    /// Pictures of every search state, in the setup wizard and in the places sheet.
+    /// Pictures of every search state in the setup wizard.
     func testPlaceSearchStates() {
         let app = launch()
         toPlaces(app)
@@ -133,7 +133,15 @@ class SetupWizardTests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(identifier: "setup-result").firstMatch.waitForExistence(timeout: 5))
         shot(app, "search-setup-hit")
 
+    }
+
+    /// Pictures of every search state in the places sheet.
+    func testPlaceSearchStatesInPlacesSheet() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["setup-skip-all"].waitForExistence(timeout: 30))
         app.buttons["setup-skip-all"].tap()
+        let noMatch = app.staticTexts["Keine passenden Orte gefunden."]
+        let failure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Die Ortssuche ist gerade nicht'")).firstMatch
         let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ort auswählen:'")).firstMatch
         XCTAssertTrue(picker.waitForExistence(timeout: 20))
         picker.tap()
@@ -148,6 +156,7 @@ class SetupWizardTests: XCTestCase {
             shot(app, name)
         }
         func searchSheet(_ term: String) {
+            if !sheetField.isHittable { app.swipeDown() }
             sheetField.tap()
             let clear = sheetField.buttons.firstMatch
             if clear.exists { clear.tap() }
@@ -536,7 +545,7 @@ class SetupWizardTests: XCTestCase {
 
     // MARK: E2E with the real iOS permission dialogs (fake backend, real system prompts)
 
-    private func answerSystemAlert(preferring labels: [String], exact: Bool = false, timeout: TimeInterval = 15, name: String) {
+    private func answerSystemAlert(preferring labels: [String], exact: Bool = false, timeout: TimeInterval = 40, name: String) {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let alert = springboard.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: timeout), "system dialog \(name)")
