@@ -220,14 +220,15 @@ struct RadarMap: UIViewRepresentable {
         // MARK: Value readout (local, from the shown image)
 
         func setProbe(_ coordinate: CLLocationCoordinate2D, announce: Bool) {
-            guard parent.layer.isAirField, parent.scale != nil else { return }
+            // Also without a native scale (WMS fallback of the server): the focus point is set, the readout says there is no value.
+            guard parent.layer.isAirField else { return }
             probe = coordinate
             announceNext = announce
             lastReadout = nil
         }
 
         func refreshReadout(map: MKMapView) {
-            guard parent.layer.isAirField, let scale = parent.scale, let probe else {
+            guard parent.layer.isAirField, let probe else {
                 if probe != nil { clearProbe(map: map) }
                 return
             }
@@ -238,6 +239,17 @@ struct RadarMap: UIViewRepresentable {
                 let annotation = ReadoutAnnotation(coordinate: probe)
                 probeAnnotation = annotation
                 map.addAnnotation(annotation)
+            }
+            guard let scale = parent.scale else {
+                // Fail closed (no guessed colour scale), but visible: the point stays set and the capsule says so.
+                let text = NSLocalizedString("TEMP_READOUT_SOURCE", value: "Gerade kein Wert. Versuche es später noch einmal.", comment: "Readout: the server delivers the fallback image without a value scale")
+                let state = ReadoutState(text: text, spoken: text, announce: announceNext)
+                announceNext = false
+                guard state != lastReadout else { return }
+                lastReadout = state
+                let callback = parent.onReadout
+                Task { @MainActor in callback(state) }
+                return
             }
             guard let overlay = backendOverlay, let image = overlay.currentImage() else { return }
             let result = PixelReadout.result(image: image, latitude: probe.latitude, longitude: probe.longitude,

@@ -47,8 +47,8 @@ struct RadarScreen: View {
         var id: String { rawValue }
     }
 
-    /// Value readout exists only for 2 m fields with a known native scale.
-    private var canReadValue: Bool { store.layers.activeManifest?.nativeScale != nil && store.activeLayer.isAirField }
+    /// Focus point exists on every 2 m field; without a native scale (server fallback) the readout says there is no value.
+    private var canReadValue: Bool { store.activeLayer.isAirField }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -105,17 +105,22 @@ struct RadarScreen: View {
                             .transition(.opacity)
                             .accessibilityIdentifier("radar-slot-status")
                     }
+                }
+                .allowsHitTesting(false)
+                VStack(spacing: 6) {
+                // The value readout belongs to this measured block: the map margin grows with it, so it never covers MapKit's legal link.
                     if let readout {
                         Label(readout.text, systemImage: "scope")
                             .font(.caption.weight(.medium))
                             .padding(.horizontal, 12).padding(.vertical, 7)
-                            .readableGlass(Capsule())
+                            .readableGlass(RoundedRectangle(cornerRadius: 18, style: .continuous))
                             .accessibilityLabel(readout.spoken)
                             .accessibilityIdentifier("radar-readout")
+                            .allowsHitTesting(false)
+                            // The long messages ran under the button column at the large sizes: cap the size and keep clear of it.
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                            .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? 66 : 0)
                     }
-                }
-                .allowsHitTesting(false)
-                VStack(spacing: 6) {
                 // Same side margin as the slider card below (12 pt); the wide content at the large sizes left only 6 pt.
                 timePill.padding(.horizontal, 12)
                 // Home-button devices: the credit stays above the slider. Otherwise it is drawn below the slider (see `timeline`).
