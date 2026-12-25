@@ -1,6 +1,8 @@
 # Fortsetzbarer Arbeitsstand
 
 **25.12.2026, Ortssuche ohne Treffer (Karte 31CDDABE; Auftrag Brain f-36a137ba).** Zweig `brain/31cddabe-1225`: richtiger Text bei „nichts gefunden“, Suchstatus und Treffer oben im Orte-Blatt. Tests: `PlacesLocalizationTests.testSearchFailureMessage`, `PlacesLayoutTests.testSearch…`.
+- **Stand 04:40: nicht abgenommen, nicht gemergt.** Die neuen Unit-/UI-Tests liefen noch nie (Mac-Warteschlange und CI-Stau); kein Bild, kein TestFlight-Build. Geprüft nur die Textzuordnung am Mac gegen echtes MapKit (Unsinnswort: Fehler 4 → „Keine passenden Orte gefunden.“).
+- **Nächste Schritte:** CI-Lauf 51704106996 (PR #10) auswerten. `setup` ist dort rot mit zwei Tests, die einen frischen Simulator brauchen (`testE2ESystemNotificationDenied`, `testScreenshotsAllSteps`): im Workflow `.github/workflows/ci.yml` trennen. Roter Stand für den Beleg: Zweig `brain/31cddabe-red` (Lauf abgebrochen, neu starten). Wird PR #9 (F88C2005) zuerst gemergt, `PlaceSearchMessage.failure` in dessen `PlaceSearch` einsetzen. Dann Bilder, Merge, TestFlight.
 
 **24.12.2026, Pflege-Runde (Auftrag Brain f-fb2428ff).** Nur Analyse, kein Produktcode: Fundliste in [entflechten-2026-12-24.md](entflechten-2026-12-24.md), Karten F88C2005, 7385C3F6, 3B3BE74E (Aufräumen) und 31CDDABE, E9BB2008, BC79B06F (Nutzersicht), alle offen. Umsetzung je Karte als eigener Auftrag.
 
