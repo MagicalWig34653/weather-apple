@@ -1,9 +1,9 @@
 # Fortsetzbarer Arbeitsstand
 
-**24.12.2026, HIG-Behebung Blocker und hohe Punkte (Karte CA405399; Auftrag Brain f-6ce407d0).**
-- **Gebaut:** F1 (große Schrift: oberer Kartenbereich scrollt, nichts mehr übereinander oder unter der Statusleiste) und F4 (eigene Farben mit mindestens 4,5 : 1, `AppColors.swift`).
-- **Nur als Bildvorschlag:** F2 und F3 auf Zweig `brain/hig-proposal-f2-f3`; Bau erst nach Linos Ja.
-- **Prüfung:** neuer Workflow `.github/workflows/ci.yml` (Runner `xcode-27`): Unit-Tests, `HIGEvidenceUITests`, Smoke- und Einrichtungs-Tests, Bilder als Artefakt. Die übrigen UI-Tests liefen nicht.
+**25.12.2026, HIG-Behebung Blocker und hohe Punkte (Karte CA405399; Aufträge Brain f-6ce407d0, f-04a62b03), PR #8.**
+- **Gebaut:** F1 (große Schrift: oberer Kartenbereich scrollt, nur so hoch wie sein Inhalt) und F4 (eigene Farben mit mindestens 4,5 : 1, `AppColors.swift`).
+- **Offen:** F2 und F3 nur als Bildvorschlag (Zweig `brain/hig-proposal-f2-f3`, Frage an der Karte); Bau erst nach Linos Ja. Kein TestFlight-Upload (Karte und Auftragsziel schließen ihn aus).
+- **Prüfung:** `.github/workflows/ci.yml` (Runner `xcode-27`), vier Gruppen mit eigenem Simulator, Sprache Deutsch, Zeitzone Berlin: Unit-Tests, `HIGEvidenceUITests`, Smoke- und Einrichtungs-Tests; Bilder als Artefakt. Die übrigen UI-Tests liefen nicht. Vorher-Stand mit denselben Nachweis-Tests: Zweig `brain/hig-before`.
 
 **24.12.2026, Pflege-Runde (Auftrag Brain f-fb2428ff).** Nur Analyse, kein Produktcode: Fundliste in [entflechten-2026-12-24.md](entflechten-2026-12-24.md), Karten F88C2005, 7385C3F6, 3B3BE74E (Aufräumen) und 31CDDABE, E9BB2008, BC79B06F (Nutzersicht), alle offen. Umsetzung je Karte als eigener Auftrag.
 
