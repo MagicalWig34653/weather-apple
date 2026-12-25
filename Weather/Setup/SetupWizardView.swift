@@ -361,10 +361,10 @@ struct SetupInfoSection: View {
     var body: some View {
         Section {
             LabeledContent(NSLocalizedString("SETUP_INFO_LOCATION", value: "Standort", comment: "Setup")) {
-                Text(locationText)
+                Text(locationText).foregroundStyle(Color.secondaryText)
             }
             LabeledContent(NSLocalizedString("SETUP_INFO_NOTIFICATIONS", value: "Mitteilungen", comment: "Setup")) {
-                Text(notificationText)
+                Text(notificationText).foregroundStyle(Color.secondaryText)
             }
             Button(NSLocalizedString("SETUP_INFO_OPEN_SETTINGS", value: "In iOS-Einstellungen öffnen", comment: "Setup")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -375,7 +375,7 @@ struct SetupInfoSection: View {
                 coordinator.restart(store: store, push: push)
             }
             .accessibilityIdentifier("setup-restart")
-        } header: { Text(NSLocalizedString("SETUP_INFO_HEADER", value: "Einrichtung", comment: "Setup")) }
+        } header: { Text(NSLocalizedString("SETUP_INFO_HEADER", value: "Einrichtung", comment: "Setup")).foregroundStyle(Color.secondaryText) }
     }
 
     private var locationText: String {

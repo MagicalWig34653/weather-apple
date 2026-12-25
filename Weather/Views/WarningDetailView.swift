@@ -21,7 +21,7 @@ struct WarningDetailView: View {
                 Text(warning.text).textSelection(.enabled).accessibilityIdentifier("warning-text")
             }
             if !warning.instruction.isEmpty {
-                Section("WARN_SECTION_INSTRUCTION") {
+                Section(header: Text("WARN_SECTION_INSTRUCTION").foregroundStyle(Color.secondaryText)) {
                     Text(warning.instruction).textSelection(.enabled).accessibilityIdentifier("warning-instruction")
                 }
             }

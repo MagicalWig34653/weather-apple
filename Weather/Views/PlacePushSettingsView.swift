@@ -24,7 +24,7 @@ struct PlacePushSettingsView: View {
                 .accessibilityIdentifier("push-toggle")
                 statusRow
             } header: {
-                Text(place.name)
+                Text(place.name).foregroundStyle(Color.secondaryText)
             } footer: { Text(NSLocalizedString("PUSH_PLACE_FOOTER", value: "Du bekommst eine Mitteilung, wenn es hier bald zu regnen beginnt. Der Showers-Server wertet dafür alle paar Minuten das Radar für diesen Ort aus.", comment: "Push")).foregroundStyle(Color.secondaryText) }
 
             if let settings {
@@ -45,7 +45,7 @@ struct PlacePushSettingsView: View {
                         set: { value in Task { await push.update(placeID: place.id, timeSensitive: value) } }))
                     .accessibilityIdentifier("push-time-sensitive")
                 } header: {
-                    Text(NSLocalizedString("PUSH_SETTINGS_HEADER", value: "Einstellungen", comment: "Push"))
+                    Text(NSLocalizedString("PUSH_SETTINGS_HEADER", value: "Einstellungen", comment: "Push")).foregroundStyle(Color.secondaryText)
                 } footer: { Text(NSLocalizedString("PUSH_PLACE_SETTINGS_FOOTER", value: "Hinweis, wenn es innerhalb der Vorlaufzeit mindestens so stark regnen soll (Stufen der Radar-Legende). Danach höchstens eine Meldung pro Stunde und Ort. Zeitkritisch: Die Meldung durchbricht Fokus und Mitteilungszusammenfassung. Den Stummschalter umgeht sie nicht. In den Systemeinstellungen kannst du das für Showers abschalten.", comment: "Push")).foregroundStyle(Color.secondaryText) }
             }
 
@@ -76,7 +76,7 @@ struct PlacePushSettingsView: View {
                 } footer: { Text(NSLocalizedString("PUSH_DENIED_FOOTER", value: "Mitteilungen sind für Showers im System ausgeschaltet. Dort kannst du sie wieder erlauben.", comment: "Push")).foregroundStyle(Color.secondaryText) }
             }
 
-            Section(NSLocalizedString("PUSH_DELIVERY_HEADER", value: "Zustellung", comment: "Push")) {
+            Section(header: Text(NSLocalizedString("PUSH_DELIVERY_HEADER", value: "Zustellung", comment: "Push")).foregroundStyle(Color.secondaryText)) {
                 Label(NSLocalizedString("PUSH_DELIVERY_TIME_SENSITIVE", value: "Zeitkritisch (oben, standardmäßig aus): Meldungen können einen Fokus oder die Mitteilungszusammenfassung durchbrechen, den Stummschalter aber nicht.", comment: "Push"), systemImage: "bell.badge")
                 Label(NSLocalizedString("PUSH_DELIVERY_WATCH", value: "Apple Watch: Ist dein iPhone gesperrt (etwa beim Sport), erscheinen Mitteilungen auf der Uhr, meist mit Vibration. In der Watch-App unter Mitteilungen Showers spiegeln lassen.", comment: "Push"), systemImage: "applewatch")
                 Label(NSLocalizedString("PUSH_DELIVERY_SPORT", value: "Sport: Beim Radfahren, Laufen oder anderem Training trage Showers in dem Fokus, den du dafür nutzt, als erlaubte App ein, sonst bleibt die Meldung dort stumm.", comment: "Push"), systemImage: "figure.run")

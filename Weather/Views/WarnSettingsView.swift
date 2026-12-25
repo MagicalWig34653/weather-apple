@@ -16,7 +16,7 @@ struct WarnSettingsView: View {
                         .accessibilityIdentifier("warn-notice")
                 }
             } header: {
-                Text("WARN_HEADER")
+                Text("WARN_HEADER").foregroundStyle(Color.secondaryText)
             } footer: { Text("WARN_FOOTER").foregroundStyle(Color.secondaryText) }
         }
     }

@@ -38,7 +38,7 @@ struct DeviceLinkSection: View {
             }
         } header: {
             // The identifier sits on the header: on the Section it would override those of all children.
-            Text("DEVICE_LINK_HEADER").accessibilityIdentifier("device-link-section")
+            Text("DEVICE_LINK_HEADER").foregroundStyle(Color.secondaryText).accessibilityIdentifier("device-link-section")
         } footer: { Text("DEVICE_LINK_FOOTER").foregroundStyle(Color.secondaryText) }
         .task(id: manager.phase) { await manager.runPolling() }
     }

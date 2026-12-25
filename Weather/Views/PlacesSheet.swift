@@ -24,7 +24,7 @@ struct PlacesSheet: View {
                     Section { Label(message, systemImage: "exclamationmark.triangle") }
                 }
                 if !store.places.isEmpty {
-                    Section(NSLocalizedString("PLACES_SAVED_SECTION", value: "Gespeicherte Orte", comment: "Places")) {
+                    Section(header: Text(NSLocalizedString("PLACES_SAVED_SECTION", value: "Gespeicherte Orte", comment: "Places")).foregroundStyle(Color.secondaryText)) {
                         ForEach(store.places) { place in
                             HStack {
                                 Button {
@@ -82,7 +82,7 @@ struct PlacesSheet: View {
                     Section { Text(searchMessage).foregroundStyle(Color.secondaryText) }
                 }
                 if !results.isEmpty {
-                    Section(NSLocalizedString("PLACES_RESULTS_SECTION", value: "Suchergebnisse", comment: "Places")) {
+                    Section(header: Text(NSLocalizedString("PLACES_RESULTS_SECTION", value: "Suchergebnisse", comment: "Places")).foregroundStyle(Color.secondaryText)) {
                         ForEach(Array(results.enumerated()), id: \.offset) { _, item in
                             Button {
                                 let coordinate = item.location.coordinate
@@ -163,7 +163,7 @@ struct PlacesSheet: View {
                     .font(.footnote).foregroundStyle(Color.secondaryText)
             }
             if let notice = push.regionNotice { Label(notice, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(Color.warningText) }
-        } header: { Text(NSLocalizedString("PLACES_REGIONS_HEADER", value: "Regionen", comment: "Places")) }
+        } header: { Text(NSLocalizedString("PLACES_REGIONS_HEADER", value: "Regionen", comment: "Places")).foregroundStyle(Color.secondaryText) }
         footer: { Text(NSLocalizedString("PLACES_REGIONS_FOOTER", value: "Regenhinweis für einen Umkreis (5, 10 oder 25 km) statt für einen einzelnen Ort. Name und Mittelpunkt bleiben auf diesem Gerät; der Server erhält nur einen groben Bereich.", comment: "Places")).foregroundStyle(Color.secondaryText) }
     }
 

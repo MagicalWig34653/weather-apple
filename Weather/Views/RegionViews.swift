@@ -106,7 +106,7 @@ struct RegionCreateView: View {
                 }
             } footer: { Text(NSLocalizedString("REGION_PREVIEW_FOOTER", value: "Der Kreis zeigt den überwachten Bereich. Der Mittelpunkt wird vor dem Senden auf etwa 2 km gerundet.", comment: NSLocalizedString("REGION_SETTINGS_TITLE", value: "Region", comment: "Region"))).foregroundStyle(Color.secondaryText) }
 
-            Section(NSLocalizedString("REGION_CENTER", value: "Mittelpunkt", comment: NSLocalizedString("REGION_SETTINGS_TITLE", value: "Region", comment: "Region"))) {
+            Section(header: Text(NSLocalizedString("REGION_CENTER", value: "Mittelpunkt", comment: NSLocalizedString("REGION_SETTINGS_TITLE", value: "Region", comment: "Region"))).foregroundStyle(Color.secondaryText)) {
                 Picker(NSLocalizedString("REGION_CENTER", value: "Mittelpunkt", comment: NSLocalizedString("REGION_SETTINGS_TITLE", value: "Region", comment: "Region")), selection: Binding(get: { center.id }, set: { centerID = $0 })) {
                     ForEach(candidates) { place in
                         Text(place.id == store.selectedPlace.id && !store.places.contains(place) ? String(format: NSLocalizedString("REGION_CENTER_MAP_POINT", value: "Kartenpunkt: %@", comment: NSLocalizedString("REGION_SETTINGS_TITLE", value: "Region", comment: "Region")), place.name) : place.name).tag(place.id)
@@ -190,7 +190,7 @@ struct RegionSettingsView: View {
                     Toggle(NSLocalizedString("PUSH_ALERT_LABEL", value: "Regenhinweis", comment: "Push"), isOn: Binding(get: { true }, set: { if !$0 { confirmDelete = true } }))
                         .accessibilityIdentifier("region-toggle")
                     status(region)
-                } header: { Text(RegionText.title(region)) }
+                } header: { Text(RegionText.title(region)).foregroundStyle(Color.secondaryText) }
                 footer: { Text(NSLocalizedString("REGION_TOGGLE_FOOTER", value: "Du bekommst eine Mitteilung, wenn Regen diese Region erreicht. Ausschalten löscht die Region und ihre Registrierung auf dem Server.", comment: NSLocalizedString("REGION_SETTINGS_TITLE", value: "Region", comment: "Region"))).foregroundStyle(Color.secondaryText) }
 
                 Section {
@@ -215,7 +215,7 @@ struct RegionSettingsView: View {
                     Text(region.sensitivity.hint).font(.footnote).foregroundStyle(Color.secondaryText)
                     Toggle(NSLocalizedString("PUSH_TIME_SENSITIVE", value: "Zeitkritisch", comment: "Push"), isOn: Binding(get: { region.timeSensitive },
                                                          set: { v in Task { await push.updateRegion(id: regionID, timeSensitive: v) } }))
-                } header: { Text(NSLocalizedString("PUSH_SETTINGS_HEADER", value: "Einstellungen", comment: "Push")) } footer: { Text(NSLocalizedString("REGION_SETTINGS_FOOTER", value: "Meldung, sobald der gewählte Anteil der Fläche innerhalb der Vorlaufzeit mindestens so stark Regen bekommt. Danach höchstens eine Meldung pro Stunde und Region. Zeitkritisch durchbricht Fokus und Mitteilungszusammenfassung, nicht den Stummschalter.", comment: NSLocalizedString("REGION_SETTINGS_TITLE", value: "Region", comment: "Region"))).foregroundStyle(Color.secondaryText) }
+                } header: { Text(NSLocalizedString("PUSH_SETTINGS_HEADER", value: "Einstellungen", comment: "Push")).foregroundStyle(Color.secondaryText) } footer: { Text(NSLocalizedString("REGION_SETTINGS_FOOTER", value: "Meldung, sobald der gewählte Anteil der Fläche innerhalb der Vorlaufzeit mindestens so stark Regen bekommt. Danach höchstens eine Meldung pro Stunde und Region. Zeitkritisch durchbricht Fokus und Mitteilungszusammenfassung, nicht den Stummschalter.", comment: NSLocalizedString("REGION_SETTINGS_TITLE", value: "Region", comment: "Region"))).foregroundStyle(Color.secondaryText) }
 
                 // Only offered when the server announces `live_activity_regions`; an already enabled one stays switchable.
                 if push.regionLiveActivityAvailable || region.liveActivity {

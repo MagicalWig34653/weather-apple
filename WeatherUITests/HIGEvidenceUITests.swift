@@ -9,7 +9,9 @@ final class HIGEvidenceUITests: XCTestCase {
     override func setUp() { continueAfterFailure = true }
 
     @MainActor private func shot(_ app: XCUIApplication, _ name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+        let screenshot = app.screenshot()
+        if name.hasPrefix("dark-") { XCTAssertLessThan(UITestLaunch.meanLuminance(screenshot.image), 0.6, "\(name) is not dark") }
+        let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)

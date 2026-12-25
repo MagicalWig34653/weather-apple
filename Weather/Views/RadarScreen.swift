@@ -1110,10 +1110,10 @@ struct ForecastDetails: View {
                         SunPlaceSection(store: store, now: context.date)
                         Text(NSLocalizedString("RADAR_DETAILS_CAPTION", value: "Durchschnittliche Intensität in mm/h für Fünf-Minuten-Intervalle. Gestrichelte Markierungen zeigen fehlende Werte.", comment: "Radar"))
                             .font(.caption).foregroundStyle(Color.secondaryText)
-                        LabeledContent(NSLocalizedString("RADAR_DETAILS_RUN", value: "Datenlauf", comment: "Radar"), value: forecast.referenceTime.formatted(date: .abbreviated, time: .shortened))
+                        LabeledContent(NSLocalizedString("RADAR_DETAILS_RUN", value: "Datenlauf", comment: "Radar")) { Text(forecast.referenceTime.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(Color.secondaryText) }
                         Text(String(format: NSLocalizedString("RADAR_DETAILS_SOURCE_AGE", value: "DWD · %@", comment: "Radar"), forecast.ageDescription(at: context.date)))
                             .font(.caption).foregroundStyle(Color.secondaryText)
-                        LabeledContent(NSLocalizedString("RADAR_DETAILS_IMAGES", value: "Radarbilder", comment: "Radar"), value: store.radarSource.label)
+                        LabeledContent(NSLocalizedString("RADAR_DETAILS_IMAGES", value: "Radarbilder", comment: "Radar")) { Text(store.radarSource.label).foregroundStyle(Color.secondaryText) }
                         if store.forecastFailureConfirmed || store.forecastStatus(now: context.date) == .serverBehind || forecast.isStale(at: context.date) {
                             Label(store.forecastFailureConfirmed
                                   ? String(format: NSLocalizedString("RADAR_DETAILS_UPDATE_FAILED", value: "Aktualisierung fehlgeschlagen. Letzte gültige Prognose, %@. Sie ist nicht aktuell bestätigt.", comment: "Radar"), forecast.ageDescription(at: context.date))
@@ -1238,13 +1238,26 @@ private struct ScrollsAtAccessibilitySizes: ViewModifier {
     let maxHeight: CGFloat?
     /// The scroll area is only as tall as its content, so that the map below a short stack stays free for gestures.
     @State private var contentHeight: CGFloat?
+    @State private var hasMoreBelow = false
 
     func body(content: Content) -> some View {
         if dynamicTypeSize.isAccessibilitySize, let maxHeight {
             ScrollView { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 } }
                 .accessibilityIdentifier("radar-top-scroll")
+                .onScrollGeometryChange(for: Bool.self) { $0.visibleRect.maxY < $0.contentSize.height - 8 } action: { hasMoreBelow = $1 }
                 .scrollBounceBehavior(.basedOnSize)
                 .frame(height: min(contentHeight ?? maxHeight, maxHeight))
+                // The stack is cut at the lower edge: without a mark nobody knows that there is more to scroll to.
+                .overlay(alignment: .bottom) {
+                    if hasMoreBelow {
+                        Image(systemName: "chevron.compact.down")
+                            .font(.system(size: 28, weight: .bold))
+                            .padding(.horizontal, 24).padding(.vertical, 6)
+                            .background(.thickMaterial, in: Capsule())
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
         } else {
             content
         }
