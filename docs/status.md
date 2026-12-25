@@ -1,10 +1,11 @@
 # Fortsetzbarer Arbeitsstand
 
-**25.12.2026, eine Ortssuche und eine Wiederholregel (Karte F88C2005; Auftrag Brain f-741228ab): gebaut, noch NICHT geprüft.**
-- **Stand:** Zweig `brain/f88c2005-1225`, Entwurfs-PR #9: `406b932` (neuer UI-Test), `0a6f738` (`PlaceSearch` für Orte-Blatt und Einrichtung, `DWDRetryPolicy` statt `RadarRetryPolicy`, Unit-Tests), `d7f71d3` + Folgecommit (CI, gleiche Workflow-Datei wie PR #8 ohne die Bilder-Gruppe, plus Watch-Radar-Harness).
-- **Nicht gelaufen:** kein Build, kein Test (weder rot noch grün), keine Bilder. CI (Runner `xcode-27`) stand von 02:54 bis mindestens 04:26 Uhr in der Warteschlange; lokal waren alle `sparsam`-Plätze belegt. Kein Merge, kein TestFlight-Build.
-- **Nächste Schritte:** CI von PR #9 und vom Zweig `brain/f88c2005-red` (Rot-Lauf alter Code; danach Zweig löschen) lesen; Bilder aus dem Artefakt `screenshots-setup`; erst bei Grün zusammenführen; dann TestFlight.
-- **Überschneidung:** Karte 31CDDABE (`brain/31cddabe-1225`) ändert dieselben Suchfunktionen und den Teststub. Wer zweitens zusammenführt, lässt `PlaceSearch` die Meldung über `PlaceSearchMessage.failure(error)` wählen und führt die Stubs zusammen.
+**25.12.2026, eine Ortssuche und eine Wiederholregel (Karte F88C2005; Auftrag Brain f-741228ab).**
+- **Stand:** Zweig `brain/f88c2005-1225`, PR #9: `PlaceSearch` für Orte-Blatt und Einrichtung, `DWDRetryPolicy` statt `RadarRetryPolicy`, Tests und CI.
+- **Rot-Beleg (alter Code):** CI-Lauf 51777647749: keine Ladeanzeige, späte Antwort „Langsamstadt“ ersetzt die neuere.
+- **Frühere rote Läufe:** 51705229805 (Watch-Skript nicht ausführbar, Compilerfehler im neuen Suchtest) und 51777645376 (Harness-Dateiliste veraltet, Unit-Tests dadurch nicht gelaufen; neuer Bilder-Test mit falschem Knopf; ein Systemdialog-Test). Jeweils behoben.
+- **Offen bis zum grünen Lauf:** Merge und TestFlight nur nach grüner CI auf dem Kopf des PR.
+- **Überschneidung:** Karte 31CDDABE (PR #10) ändert dieselben Suchfunktionen und den Teststub. Wer zweitens zusammenführt, lässt `PlaceSearch` die Meldung über `PlaceSearchMessage.failure(error)` wählen und führt Stubs und `ci.yml` zusammen.
 
 **24.12.2026, Pflege-Runde (Auftrag Brain f-fb2428ff).** Nur Analyse, kein Produktcode: Fundliste in [entflechten-2026-12-24.md](entflechten-2026-12-24.md), Karten F88C2005, 7385C3F6, 3B3BE74E (Aufräumen) und 31CDDABE, E9BB2008, BC79B06F (Nutzersicht), alle offen. Umsetzung je Karte als eigener Auftrag.
 
