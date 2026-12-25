@@ -56,6 +56,7 @@
 		2D04244DF258A543C6B7C6E6 /* PixelReadoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 796AB54092884CB077B30165 /* PixelReadoutTests.swift */; };
 		2D2396336B5A33F83F839249 /* RadarEnglishTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C15E85470A90E23A2F92CB7 /* RadarEnglishTests.swift */; };
 		2DD5FF78C21C8E03F62B8073 /* WeatherStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23F8FE16C19C5BE9106AE9D4 /* WeatherStore.swift */; };
+		31C6CBE5BDA5891A4A780559 /* FocusPointUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 897C92A665A716BC03025AE3 /* FocusPointUITests.swift */; };
 		3235BAD98627B4A1A41E6299 /* WarningNotificationText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A5885CB7D5218A56A13B1E6 /* WarningNotificationText.swift */; };
 		326ED4FBD2A1D414754F25E7 /* ForecastRefreshUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 420DD5AAE9E397BDE7500B5A /* ForecastRefreshUITests.swift */; };
 		32E5BC5AD66C41818D563927 /* ForecastCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45AC674C1BC6565A9747880 /* ForecastCache.swift */; };
@@ -222,6 +223,7 @@
 		ACA430CA6CF707D97A67B5DB /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6039212D38DA5C06FC54638 /* AppLanguage.swift */; };
 		ADBBD6289182F29E257BE721 /* WebPLosslessDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5BFBBDA00968BDEFB8E985 /* WebPLosslessDecoder.swift */; };
 		AE0E09AD33F75BB8D9120B10 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6039212D38DA5C06FC54638 /* AppLanguage.swift */; };
+		AE12730138553C044C11A535 /* FocusPointLiveUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDAFD0258A9FCF401E0EFFD2 /* FocusPointLiveUITests.swift */; };
 		AE55BBD8E6193B66627186CB /* RadarUITestStub.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24FCD47CF4FC5FB815EAF936 /* RadarUITestStub.swift */; };
 		AE751D168EAEA7074644E83D /* InstallationIDDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD36F4098D69F147BE374B42 /* InstallationIDDisplay.swift */; };
 		AEB3560D6E5D364C582C1084 /* SharedTexts.strings in Resources */ = {isa = PBXBuildFile; fileRef = C8BAC41F7973BABEF7E4B277 /* SharedTexts.strings */; };
@@ -548,6 +550,7 @@
 		873A780A50546A006B5A3A7A /* WarnMatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarnMatcherTests.swift; sourceTree = "<group>"; };
 		87EC17EFCD57368D616645F0 /* WatchRainWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRainWidgetView.swift; sourceTree = "<group>"; };
 		8937CBAA8908C4993B3CCFC4 /* UITestLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestLaunch.swift; sourceTree = "<group>"; };
+		897C92A665A716BC03025AE3 /* FocusPointUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusPointUITests.swift; sourceTree = "<group>"; };
 		89A927AD9D5E06A1D7852CE8 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		89C6E818DA20B198D44B2860 /* RainActivityContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainActivityContractTests.swift; sourceTree = "<group>"; };
 		89E7BD6E7A6DC9EB1DDAE5AF /* WatchWidgetPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchWidgetPreviews.swift; sourceTree = "<group>"; };
@@ -589,6 +592,7 @@
 		BBD25F97DD9C3DA5FF879401 /* WarnCellMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarnCellMatcher.swift; sourceTree = "<group>"; };
 		BC719A482AF0E1B8A2B1423A /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BCB2C1112479F903D8978745 /* PushManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushManager.swift; sourceTree = "<group>"; };
+		BDAFD0258A9FCF401E0EFFD2 /* FocusPointLiveUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusPointLiveUITests.swift; sourceTree = "<group>"; };
 		BF405ABCD119D3DE565984B0 /* RadarHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadarHistory.swift; sourceTree = "<group>"; };
 		BFAC332DFEAAFB8F4401D129 /* RadarWorldWidthUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadarWorldWidthUITests.swift; sourceTree = "<group>"; };
 		C05E42607D07EFF4916F6D7D /* PushTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushTests.swift; sourceTree = "<group>"; };
@@ -691,6 +695,8 @@
 				4821604DCC975E22F44A700E /* AccessibilityAuditTests.swift */,
 				E4CFC1FCA168B1C376A2287D /* CloudRemnantUITests.swift */,
 				3B5C3EE7EFF1059C786B657F /* CreditLineLayoutTests.swift */,
+				BDAFD0258A9FCF401E0EFFD2 /* FocusPointLiveUITests.swift */,
+				897C92A665A716BC03025AE3 /* FocusPointUITests.swift */,
 				420DD5AAE9E397BDE7500B5A /* ForecastRefreshUITests.swift */,
 				D8CE5884029C41C4CEA414DC /* LayerContrastUITests.swift */,
 				F0A76C723F5D7B064629F385 /* LayerMenuPrototypeTests.swift */,
@@ -1325,7 +1331,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					1AA63F774A34B4A7C71A2CE8 = {
 						DevelopmentTeam = J2DU2P47XW;
@@ -1772,6 +1778,8 @@
 				81F188EB60CC0BD2FF018860 /* AccessibilityAuditTests.swift in Sources */,
 				5A192CD939C8A1F009FD633F /* CloudRemnantUITests.swift in Sources */,
 				16DD65C9A473129E377D62D6 /* CreditLineLayoutTests.swift in Sources */,
+				AE12730138553C044C11A535 /* FocusPointLiveUITests.swift in Sources */,
+				31C6CBE5BDA5891A4A780559 /* FocusPointUITests.swift in Sources */,
 				326ED4FBD2A1D414754F25E7 /* ForecastRefreshUITests.swift in Sources */,
 				422672D34F60D095975E5A39 /* LayerContrastUITests.swift in Sources */,
 				CF959FAC75551254C2A4DDE8 /* LayerMenuPrototypeTests.swift in Sources */,

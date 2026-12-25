@@ -1,5 +1,16 @@
 # Fortsetzbarer Arbeitsstand
 
+**25.12.2026, Fadenkreuz-Knopf auch ohne Server-Werte (Karte 953FF375, Auftrag f-289e2926).** Stand von PR #4 übernommen und um den Knopf im Ersatzfall (Temperatur ohne Skala) ergänzt. Code in PR #11 (Entwurf, `3e27c61`), ersetzt PR #4.
+- **Ungeprüft:** Der neue Stand wurde weder gebaut noch getestet (auch kein Rot-Lauf, keine Bilder): `tools/sparsam` gab von ca. 02:50 bis 04:45 Uhr keinen Bau-Platz frei (Load 40 bis 120). Nicht gemergt, kein TestFlight-Build.
+- **Nächster Schritt:** in `FocusPointUITests` die sechs Tests laufen lassen, für den Rot-Beleg `canReadValue` in `RadarScreen.swift` kurz auf den alten Stand setzen; dazu `WeatherTests`, Bilder hell/dunkel, dann Merge und Build (Nummer 67 oder höher).
+
+**7.12.2026 abends, Temperaturwert beim Tippen: alter Weg gilt, DWD-Abfrage ausgebaut (Karte 953FF375, Auftrag f-51f9b11f).**
+- **Ursache (belegt):** Der DWD hatte ICON-D2 verlegt, der Server lieferte `temperature` als `wms` ohne Skala (Live-Manifest 7.12. 07:58 UTC), die App liest Werte nur mit Skala (`98ab1ae`, in den Builds bis 66). Das Backend ist seit `3bb30ab` (7.12. 10:14) repariert: abends wieder `source: icon_d2`, `scale: t2m-d2-v1`. Build 66 zeigt unverändert wieder einen Wert (Live-Lauf).
+- **Branch gegenüber Build 66:** Im Ersatzfall setzt Tippen den Punkt und sagt „Gerade kein Wert“ (statt gar nichts); die Wertanzeige verdeckt „Rechtl. Informationen“ nicht mehr und bleibt bei größter Schrift frei von der Knopfspalte. `PointTemperature` und die Textänderungen zur DWD-Abfrage sind entfernt.
+- **Tests:** `testWmsFallbackSetsThePointAndSaysThereIsNoValue` rot auf `70000b3`, grün danach; `testTapShowsTheTemperatureFromTheImage` (Teststub `-UITestScaleImage`); `WeatherTests` 911/0, `FocusPointUITests` 4/0; Live-Läufe Branch und Build 66 grün.
+- **Rot auch auf `main`, nicht Teil dieses PR:** `WeatherSmokeTests/testScaleLegendHumiditySwitchAndForestAttribution`.
+- **Offen:** echtes Gerät, volle UI-Suite, TestFlight-Build.
+
 **24.12.2026, Pflege-Runde (Auftrag Brain f-fb2428ff).** Nur Analyse, kein Produktcode: Fundliste in [entflechten-2026-12-24.md](entflechten-2026-12-24.md), Karten F88C2005, 7385C3F6, 3B3BE74E (Aufräumen) und 31CDDABE, E9BB2008, BC79B06F (Nutzersicht), alle offen. Umsetzung je Karte als eigener Auftrag.
 
 **20.12.2026, roter Smoke-Test Skala/Luftfeuchte/Waldbrand (Karte 03831328; Auftrag Brain f-15b41905).**
