@@ -9,7 +9,8 @@ import SwiftUI
     private(set) var results: [MKMapItem] = []
     private(set) var isSearching = false
     private(set) var message: String?
-    @ObservationIgnored private var generation = UUID()
+    /// Changes with every new search and every reset.
+    private(set) var generation = UUID()
     @ObservationIgnored private let lookup: Lookup
 
     init(lookup: @escaping Lookup = PlaceSearch.mapKit) { self.lookup = lookup }
@@ -21,15 +22,16 @@ import SwiftUI
         generation = requestID
         isSearching = true
         message = nil
+        results = []
         do {
             let items = try await lookup(term)
             guard generation == requestID else { return }
             results = items
-            if items.isEmpty { message = NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
+            if items.isEmpty { message = PlaceSearchMessage.noResults }
         } catch {
             guard generation == requestID else { return }
             results = []
-            message = NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places")
+            message = PlaceSearchMessage.failure(error)
         }
         isSearching = false
     }
@@ -66,11 +68,38 @@ struct PlacesSheet: View {
     @State private var regionRoute: RegionRoute?
     @Environment(PushManager.self) private var push
 
+    private static let searchTopID = "place-search-top"
+
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             List {
                 if let message = store.storageMessage {
                     Section { Label(message, systemImage: "exclamationmark.triangle") }
+                }
+                if placeSearch.isSearching {
+                    Section { HStack { ProgressView(); Text(NSLocalizedString("PLACES_SEARCHING", value: "Orte werden gesucht …", comment: "Places")) }.id(Self.searchTopID) }
+                }
+                if let message = placeSearch.message {
+                    Section { Text(message).foregroundStyle(.secondary).id(Self.searchTopID) }
+                }
+                if !placeSearch.results.isEmpty {
+                    Section(NSLocalizedString("PLACES_RESULTS_SECTION", value: "Suchergebnisse", comment: "Places")) {
+                        ForEach(Array(placeSearch.results.enumerated()), id: \.offset) { offset, item in
+                            Button {
+                                let coordinate = item.location.coordinate
+                                store.select(SavedPlace(name: item.name ?? NSLocalizedString("PLACES_SELECTED_FALLBACK", value: "Ausgewählter Ort", comment: "Places"), coordinate: WeatherCoordinate(
+                                    latitude: coordinate.latitude, longitude: coordinate.longitude)))
+                                dismiss()
+                            } label: {
+                                resultLabel(item)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
+                            }
+                            .compactHitTarget { resultLabel(item) }
+                            .id(offset == 0 ? Self.searchTopID : "place-result-\(offset)")
+                        }
+                    }
                 }
                 if !store.places.isEmpty {
                     Section(NSLocalizedString("PLACES_SAVED_SECTION", value: "Gespeicherte Orte", comment: "Places")) {
@@ -124,34 +153,14 @@ struct PlacesSheet: View {
                         dismiss()
                     } label: { Label(NSLocalizedString("RADAR_USE_LOCATION", value: "Aktuellen Standort verwenden", comment: "Radar"), systemImage: "location") }
                 }
-                if placeSearch.isSearching {
-                    Section { HStack { ProgressView(); Text(NSLocalizedString("PLACES_SEARCHING", value: "Orte werden gesucht …", comment: "Places")) } }
-                }
-                if let message = placeSearch.message {
-                    Section { Text(message).foregroundStyle(.secondary) }
-                }
-                if !placeSearch.results.isEmpty {
-                    Section(NSLocalizedString("PLACES_RESULTS_SECTION", value: "Suchergebnisse", comment: "Places")) {
-                        ForEach(Array(placeSearch.results.enumerated()), id: \.offset) { _, item in
-                            Button {
-                                let coordinate = item.location.coordinate
-                                store.select(SavedPlace(name: item.name ?? NSLocalizedString("PLACES_SELECTED_FALLBACK", value: "Ausgewählter Ort", comment: "Places"), coordinate: WeatherCoordinate(
-                                    latitude: coordinate.latitude, longitude: coordinate.longitude)))
-                                dismiss()
-                            } label: {
-                                resultLabel(item)
-                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                .contentShape(Rectangle())
-                            }
-                            .compactHitTarget { resultLabel(item) }
-                        }
-                    }
-                }
                 Section {
                     Text(NSLocalizedString("PLACES_FOOTNOTE", value: "Orte und eigene Namen bleiben auf diesem Gerät. Die Suche verwendet Apple-Kartendienste. Zum Speichern eines ausgewählten Orts auf das Lesezeichen in der Karte tippen.", comment: "Places"))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
+            // The search field sits below the list: whatever was scrolled, a new search shows its answer at the top.
+            // Not `.top`: that pushes the section header out of the sheet. The list stops at its own top anyway.
+            .onChange(of: placeSearch.generation) { proxy.scrollTo(Self.searchTopID, anchor: UnitPoint(x: 0.5, y: 0.2)) }
             .navigationTitle(NSLocalizedString("PLACES_TITLE", value: "Deine Orte", comment: "Places"))
             .navigationDestination(item: $pushPlaceID) { id in
                 if let place = store.places.first(where: { $0.id == id }) { PlacePushSettingsView(place: place) }
@@ -162,7 +171,12 @@ struct PlacesSheet: View {
                 case .edit(let id): RegionSettingsView(regionID: id)
                 }
             }
-            .task { await push.refreshRegionSupport() }
+            .task {
+                #if DEBUG
+                PushUITestStub.seedPlaces(store)
+                #endif
+                await push.refreshRegionSupport()
+            }
             .searchable(text: $query, prompt: NSLocalizedString("PLACES_SEARCH_PROMPT", value: "Stadt, Adresse oder Ort", comment: "Places"))
             .onSubmit(of: .search) { Task { await placeSearch.search(query) } }
             .onChange(of: query) { _, value in
@@ -178,6 +192,7 @@ struct PlacesSheet: View {
                     renamePlace = nil
                 }
                 Button(NSLocalizedString("COMMON_CANCEL", value: "Abbrechen", comment: "Common"), role: .cancel) { renamePlace = nil }
+            }
             }
         }
     }
@@ -211,6 +226,17 @@ struct PlacesSheet: View {
             if let notice = push.regionNotice { Label(notice, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
         } header: { Text(NSLocalizedString("PLACES_REGIONS_HEADER", value: "Regionen", comment: "Places")) }
         footer: { Text(NSLocalizedString("PLACES_REGIONS_FOOTER", value: "Regenhinweis für einen Umkreis (5, 10 oder 25 km) statt für einen einzelnen Ort. Name und Mittelpunkt bleiben auf diesem Gerät; der Server erhält nur einen groben Bereich.", comment: "Places")) }
+    }
+}
+
+/// Messages of the place search, shared by the places sheet and the setup wizard.
+enum PlaceSearchMessage {
+    static var noResults: String { NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
+    static var unavailable: String { NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places") }
+
+    /// `MKLocalSearch` throws `placemarkNotFound` instead of returning an empty list.
+    static func failure(_ error: Error) -> String {
+        (error as? MKError)?.code == .placemarkNotFound ? noResults : unavailable
     }
 }
 

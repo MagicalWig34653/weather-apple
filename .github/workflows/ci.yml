@@ -36,10 +36,11 @@ jobs:
           device() {
             xcrun simctl list devices available -j | python3 -c 'import json,sys
           runtimes = json.load(sys.stdin)["devices"]
-          found = [d for r in sorted(runtimes) if "iOS-" in r for d in runtimes[r] if d["name"] == sys.argv[1]]
+          found = [d for r in sorted(runtimes) if "iOS-" in r for d in runtimes[r] if d["name"].startswith(sys.argv[1])]
           print(found[-1]["udid"])' "$1"
           }
           language="-testLanguage de -testRegion DE"
+          boot() { UDID=$(device "$1"); xcrun simctl bootstatus "$UDID" -b; }
           run() {
             bundle=$1; shift
             xcodebuild test -project Weather.xcodeproj -scheme Weather -destination "platform=iOS Simulator,id=$UDID" \
@@ -49,10 +50,10 @@ jobs:
           }
           only() { class=$1; shift; for t in "$@"; do printf -- '-only-testing:WeatherUITests/%s/%s ' "$class" "$t"; done; }
           skip() { class=$1; shift; for t in "$@"; do printf -- '-skip-testing:WeatherUITests/%s/%s ' "$class" "$t"; done; }
+          places_dark="testSearchHitIsVisibleAtTheTopDark testSearchWithoutMatchSaysSoAtTheTopDark testSearchFailureSaysUnavailableDark testRunningSearchShowsProgressAtTheTopDark"
           mkdir results
           status=0
-          UDID=$(device "iPhone 18 Pro")
-          xcrun simctl bootstatus "$UDID" -b
+          boot "iPhone 18 Pro"
           case "${{ matrix.name }}" in
             app)
               # German simulator instead of -testLanguage for the unit tests: that flag adds -AppleLanguages to the host app,
@@ -62,14 +63,23 @@ jobs:
               xcrun simctl shutdown "$UDID"
               xcrun simctl bootstatus "$UDID" -b
               language="" run unit -only-testing:WeatherTests -test-iterations 2 || status=1
+              run places -only-testing:WeatherUITests/PlacesLayoutTests $(skip PlacesLayoutTests $places_dark) -test-iterations 2 || status=1
+              xcrun simctl ui "$UDID" appearance dark
+              run places-dark $(only PlacesLayoutTests $places_dark) -test-iterations 2 || status=1
+              xcrun simctl ui "$UDID" appearance light
               run smoke -only-testing:WeatherUITests/WeatherSmokeTests -test-iterations 2 || status=1
+              xcrun simctl shutdown "$UDID"
+              boot "iPad Pro 11-inch"
+              run ipad $(only PlacesLayoutTests testSearchHitIsVisibleAtTheTop testSearchWithoutMatchSaysSoAtTheTop) -test-iterations 2 || status=1
               ;;
             setup)
               # The system dialogs only appear on a simulator that never decided about them: erase before each of these.
               system="testE2ESystemDialogsLocationAndNotifications testE2ESystemNotificationDenied testScreenshotsAllSteps"
-              run setup -only-testing:WeatherUITests/SetupWizardTests $(skip SetupWizardTests $system) -test-iterations 2 || status=1
+              run setup -only-testing:WeatherUITests/SetupWizardTests \
+                $(skip SetupWizardTests $system testSetupSearchWithoutMatchSaysNothingFoundDark) -test-iterations 2 || status=1
               xcrun simctl ui "$UDID" appearance dark
-              run setup-dark $(only SetupWizardDarkTests testPlaceSearchStates testPlaceSearchStatesInPlacesSheet testLateSearchAnswerDoesNotReplaceNewerResults) -test-iterations 2 || status=1
+              run setup-dark $(only SetupWizardTests testSetupSearchWithoutMatchSaysNothingFoundDark) \
+                $(only SetupWizardDarkTests testPlaceSearchStates testLateSearchAnswerDoesNotReplaceNewerResults) -test-iterations 2 || status=1
               xcrun simctl ui "$UDID" appearance light
               # A retry on the same simulator is pointless (the decision is taken), so each attempt erases it first.
               for test in $system; do

@@ -12,7 +12,9 @@ import MapKit
 /// - `fakestuck`: like `fakehang`, and the permission prompt never returns either.
 /// - `fakelate`: the permission status answers "allowed" only after 6 s (late system answer; must not enable anything).
 /// `-UITestSetupClean` deletes all saved places before the wizard starts (so the places step is open); typing "Teststadt" into
-/// the wizard's search then offers one fixed result (Berlin) without MapKit or network.
+/// a place search then offers one fixed result (Berlin) without MapKit or network; "Nirgendwo" fails like MapKit without a match,
+/// "Ausfall" like a lost connection, and "Dauert" keeps running long enough for a screenshot.
+/// `-UITestSeedPlaces` shows a long list of saved places (memory only), so hits can fall out of sight.
 enum PushUITestStub {
     static var mode: String? {
         guard let index = CommandLine.arguments.firstIndex(of: "-UITestPush"),
@@ -44,13 +46,20 @@ enum PushUITestStub {
         store.deletePlaces(at: IndexSet(store.places.indices))
     }
 
-    /// Fixed search results for the terms "Teststadt" (immediate), "Langsamstadt" (late answer), "Nirgendwo" (no match) and
-    /// "Fehlerstadt" (failure); nil for every other term.
+    @MainActor static func seedPlaces(_ store: WeatherStore) {
+        guard isActive, CommandLine.arguments.contains("-UITestSeedPlaces") else { return }
+        store.places = (1...12).map { SavedPlace(name: "Testort \($0)", coordinate: WeatherCoordinate(latitude: 52, longitude: 9 + Double($0) / 10)) }
+    }
+
+    /// Fixed search results for the terms "Teststadt" (immediate), "Langsamstadt" (late answer), "Dauert" (still running),
+    /// "Nirgendwo" (no match) and "Ausfall" (failure); nil for every other term (the real search runs).
     static func searchResults(for term: String) async throws -> [MKMapItem]? {
-        guard isActive, ["Teststadt", "Langsamstadt", "Nirgendwo", "Fehlerstadt"].contains(term) else { return nil }
-        if term == "Nirgendwo" { return [] }
-        if term == "Fehlerstadt" { throw URLError(.notConnectedToInternet) }
+        guard isActive else { return nil }
+        if term == "Nirgendwo" { throw MKError(.placemarkNotFound) }
+        if term == "Ausfall" { throw URLError(.notConnectedToInternet) }
+        guard ["Teststadt", "Langsamstadt", "Dauert"].contains(term) else { return nil }
         if term == "Langsamstadt" { try? await Task.sleep(for: .seconds(12)) }
+        if term == "Dauert" { try await Task.sleep(for: .seconds(60)) }
         let item = MKMapItem(location: CLLocation(latitude: 52.52, longitude: 13.405), address: nil)
         item.name = term
         return [item]
