@@ -2,6 +2,7 @@
 
 **25.12.2026, Fadenkreuz-Knopf auch ohne Server-Werte (Karte 953FF375, Auftrag f-289e2926).** Stand von PR #4 übernommen und um den Knopf im Ersatzfall (Temperatur ohne Skala) ergänzt. Code in PR #11 (Entwurf, `3e27c61`), ersetzt PR #4.
 - **Ungeprüft:** Der neue Stand wurde weder gebaut noch getestet (auch kein Rot-Lauf, keine Bilder): `tools/sparsam` gab von ca. 02:50 bis 04:45 Uhr keinen Bau-Platz frei (Load 40 bis 120). Nicht gemergt, kein TestFlight-Build.
+- **25.12. 14:25:** Knopf erscheint erst, wenn die Ebene geladen ist (Abnahme-Hinweis Ladezustand). Zweiter Anlauf 12:41 bis 14:25 wieder ohne Bau-Platz (Stau-Wächter, beide Plätze belegt); weiter nichts gebaut oder getestet.
 - **Nächster Schritt:** in `FocusPointUITests` die sechs Tests laufen lassen, für den Rot-Beleg `canReadValue` in `RadarScreen.swift` kurz auf den alten Stand setzen; dazu `WeatherTests`, Bilder hell/dunkel, dann Merge und Build (Nummer 67 oder höher).
 
 **7.12.2026 abends, Temperaturwert beim Tippen: alter Weg gilt, DWD-Abfrage ausgebaut (Karte 953FF375, Auftrag f-51f9b11f).**

@@ -47,8 +47,9 @@ struct RadarScreen: View {
         var id: String { rawValue }
     }
 
-    /// Focus point exists on every 2 m field; without a native scale (server fallback) the readout says there is no value.
-    private var canReadValue: Bool { store.activeLayer.isAirField }
+    /// Focus point exists on every loaded 2 m field; without a native scale (server fallback) the readout says there is no value.
+    /// Without a manifest (still loading) there is no button: "no value right now" would be premature.
+    private var canReadValue: Bool { store.layers.activeManifest != nil && store.activeLayer.isAirField }
 
     var body: some View {
         ZStack(alignment: .top) {
