@@ -9,7 +9,7 @@ for source in "$repo_root"/Shared/*.swift "$repo_root"/Shared/Data/*.swift; do
     cp "$source" "$harness_dir/Sources/WeatherWatchRadar/"
 done
 for relative in \
-    Weather/Data/RadarBackend.swift Weather/Data/RadarHistory.swift Weather/Data/DWDRadarTimeline+App.swift \
+    Weather/Data/RadarBackend.swift Weather/Data/RadarHistory.swift Weather/Data/RadarTimelineGaps.swift Weather/Data/DWDRadarTimeline+App.swift \
     WeatherWatch/Radar/RadarCrop.swift WeatherWatch/Radar/WatchRadarStore.swift WeatherWatch/Radar/WebPLosslessDecoder.swift; do
     cp "$repo_root/$relative" "$harness_dir/Sources/WeatherWatchRadar/"
 done

@@ -29,9 +29,6 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_27.3.app
           xcodebuild -version
           tools/check_l10n.sh
-      - name: Watch radar tests
-        if: matrix.name == 'app'
-        run: tools/test_watch_radar.sh
       - name: Use the time zone the tests expect
         run: sudo systemsetup -settimezone Europe/Berlin
       - name: Tests
@@ -88,6 +85,10 @@ jobs:
               ;;
           esac
           exit $status
+      # After the simulator tests, so a failure here does not hide their result.
+      - name: Watch radar tests
+        if: ${{ !cancelled() && matrix.name == 'app' }}
+        run: tools/test_watch_radar.sh
       - name: Export screenshots
         if: always()
         run: |
