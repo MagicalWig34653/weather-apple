@@ -2,10 +2,10 @@
 
 **25.12.2026, HIG-Behebung Blocker und hohe Punkte (Karte CA405399; Aufträge Brain f-6ce407d0, f-04a62b03), PR #8.**
 - **Gebaut:** F1 (große Schrift: oberer Kartenbereich scrollt, nur so hoch wie sein Inhalt) und F4 (eigene Farben mit mindestens 4,5 : 1, `AppColors.swift`).
-- **Offen:** F2 und F3 nur als Bildvorschlag (Zweig `brain/hig-proposal-f2-f3`, Frage an der Karte); Bau erst nach Linos Ja. Kein TestFlight-Upload (Karte und Auftragsziel schließen ihn aus).
+- **F2/F3:** Linos Antwort auf Frage 47C73BD2 (25.12.): „Ja, beide bauen“; gebaut. Kein TestFlight-Upload (Karte und Auftragsziel schließen ihn aus).
 - **Prüfung:** `.github/workflows/ci.yml` (Runner `xcode-27`), vier Gruppen mit eigenem Simulator, Sprache Deutsch, Zeitzone Berlin: Unit-Tests, `HIGEvidenceUITests`, Smoke- und Einrichtungs-Tests; Bilder als Artefakt. Die übrigen UI-Tests liefen nicht. Vorher-Stand mit denselben Nachweis-Tests: Zweig `brain/hig-before`.
-- **Stand 25.12. 05:05:** Kopf `be9a892` (Nachbesserung nach Abnahme: Legende zeigt, dass sie rollt; graue Überschriften und Werte dunkler; CI stellt Dunkelmodus und frische Berechtigungen her). **Ungeprüft:** nie gebaut oder getestet. CI-Lauf 51715759614 wartet seit 04:17 in der kontoweiten Warteschlange (rund 200 Läufe); lokal kein Lauf (Simulator belegt). PR #8 nicht gemergt.
-- **Nächste Schritte:** (1) Läufe 51715759614 (Kopf), 51715757829 (Bild „Vorhersage“ für die F3-Frage) und 51698291856 (Vorher-Stand, neu angestoßen) lesen, Fehler beheben. (2) Aus den Bildern: F1 im Fehlerfall vorher/nachher, Legende, Dunkelansicht; Kontrast in „Über Showers“ und „Deine Orte“ messen. (3) Offen aus der Abnahme (mittel): Legende verdeckt bei normaler Schrift den unteren Hinweis zum fehlenden Bild. (4) F2/F3 nach Antwort auf Frage 47C73BD2.
+- **Stand 25.12. 11:20:** Lauf 51715759614 (`be9a892`): `smoke` und `evidence` grün; F1 im Fehlerfall, Dunkelansicht und Kontrast (mindestens 6,5 : 1) an dessen Bildern belegt. `unit` rot wie auch ohne unsere Änderungen: `-testLanguage` ließ die App den Unit-Test für einen UI-Test halten (behoben: deutscher Simulator), eine Laufzeitschwelle ist auf dem geteilten Runner übersprungen. Danach Rollbereich beschnitten, Pfeil darunter, F2/F3 gebaut.
+- **Nächste Schritte:** CI auf dem neuen Kopf lesen, Bilder (große Schrift, Zeitleiste) ansehen, bei Grün mergen. Offen (mittel): Legende verdeckt bei normaler Schrift den unteren Hinweis zum fehlenden Bild.
 
 **24.12.2026, Pflege-Runde (Auftrag Brain f-fb2428ff).** Nur Analyse, kein Produktcode: Fundliste in [entflechten-2026-12-24.md](entflechten-2026-12-24.md), Karten F88C2005, 7385C3F6, 3B3BE74E (Aufräumen) und 31CDDABE, E9BB2008, BC79B06F (Nutzersicht), alle offen. Umsetzung je Karte als eigener Auftrag.
 

@@ -19,3 +19,5 @@ Ausführlicher Produktumfang: `docs/decisions.md`. Hier nur knappe Einzelentsche
 ## 2026-12-25 CI in vier Gruppen, Deutsch und Zeitzone Berlin (Karte CA405399)
 - Entscheidung: `ci.yml` testet je Gruppe auf eigenem Simulator mit `-testLanguage de -testRegion DE` und Zeitzone Europe/Berlin.
 - Grund: Im englischen UTC-Runner schlugen die Tests mit deutschen Texten und festen Uhrzeiten fehl.
+
+**25.12.2026, HIG F2/F3 (Antwort auf Frage 47C73BD2: „Ja, beide bauen“).** Bei großer Schrift zeigt die Karte die Regen-Aussage selbst statt „Prognose-details“ (der frühere Test zum Umbruch dieses Worts entfällt). Neben der Uhrzeit der Zeitleiste steht das Wort der Ebene („Messung“, „Vorhersage“, „Modell“ …), damit der Unterschied nicht nur an der Farbe hängt. „Prognose-details“ bleibt nur, solange keine Prognose vorliegt.

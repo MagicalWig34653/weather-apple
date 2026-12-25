@@ -42,6 +42,8 @@ final class HIGEvidenceUITests: XCTestCase {
         XCTAssertTrue(app.buttons["forecast-details"].waitForExistence(timeout: 30))
         sleep(3)
         shot(app, "\(tag)-f2-large-type")
+        // F2: the rain statement itself stays on the map at the largest size, not a generic "details" button.
+        XCTAssertFalse(app.buttons["forecast-details"].label.contains("Prognosedetails"), "rain statement replaced by a generic label")
         openDewpointLayer(app)
         shot(app, "\(tag)-f1-layer")
         // F1: nothing may move under the status bar (clock, battery), also with a long notice on screen.
