@@ -61,6 +61,7 @@ final class PlacesLayoutTests: XCTestCase {
     private func checkHit(dark: Bool) {
         let app = search("Teststadt")
         checkAnswer(app.buttons["Teststadt"].firstMatch, of: app, shot: "search-hit", dark: dark)
+        XCTAssertTrue(app.staticTexts["Suchergebnisse"].isHittable, "section header scrolled out of the sheet")
     }
 
     private func checkNoMatch(dark: Bool) {

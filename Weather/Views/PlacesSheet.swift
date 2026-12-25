@@ -108,7 +108,8 @@ struct PlacesSheet: View {
                 }
             }
             // The search field sits below the list: whatever was scrolled, a new search shows its answer at the top.
-            .onChange(of: searchGeneration) { proxy.scrollTo(Self.searchTopID, anchor: .top) }
+            // Not `.top`: that pushes the section header out of the sheet. The list stops at its own top anyway.
+            .onChange(of: searchGeneration) { proxy.scrollTo(Self.searchTopID, anchor: UnitPoint(x: 0.5, y: 0.2)) }
             .navigationTitle(NSLocalizedString("PLACES_TITLE", value: "Deine Orte", comment: "Places"))
             .navigationDestination(item: $pushPlaceID) { id in
                 if let place = store.places.first(where: { $0.id == id }) { PlacePushSettingsView(place: place) }
