@@ -12,7 +12,7 @@ import MapKit
 /// - `fakestuck`: like `fakehang`, and the permission prompt never returns either.
 /// - `fakelate`: the permission status answers "allowed" only after 6 s (late system answer; must not enable anything).
 /// `-UITestSetupClean` deletes all saved places before the wizard starts (so the places step is open); typing "Teststadt" into
-/// the wizard's search then offers one fixed result (Berlin) without MapKit or network.
+/// a place search then offers one fixed result (Berlin) without MapKit or network; "Nirgendwo" fails like MapKit without a match.
 enum PushUITestStub {
     static var mode: String? {
         guard let index = CommandLine.arguments.firstIndex(of: "-UITestPush"),
@@ -44,8 +44,9 @@ enum PushUITestStub {
         store.deletePlaces(at: IndexSet(store.places.indices))
     }
 
-    /// Fixed search result for the term "Teststadt" (nil for every other term).
-    static func searchResult(for term: String) -> MKMapItem? {
+    /// Fixed search result for the term "Teststadt", `placemarkNotFound` for "Nirgendwo" (nil for every other term).
+    static func searchResult(for term: String) throws -> MKMapItem? {
+        if isActive, term == "Nirgendwo" { throw MKError(.placemarkNotFound) }
         guard isActive, term == "Teststadt" else { return nil }
         let item = MKMapItem(location: CLLocation(latitude: 52.52, longitude: 13.405), address: nil)
         item.name = "Teststadt"

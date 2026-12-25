@@ -1,3 +1,4 @@
+import MapKit
 import XCTest
 @testable import Weather
 
@@ -16,6 +17,15 @@ final class PlacesLocalizationTests: XCTestCase {
             XCTAssertNotEqual(text.text(locale: "de"), text.text(locale: "en"))
         }
         XCTAssertTrue(RainActivityText.limit.text(locale: "en").hasPrefix("Only one"))
+    }
+
+    /// `MKLocalSearch` reports "nothing found" as an error; only real failures may say the search is unavailable.
+    func testSearchFailureMessage() {
+        XCTAssertEqual(PlaceSearchMessage.failure(MKError(.placemarkNotFound)), PlaceSearchMessage.noResults)
+        XCTAssertEqual(PlaceSearchMessage.failure(NSError(domain: MKErrorDomain, code: 4)), PlaceSearchMessage.noResults)
+        XCTAssertEqual(PlaceSearchMessage.failure(URLError(.notConnectedToInternet)), PlaceSearchMessage.unavailable)
+        XCTAssertEqual(PlaceSearchMessage.failure(MKError(.serverFailure)), PlaceSearchMessage.unavailable)
+        XCTAssertNotEqual(PlaceSearchMessage.noResults, PlaceSearchMessage.unavailable)
     }
 
     func testPluralisedRateLimitMessage() throws {

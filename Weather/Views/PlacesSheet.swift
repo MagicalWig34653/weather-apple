@@ -179,6 +179,9 @@ struct PlacesSheet: View {
         request.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.1, longitude: 10.4),
                                             span: MKCoordinateSpan(latitudeDelta: 9, longitudeDelta: 14))
         do {
+            #if DEBUG
+            if let fixed = try PushUITestStub.searchResult(for: term) { results = [fixed]; isSearching = false; return }
+            #endif
             let response = try await MKLocalSearch(request: request).start()
             guard searchGeneration == requestID else { return }
             results = response.mapItems
@@ -190,6 +193,14 @@ struct PlacesSheet: View {
         }
         isSearching = false
     }
+}
+
+/// Messages of the place search, shared by the places sheet and the setup wizard.
+enum PlaceSearchMessage {
+    static var noResults: String { NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
+    static var unavailable: String { NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places") }
+
+    static func failure(_ error: Error) -> String { unavailable }
 }
 
 extension PlacesSheet {

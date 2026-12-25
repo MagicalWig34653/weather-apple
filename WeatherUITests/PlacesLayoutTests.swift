@@ -26,6 +26,57 @@ final class PlacesLayoutTests: XCTestCase {
         try? shot.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(tag).png"))
     }
 
+    /// Card 31CDDABE: hits and the "nothing found" note appear at the top of the places sheet, above places and regions.
+    private func search(_ term: String, appearance: XCUIDevice.Appearance) -> XCUIApplication {
+        let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: ["-UITestPush", "fake", "-UITestPushRegions"]))
+        app.launch()
+        let selector = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ort auswählen:")).firstMatch
+        XCTAssertTrue(selector.waitForExistence(timeout: 20))
+        selector.tap()
+        XCTAssertTrue(app.navigationBars["Deine Orte"].waitForExistence(timeout: 5))
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText(term + "\n")
+        return app
+    }
+
+    func testSearchHitIsVisibleAtTheTop() {
+        for (appearance, name) in [(XCUIDevice.Appearance.light, "light"), (.dark, "dark")] {
+            let app = search("Teststadt", appearance: appearance)
+            let hit = app.buttons["Teststadt"].firstMatch
+            XCTAssertTrue(hit.waitForExistence(timeout: 5), "hit not on screen without scrolling")
+            sleep(1)
+            save(app, "search-hit-\(name)")
+            XCTAssertTrue(hit.isHittable)
+            XCTAssertLessThan(hit.frame.maxY, app.buttons["region-new"].frame.minY, "hit must be above places and regions")
+            app.terminate()
+        }
+        XCUIDevice.shared.appearance = .light
+    }
+
+    func testSearchWithoutMatchSaysSoAtTheTop() {
+        for (appearance, name) in [(XCUIDevice.Appearance.light, "light"), (.dark, "dark")] {
+            let app = search("Nirgendwo", appearance: appearance)
+            let note = app.staticTexts["Keine passenden Orte gefunden."]
+            XCTAssertTrue(note.waitForExistence(timeout: 5))
+            sleep(1)
+            save(app, "search-none-\(name)")
+            XCTAssertLessThan(note.frame.maxY, app.buttons["region-new"].frame.minY, "note must be above places and regions")
+            app.terminate()
+        }
+        XCUIDevice.shared.appearance = .light
+    }
+
+    /// The same with the real MapKit search (needs network): a nonsense term is "nothing found", not an outage.
+    func testRealSearchForNonsenseSaysNothingFound() {
+        let app = search("Qxzvbnmplkj", appearance: .light)
+        let note = app.staticTexts["Keine passenden Orte gefunden."]
+        XCTAssertTrue(note.waitForExistence(timeout: 20))
+        sleep(1)
+        save(app, "search-none-real-mapkit")
+    }
+
     private func measure(size: String?, tag: String, seedPush: Bool = false, english: Bool = false) {
         let t = english ? (save: "Save or rename the selected place", alertTitle: "Save place", saveButton: "Save", selectPrefix: "Choose place:", pointName: "Kartenpunkt", places: "Your Places", delete: "Delete", bellBar: "Rain alert")
                         : (save: "Ausgewählten Ort speichern oder umbenennen", alertTitle: "Ort speichern", saveButton: "Speichern", selectPrefix: "Ort auswählen:", pointName: "Kartenpunkt", places: "Deine Orte", delete: "Löschen", bellBar: "Regenhinweis")
