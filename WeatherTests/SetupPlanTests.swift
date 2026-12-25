@@ -463,15 +463,20 @@ final class PlaceSearchTests: XCTestCase {
 
 /// A lookup that answers only when the test says so.
 @MainActor private final class SlowLookup {
-    private var continuation: CheckedContinuation<[MKMapItem], Error>?
+    private var continuation: CheckedContinuation<Void, Never>?
+    private var items: [MKMapItem] = []
 
     func answer() async throws -> [MKMapItem] {
-        try await withCheckedThrowingContinuation { continuation = $0 }
+        await withCheckedContinuation { continuation = $0 }
+        return items
     }
 
     func waitUntilCalled() async {
         while continuation == nil { await Task.yield() }
     }
 
-    func finish(_ items: [MKMapItem]) { continuation?.resume(returning: items) }
+    func finish(_ items: [MKMapItem]) {
+        self.items = items
+        continuation?.resume()
+    }
 }

@@ -97,7 +97,8 @@ class SetupWizardTests: XCTestCase {
         let started = Date()
         XCTAssertTrue(app.staticTexts["Orte werden gesucht …"].waitForExistence(timeout: 3), "loading indicator")
         shot(app, "search-loading")
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "keyboard for the second search")
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Langsamstadt".count) + "Teststadt\n")
         let newer = app.buttons.matching(identifier: "setup-result").firstMatch
         XCTAssertTrue(newer.waitForExistence(timeout: 5))
@@ -106,6 +107,60 @@ class SetupWizardTests: XCTestCase {
         Thread.sleep(forTimeInterval: max(0, 15 - Date().timeIntervalSince(started)))
         shot(app, "search-after-late-answer")
         XCTAssertTrue(newer.label.contains("Teststadt"), "late answer replaced newer result: \(newer.label)")
+    }
+
+    /// Pictures of every search state, in the setup wizard and in the places sheet.
+    func testPlaceSearchStates() {
+        let app = launch()
+        toPlaces(app)
+        let noMatch = app.staticTexts["Keine passenden Orte gefunden."]
+        let failure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Die Ortssuche ist gerade nicht'")).firstMatch
+        let field = app.textFields["setup-search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        func search(_ field: XCUIElement, _ term: String) {
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+            let old = (field.value as? String) ?? ""
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + term + "\n")
+        }
+        search(field, "Nirgendwo")
+        XCTAssertTrue(noMatch.waitForExistence(timeout: 5))
+        shot(app, "search-setup-no-match")
+        search(field, "Fehlerstadt")
+        XCTAssertTrue(failure.waitForExistence(timeout: 5))
+        shot(app, "search-setup-failure")
+        search(field, "Teststadt")
+        XCTAssertTrue(app.buttons.matching(identifier: "setup-result").firstMatch.waitForExistence(timeout: 5))
+        shot(app, "search-setup-hit")
+
+        app.buttons["setup-skip-all"].tap()
+        let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ort auswählen:'")).firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 20))
+        picker.tap()
+        XCTAssertTrue(app.navigationBars["Deine Orte"].waitForExistence(timeout: 5))
+        let sheetField = app.searchFields.firstMatch
+        if !sheetField.waitForExistence(timeout: 3) { app.swipeDown() }
+        XCTAssertTrue(sheetField.waitForExistence(timeout: 5))
+        /// The answer sits below the saved places and regions, so scroll to it.
+        func reveal(_ element: XCUIElement, _ name: String) {
+            for _ in 0..<4 where !element.exists || !element.isHittable { app.swipeUp() }
+            XCTAssertTrue(element.waitForExistence(timeout: 5), name)
+            shot(app, name)
+        }
+        func searchSheet(_ term: String) {
+            sheetField.tap()
+            let clear = sheetField.buttons.firstMatch
+            if clear.exists { clear.tap() }
+            sheetField.typeText(term + "\n")
+        }
+        searchSheet("Langsamstadt")
+        reveal(app.staticTexts["Orte werden gesucht …"], "search-sheet-loading")
+        searchSheet("Nirgendwo")
+        reveal(noMatch, "search-sheet-no-match")
+        searchSheet("Fehlerstadt")
+        reveal(failure, "search-sheet-failure")
+        searchSheet("Teststadt")
+        reveal(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Teststadt'")).firstMatch, "search-sheet-hit")
     }
 
     /// Types "Teststadt" in the places search (fixed stub result), saves it and continues to the rain alert step.

@@ -44,9 +44,12 @@ enum PushUITestStub {
         store.deletePlaces(at: IndexSet(store.places.indices))
     }
 
-    /// Fixed search results for the terms "Teststadt" (immediate) and "Langsamstadt" (late answer); nil for every other term.
-    static func searchResults(for term: String) async -> [MKMapItem]? {
-        guard isActive, term == "Teststadt" || term == "Langsamstadt" else { return nil }
+    /// Fixed search results for the terms "Teststadt" (immediate), "Langsamstadt" (late answer), "Nirgendwo" (no match) and
+    /// "Fehlerstadt" (failure); nil for every other term.
+    static func searchResults(for term: String) async throws -> [MKMapItem]? {
+        guard isActive, ["Teststadt", "Langsamstadt", "Nirgendwo", "Fehlerstadt"].contains(term) else { return nil }
+        if term == "Nirgendwo" { return [] }
+        if term == "Fehlerstadt" { throw URLError(.notConnectedToInternet) }
         if term == "Langsamstadt" { try? await Task.sleep(for: .seconds(12)) }
         let item = MKMapItem(location: CLLocation(latitude: 52.52, longitude: 13.405), address: nil)
         item.name = term

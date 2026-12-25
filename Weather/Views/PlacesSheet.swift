@@ -43,7 +43,7 @@ import SwiftUI
 
     static func mapKit(_ term: String) async throws -> [MKMapItem] {
         #if DEBUG
-        if let fixed = await PushUITestStub.searchResults(for: term) { return fixed }
+        if let fixed = try await PushUITestStub.searchResults(for: term) { return fixed }
         #endif
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = term

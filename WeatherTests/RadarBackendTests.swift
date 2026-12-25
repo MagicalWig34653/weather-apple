@@ -480,9 +480,6 @@ final class RadarBackendTests: XCTestCase {
         XCTAssertNotNil(cache.image(for: urls[4]))
     }
 
-    // MARK: Retry policy
-
-
     func testBaseURLDefaultsToProductionService() {
         XCTAssertEqual(RadarBackendConfig.baseURL(arguments: []).absoluteString, "https://showers.linolaske.de/v1/radar/")
         XCTAssertEqual(RadarBackendConfig.maximumDataAge, 20 * 60)
