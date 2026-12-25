@@ -1236,12 +1236,15 @@ private extension View {
 private struct ScrollsAtAccessibilitySizes: ViewModifier {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let maxHeight: CGFloat?
+    /// The scroll area is only as tall as its content, so that the map below a short stack stays free for gestures.
+    @State private var contentHeight: CGFloat?
 
     func body(content: Content) -> some View {
         if dynamicTypeSize.isAccessibilitySize, let maxHeight {
-            ScrollView { content }
+            ScrollView { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 } }
+                .accessibilityIdentifier("radar-top-scroll")
                 .scrollBounceBehavior(.basedOnSize)
-                .frame(maxHeight: maxHeight)
+                .frame(height: min(contentHeight ?? maxHeight, maxHeight))
         } else {
             content
         }
