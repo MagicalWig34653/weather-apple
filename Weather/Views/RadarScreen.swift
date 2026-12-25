@@ -1242,22 +1242,26 @@ private struct ScrollsAtAccessibilitySizes: ViewModifier {
 
     func body(content: Content) -> some View {
         if dynamicTypeSize.isAccessibilitySize, let maxHeight {
-            ScrollView { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 } }
-                .accessibilityIdentifier("radar-top-scroll")
-                .onScrollGeometryChange(for: Bool.self) { $0.visibleRect.maxY < $0.contentSize.height - 8 } action: { hasMoreBelow = $1 }
-                .scrollBounceBehavior(.basedOnSize)
-                .frame(height: min(contentHeight ?? maxHeight, maxHeight))
+            // Room for the mark below the scroll area; reserved always, so that showing it cannot change the scroll height.
+            let limit = maxHeight - 32
+            VStack(spacing: 4) {
+                ScrollView { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 } }
+                    .accessibilityIdentifier("radar-top-scroll")
+                    .onScrollGeometryChange(for: Bool.self) { $0.visibleRect.maxY < $0.contentSize.height - 8 } action: { hasMoreBelow = $1 }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .frame(height: min(contentHeight ?? limit, limit))
+                    // Scrolled content must not run under the status bar.
+                    .clipped()
                 // The stack is cut at the lower edge: without a mark nobody knows that there is more to scroll to.
-                .overlay(alignment: .bottom) {
-                    if hasMoreBelow {
-                        Image(systemName: "chevron.compact.down")
-                            .font(.system(size: 28, weight: .bold))
-                            .padding(.horizontal, 24).padding(.vertical, 6)
-                            .background(.thickMaterial, in: Capsule())
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                    }
+                if hasMoreBelow {
+                    Image(systemName: "chevron.compact.down")
+                        .font(.system(size: 22, weight: .bold))
+                        .padding(.horizontal, 24).padding(.vertical, 4)
+                        .background(.thickMaterial, in: Capsule())
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
+            }
         } else {
             content
         }
