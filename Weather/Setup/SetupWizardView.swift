@@ -16,8 +16,7 @@ struct SetupWizardView: View {
     @State private var working = false
     @State private var locationState = SetupLocationState(CLLocationManager().authorizationStatus)
     @State private var query = ""
-    @State private var results: [MKMapItem] = []
-    @State private var searchMessage: String?
+    @State private var placeSearch = PlaceSearch()
     @State private var consent = SetupAlertConsent()
     @State private var confirmAlerts = false
     @State private var sitePage: SitePage?
@@ -195,10 +194,19 @@ struct SetupWizardView: View {
                 TextField(NSLocalizedString("PLACES_SEARCH_PROMPT", value: "Stadt, Adresse oder Ort", comment: "Places"), text: $query)
                     .textFieldStyle(.plain).padding(12).frame(minHeight: 44)
                     .background(.quaternary, in: RoundedRectangle(cornerRadius: 12)).submitLabel(.search)
-                    .onSubmit { Task { await search() } }
+                    .onSubmit { Task { await placeSearch.search(query) } }
+                    .onChange(of: query) { _, value in
+                        if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { placeSearch.reset() }
+                    }
                     .accessibilityIdentifier("setup-search")
-                if let searchMessage { Text(searchMessage).font(.footnote).foregroundStyle(.secondary) }
-                ForEach(Array(results.prefix(4).enumerated()), id: \.offset) { _, item in
+                if placeSearch.isSearching {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text(NSLocalizedString("PLACES_SEARCHING", value: "Orte werden gesucht …", comment: "Places"))
+                    }.font(.footnote).foregroundStyle(.secondary)
+                }
+                if let message = placeSearch.message { Text(message).font(.footnote).foregroundStyle(.secondary) }
+                ForEach(Array(placeSearch.results.prefix(4).enumerated()), id: \.offset) { _, item in
                     Button { add(item) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.name ?? NSLocalizedString("PLACES_ITEM_FALLBACK", value: "Ort", comment: "Places")).foregroundStyle(.primary)
@@ -318,32 +326,12 @@ struct SetupWizardView: View {
         if alertMessage == nil || alertsEnabled > 0 { advance() }
     }
 
-    @MainActor private func search() async {
-        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !term.isEmpty else { return }
-        searchMessage = nil
-        let request = MKLocalSearch.Request()
-        request.naturalLanguageQuery = term
-        request.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.1, longitude: 10.4),
-                                            span: MKCoordinateSpan(latitudeDelta: 9, longitudeDelta: 14))
-        #if DEBUG
-        if let fixed = await PushUITestStub.searchResults(for: term) { results = fixed; return }
-        #endif
-        do {
-            results = try await MKLocalSearch(request: request).start().mapItems
-            if results.isEmpty { searchMessage = NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
-        } catch {
-            results = []
-            searchMessage = NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places")
-        }
-    }
-
     private func add(_ item: MKMapItem) {
         let c = item.location.coordinate
         let name = item.name ?? NSLocalizedString("PLACES_SELECTED_FALLBACK", value: "Ausgewählter Ort", comment: "Places")
         store.select(SavedPlace(name: name, coordinate: WeatherCoordinate(latitude: c.latitude, longitude: c.longitude)))
         store.saveSelection(name: name)
-        results = []; query = ""
+        placeSearch.reset(); query = ""
     }
 }
 

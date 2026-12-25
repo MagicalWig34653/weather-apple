@@ -693,7 +693,7 @@ final class RadarTileOverlay: MKTileOverlay, @unchecked Sendable {
 
     init(date: Date, referenceTime: Date, reloadRevision: Int = 0,
          session: URLSession? = nil,
-         retryDelay: @escaping @Sendable (Int) -> TimeInterval = { RadarRetryPolicy.delay(afterAttempt: $0) },
+         retryDelay: @escaping @Sendable (Int) -> TimeInterval = { DWDRetryPolicy.delay(afterAttempt: $0) },
          onLoadState: @escaping @MainActor @Sendable (RadarLoadState) -> Void) {
         self.retryDelay = retryDelay
         self.date = date
@@ -755,7 +755,7 @@ final class RadarTileOverlay: MKTileOverlay, @unchecked Sendable {
             if let image { Self.cache.insert(image, for: url) }
             // The promoted answer is attempt 1: same bounded retry as an own request, unless a newer reload replaced
             // this revision. The scheduler which would have retried it is detached by now.
-            if RadarRetryPolicy.shouldRetry(failure, attempt: 1), progress.snapshot.reloadRevision == revision,
+            if DWDRetryPolicy.shouldRetry(failure, attempt: 1), progress.snapshot.reloadRevision == revision,
                Self.availabilityRetries.claim(referenceTime: referenceTime, reloadRevision: revision) {
                 start(url: url, attempt: 2, delay: retryDelay(1), result: completion)
                 return
@@ -803,7 +803,7 @@ final class RadarTileOverlay: MKTileOverlay, @unchecked Sendable {
                     image = try DWDResponse.radarImage(from: data)
                 } catch { failure = error }
             }
-            if RadarRetryPolicy.shouldRetry(failure, attempt: attempt),
+            if DWDRetryPolicy.shouldRetry(failure, attempt: attempt),
                Self.availabilityRetries.claim(referenceTime: referenceTime, reloadRevision: revision) {
                 // At most two retries per request (jittered backoff) AND 160 extra requests
                 // per run/reload across frames/overlays. Never retry arbitrary network or image errors.

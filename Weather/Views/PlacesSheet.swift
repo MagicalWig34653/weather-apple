@@ -1,18 +1,67 @@
 import MapKit
 import SwiftUI
 
+/// The one place search (German map section) behind the places sheet and the setup wizard.
+/// Only the answer to the newest search counts; emptying the query discards everything.
+@MainActor @Observable final class PlaceSearch {
+    typealias Lookup = @MainActor (String) async throws -> [MKMapItem]
+
+    private(set) var results: [MKMapItem] = []
+    private(set) var isSearching = false
+    private(set) var message: String?
+    @ObservationIgnored private var generation = UUID()
+    @ObservationIgnored private let lookup: Lookup
+
+    init(lookup: @escaping Lookup = PlaceSearch.mapKit) { self.lookup = lookup }
+
+    func search(_ query: String) async {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return }
+        let requestID = UUID()
+        generation = requestID
+        isSearching = true
+        message = nil
+        do {
+            let items = try await lookup(term)
+            guard generation == requestID else { return }
+            results = items
+            if items.isEmpty { message = NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
+        } catch {
+            guard generation == requestID else { return }
+            results = []
+            message = NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places")
+        }
+        isSearching = false
+    }
+
+    func reset() {
+        generation = UUID()
+        results = []
+        isSearching = false
+        message = nil
+    }
+
+    static func mapKit(_ term: String) async throws -> [MKMapItem] {
+        #if DEBUG
+        if let fixed = await PushUITestStub.searchResults(for: term) { return fixed }
+        #endif
+        let request = MKLocalSearch.Request()
+        request.naturalLanguageQuery = term
+        request.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.1, longitude: 10.4),
+                                            span: MKCoordinateSpan(latitudeDelta: 9, longitudeDelta: 14))
+        return try await MKLocalSearch(request: request).start().mapItems
+    }
+}
+
 private enum RegionRoute: Hashable { case new, edit(UUID) }
 
 struct PlacesSheet: View {
     @Bindable var store: WeatherStore
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
-    @State private var results: [MKMapItem] = []
-    @State private var isSearching = false
-    @State private var searchMessage: String?
+    @State private var placeSearch = PlaceSearch()
     @State private var renamePlace: SavedPlace?
     @State private var newName = ""
-    @State private var searchGeneration = UUID()
     @State private var pushPlaceID: UUID?
     @State private var regionRoute: RegionRoute?
     @Environment(PushManager.self) private var push
@@ -75,15 +124,15 @@ struct PlacesSheet: View {
                         dismiss()
                     } label: { Label(NSLocalizedString("RADAR_USE_LOCATION", value: "Aktuellen Standort verwenden", comment: "Radar"), systemImage: "location") }
                 }
-                if isSearching {
+                if placeSearch.isSearching {
                     Section { HStack { ProgressView(); Text(NSLocalizedString("PLACES_SEARCHING", value: "Orte werden gesucht …", comment: "Places")) } }
                 }
-                if let searchMessage {
-                    Section { Text(searchMessage).foregroundStyle(.secondary) }
+                if let message = placeSearch.message {
+                    Section { Text(message).foregroundStyle(.secondary) }
                 }
-                if !results.isEmpty {
+                if !placeSearch.results.isEmpty {
                     Section(NSLocalizedString("PLACES_RESULTS_SECTION", value: "Suchergebnisse", comment: "Places")) {
-                        ForEach(Array(results.enumerated()), id: \.offset) { _, item in
+                        ForEach(Array(placeSearch.results.enumerated()), id: \.offset) { _, item in
                             Button {
                                 let coordinate = item.location.coordinate
                                 store.select(SavedPlace(name: item.name ?? NSLocalizedString("PLACES_SELECTED_FALLBACK", value: "Ausgewählter Ort", comment: "Places"), coordinate: WeatherCoordinate(
@@ -115,13 +164,10 @@ struct PlacesSheet: View {
             }
             .task { await push.refreshRegionSupport() }
             .searchable(text: $query, prompt: NSLocalizedString("PLACES_SEARCH_PROMPT", value: "Stadt, Adresse oder Ort", comment: "Places"))
-            .onSubmit(of: .search) { Task { await search() } }
+            .onSubmit(of: .search) { Task { await placeSearch.search(query) } }
             .onChange(of: query) { _, value in
                 if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    searchGeneration = UUID()
-                    results = []
-                    isSearching = false
-                    searchMessage = nil
+                    placeSearch.reset()
                 }
             }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(NSLocalizedString("COMMON_DONE", value: "Fertig", comment: "Common")) { dismiss() } } }
@@ -165,30 +211,6 @@ struct PlacesSheet: View {
             if let notice = push.regionNotice { Label(notice, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
         } header: { Text(NSLocalizedString("PLACES_REGIONS_HEADER", value: "Regionen", comment: "Places")) }
         footer: { Text(NSLocalizedString("PLACES_REGIONS_FOOTER", value: "Regenhinweis für einen Umkreis (5, 10 oder 25 km) statt für einen einzelnen Ort. Name und Mittelpunkt bleiben auf diesem Gerät; der Server erhält nur einen groben Bereich.", comment: "Places")) }
-    }
-
-    @MainActor private func search() async {
-        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !term.isEmpty else { return }
-        let requestID = UUID()
-        searchGeneration = requestID
-        isSearching = true
-        searchMessage = nil
-        let request = MKLocalSearch.Request()
-        request.naturalLanguageQuery = term
-        request.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.1, longitude: 10.4),
-                                            span: MKCoordinateSpan(latitudeDelta: 9, longitudeDelta: 14))
-        do {
-            let response = try await MKLocalSearch(request: request).start()
-            guard searchGeneration == requestID else { return }
-            results = response.mapItems
-            if results.isEmpty { searchMessage = NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
-        } catch {
-            guard searchGeneration == requestID else { return }
-            results = []
-            searchMessage = NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places")
-        }
-        isSearching = false
     }
 }
 
