@@ -4,6 +4,8 @@
 - **Gebaut:** F1 (große Schrift: oberer Kartenbereich scrollt, nur so hoch wie sein Inhalt) und F4 (eigene Farben mit mindestens 4,5 : 1, `AppColors.swift`).
 - **Offen:** F2 und F3 nur als Bildvorschlag (Zweig `brain/hig-proposal-f2-f3`, Frage an der Karte); Bau erst nach Linos Ja. Kein TestFlight-Upload (Karte und Auftragsziel schließen ihn aus).
 - **Prüfung:** `.github/workflows/ci.yml` (Runner `xcode-27`), vier Gruppen mit eigenem Simulator, Sprache Deutsch, Zeitzone Berlin: Unit-Tests, `HIGEvidenceUITests`, Smoke- und Einrichtungs-Tests; Bilder als Artefakt. Die übrigen UI-Tests liefen nicht. Vorher-Stand mit denselben Nachweis-Tests: Zweig `brain/hig-before`.
+- **Stand 25.12. 04:00:** Lauf 51699749525 (40b3b2a): `setup` rot, `unit`, `smoke`, `evidence` noch in der Warteschlange; PR #8 nicht gemergt. Lokal kein Lauf (Bau- und Simulatorplätze belegt).
+- **Nächste Schritte:** (1) Ergebnisse dieses Laufs lesen. (2) `setup`: in `testScreenshotsAllSteps` vor dem Start `resetAuthorizationStatus(for: .location)`, die beiden `testE2ESystem…`-Tests je auf frisch gelöschtem Simulator (`simctl erase`) laufen lassen. (3) Die `dark-…`-Bilder der Blätter sind hell (auch vorher): im CI `simctl ui <udid> appearance dark` für die Dunkel-Tests, Dunkelmodus bis dahin ungeprüft.
 
 **24.12.2026, Pflege-Runde (Auftrag Brain f-fb2428ff).** Nur Analyse, kein Produktcode: Fundliste in [entflechten-2026-12-24.md](entflechten-2026-12-24.md), Karten F88C2005, 7385C3F6, 3B3BE74E (Aufräumen) und 31CDDABE, E9BB2008, BC79B06F (Nutzersicht), alle offen. Umsetzung je Karte als eigener Auftrag.
 

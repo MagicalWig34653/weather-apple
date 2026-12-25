@@ -13,4 +13,9 @@ Ausführlicher Produktumfang: `docs/decisions.md`. Hier nur knappe Einzelentsche
 ## 2026-12-24 Große Schrift: oberer Kartenbereich scrollt (HIG F1, Karte CA405399)
 - Entscheidung: Bei den Bedienungshilfen-Größen endet der Stapel aus Kopf, Prognose und Hinweisen über der Zeit-Kapsel und scrollt; der zweite Fehlerhinweis über der Kapsel entfällt, wenn derselbe schon oben steht.
 - Grund: Die Elemente lagen übereinander und unter der Statusleiste.
+- Ergänzung 25.12.: Der Rollbereich ist nur so hoch wie sein Inhalt, damit die Karte darunter bedienbar bleibt.
 - Offen: F2 (Kernaussage bei großer Schrift) und F3 (Messung/Vorhersage beschriften) sind sichtbare Änderungen; Bau erst nach Linos Ja zum Bild.
+
+## 2026-12-25 CI in vier Gruppen, Deutsch und Zeitzone Berlin (Karte CA405399)
+- Entscheidung: `ci.yml` testet je Gruppe auf eigenem Simulator mit `-testLanguage de -testRegion DE` und Zeitzone Europe/Berlin.
+- Grund: Im englischen UTC-Runner schlugen die Tests mit deutschen Texten und festen Uhrzeiten fehl.
