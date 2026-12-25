@@ -17,6 +17,14 @@ jobs:
   test:
     runs-on: xcode-27
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # One job (and one fresh simulator) per group: the setup tests need a simulator without a location decision.
+        include:
+          - name: evidence
+            only: -only-testing:WeatherUITests/HIGEvidenceUITests
+    name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v5
       - name: Select the newest Xcode
@@ -24,6 +32,8 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_27.3.app
           xcodebuild -version
           tools/check_l10n.sh
+      - name: Use the time zone the tests expect
+        run: sudo systemsetup -settimezone Europe/Berlin
       - name: Boot a simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
@@ -32,19 +42,51 @@ jobs:
           print(phones[-1]["udid"])')
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$UDID" -b
-      - name: Unit tests and UI tests
+      - name: Tests
         run: |
-          xcodebuild test -project Weather.xcodeproj -scheme Weather -destination "platform=iOS Simulator,id=$UDID" \
-            -collect-test-diagnostics never -parallel-testing-enabled NO -resultBundlePath result.xcresult \
-            -only-testing:WeatherUITests/HIGEvidenceUITests/testLargeTypeLight -only-testing:WeatherUITests/HIGEvidenceUITests/testLargeTypeDark \
-            -only-testing:WeatherUITests/HIGEvidenceUITests/testTimelineLight -only-testing:WeatherUITests/HIGEvidenceUITests/testTimelineDark \
-            CODE_SIGNING_ALLOWED=NO
+          run() {
+            bundle=$1; shift
+            xcodebuild test -project Weather.xcodeproj -scheme Weather -destination "platform=iOS Simulator,id=$UDID" \
+              -testLanguage de -testRegion DE -collect-test-diagnostics never -parallel-testing-enabled NO \
+              -resultBundlePath "$bundle.xcresult" "$@" CODE_SIGNING_ALLOWED=NO
+          }
+          status=0
+          case "${{ matrix.name }}" in
+            evidence)
+              dark=""
+              skip=""
+              for test in testLargeTypeDark testMissingImageLargeTypeDark testTimelineDark testSheetsDark; do
+                dark="$dark -only-testing:WeatherUITests/HIGEvidenceUITests/$test"
+                skip="$skip -skip-testing:WeatherUITests/HIGEvidenceUITests/$test"
+              done
+              run light ${{ matrix.only }} $skip || status=1
+              xcrun simctl ui "$UDID" appearance dark
+              run dark $dark || status=1
+              ;;
+            setup)
+              # The system dialogs only appear on a simulator that never decided about them: erase before each of these.
+              system="testE2ESystemDialogsLocationAndNotifications testE2ESystemNotificationDenied"
+              skip=""
+              for test in $system; do skip="$skip -skip-testing:WeatherUITests/SetupWizardTests/$test"; done
+              run setup ${{ matrix.only }} $skip || status=1
+              for test in $system; do
+                xcrun simctl shutdown "$UDID"
+                xcrun simctl erase "$UDID"
+                xcrun simctl bootstatus "$UDID" -b
+                run "$test" "-only-testing:WeatherUITests/SetupWizardTests/$test" || status=1
+              done
+              ;;
+            *)
+              run all ${{ matrix.only }} || status=1
+              ;;
+          esac
+          exit $status
       - name: Export screenshots
         if: always()
-        run: xcrun xcresulttool export attachments --path result.xcresult --output-path attachments || true
+        run: for bundle in *.xcresult; do xcrun xcresulttool export attachments --path "$bundle" --output-path "attachments/${bundle%.xcresult}" || true; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.name }}
           path: attachments
           retention-days: 14

@@ -9,7 +9,9 @@ final class HIGEvidenceUITests: XCTestCase {
     override func setUp() { continueAfterFailure = true }
 
     @MainActor private func shot(_ app: XCUIApplication, _ name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+        let screenshot = app.screenshot()
+        if name.hasPrefix("dark-") { XCTAssertLessThan(UITestLaunch.meanLuminance(screenshot.image), 0.6, "\(name) is not dark") }
+        let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
@@ -19,6 +21,13 @@ final class HIGEvidenceUITests: XCTestCase {
         let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: extra))
         app.launch()
         return app
+    }
+
+    /// The slider is only an accessibility representation, so `adjust` cannot drive it: drag the visible thumb area instead.
+    @MainActor private func drag(_ app: XCUIApplication, to position: CGFloat) {
+        let slider = app.sliders.firstMatch
+        slider.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: slider.coordinate(withNormalizedOffset: CGVector(dx: position, dy: 0.5)))
     }
 
     @MainActor private func openDewpointLayer(_ app: XCUIApplication) {
@@ -47,15 +56,40 @@ final class HIGEvidenceUITests: XCTestCase {
     @MainActor func testLargeTypeLight() { largeType(.light, "light") }
     @MainActor func testLargeTypeDark() { largeType(.dark, "dark") }
 
+    /// F1 as found by the review: largest text AND a missing layer image (no radar fixture, so the layer image request fails).
+    @MainActor private func missingImage(_ appearance: XCUIDevice.Appearance, _ tag: String) {
+        let app = launch(appearance, ["-UITestForecast", "current", "-UITestLayers", "d2"] + Self.axxxl)
+        XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
+        openDewpointLayer(app)
+        let notice = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "fehlt")).firstMatch
+        XCTAssertTrue(notice.waitForExistence(timeout: 20), "missing image notice")
+        sleep(3)
+        shot(app, "\(tag)-f1-missing")
+        let place = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ort auswählen:")).firstMatch
+        XCTAssertGreaterThanOrEqual(place.frame.minY, 54, "place capsule under the status bar")
+        let scroll = app.scrollViews["radar-top-scroll"]
+        let pill = app.descendants(matching: .any)["radar-frame-label"]
+        XCTAssertTrue(scroll.exists, "top stack scrolls")
+        if scroll.exists && pill.exists { XCTAssertLessThanOrEqual(scroll.frame.maxY, pill.frame.minY + 1, "top stack ends above the time pill") }
+        let legend = app.buttons["radar-legend-toggle"]
+        if scroll.exists && !legend.isHittable { scroll.swipeUp() }
+        legend.tap(); sleep(1)
+        shot(app, "\(tag)-f1-missing-legend")
+        app.terminate()
+    }
+
+    @MainActor func testMissingImageLargeTypeLight() { missingImage(.light, "light") }
+    @MainActor func testMissingImageLargeTypeDark() { missingImage(.dark, "dark") }
+
     @MainActor private func timeline(_ appearance: XCUIDevice.Appearance, _ tag: String) {
         let app = launch(appearance, Self.stubs)
         XCTAssertTrue(app.sliders.firstMatch.waitForExistence(timeout: 30))
         sleep(3)
         shot(app, "\(tag)-f3-now")
-        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.2)
+        drag(app, to: 0.2)
         sleep(2)
         shot(app, "\(tag)-f3-past")
-        app.sliders.firstMatch.adjust(toNormalizedSliderPosition: 0.98)
+        drag(app, to: 0.98)
         sleep(2)
         shot(app, "\(tag)-f3-forecast")
         app.terminate()
