@@ -85,6 +85,29 @@ class SetupWizardTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Deine Orte"].waitForExistence(timeout: 8))
     }
 
+    /// A slow search shows that it is running; its late answer must not overwrite what the user searched afterwards.
+    func testLateSearchAnswerDoesNotReplaceNewerResults() {
+        let app = launch()
+        toPlaces(app)
+        continueAfterFailure = true
+        let field = app.textFields["setup-search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Langsamstadt\n")
+        let started = Date()
+        XCTAssertTrue(app.staticTexts["Orte werden gesucht …"].waitForExistence(timeout: 3), "loading indicator")
+        shot(app, "search-loading")
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Langsamstadt".count) + "Teststadt\n")
+        let newer = app.buttons.matching(identifier: "setup-result").firstMatch
+        XCTAssertTrue(newer.waitForExistence(timeout: 5))
+        XCTAssertTrue(newer.label.contains("Teststadt"), newer.label)
+        // Wait until the slow answer (12 s) has certainly arrived.
+        Thread.sleep(forTimeInterval: max(0, 15 - Date().timeIntervalSince(started)))
+        shot(app, "search-after-late-answer")
+        XCTAssertTrue(newer.label.contains("Teststadt"), "late answer replaced newer result: \(newer.label)")
+    }
+
     /// Types "Teststadt" in the places search (fixed stub result), saves it and continues to the rain alert step.
     private func addTestPlaceAndContinue(_ app: XCUIApplication) {
         let field = app.textFields["setup-search"]
