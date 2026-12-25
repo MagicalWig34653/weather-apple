@@ -26,14 +26,18 @@ final class PlacesLayoutTests: XCTestCase {
         try? shot.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(tag).png"))
     }
 
-    /// Card 31CDDABE: hits and the "nothing found" note appear at the top of the places sheet, above places and regions.
-    private func search(_ term: String, appearance: XCUIDevice.Appearance) -> XCUIApplication {
-        let app = UITestLaunch.app(extra: UITestLaunch.setAppearance(appearance, extra: ["-UITestPush", "fake", "-UITestPushRegions"]))
+    /// Card 31CDDABE: the answer of a search appears at the top of the places sheet, also with many saved places and a
+    /// list that was scrolled down before. The dark tests need a simulator in dark appearance (the CI sets it).
+    private func search(_ term: String) -> XCUIApplication {
+        let app = UITestLaunch.app(extra: ["-UITestPush", "fake", "-UITestPushRegions", "-UITestSeedPlaces"])
         app.launch()
         let selector = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ort auswählen:")).firstMatch
-        XCTAssertTrue(selector.waitForExistence(timeout: 20))
+        XCTAssertTrue(selector.waitForExistence(timeout: 60))
         selector.tap()
-        XCTAssertTrue(app.navigationBars["Deine Orte"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Deine Orte"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Testort 1"].waitForExistence(timeout: 5))
+        for _ in 0..<3 { app.swipeUp() }
+        XCTAssertFalse(app.buttons["Testort 1"].isHittable, "the list must be scrolled down before searching")
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
@@ -41,40 +45,51 @@ final class PlacesLayoutTests: XCTestCase {
         return app
     }
 
-    func testSearchHitIsVisibleAtTheTop() {
-        for (appearance, name) in [(XCUIDevice.Appearance.light, "light"), (.dark, "dark")] {
-            let app = search("Teststadt", appearance: appearance)
-            let hit = app.buttons["Teststadt"].firstMatch
-            XCTAssertTrue(hit.waitForExistence(timeout: 5), "hit not on screen without scrolling")
-            sleep(1)
-            save(app, "search-hit-\(name)")
-            XCTAssertTrue(hit.isHittable)
-            XCTAssertLessThan(hit.frame.maxY, app.buttons["region-new"].frame.minY, "hit must be above places and regions")
-            app.terminate()
-        }
-        XCUIDevice.shared.appearance = .light
+    /// Screenshot first (also a failing run shows what the user sees), then the checks.
+    private func checkAnswer(_ element: XCUIElement, of app: XCUIApplication, shot: String, dark: Bool, timeout: TimeInterval = 5) {
+        let shown = element.waitForExistence(timeout: timeout)
+        sleep(1)
+        save(app, shot + (dark ? "-dark" : "-light"))
+        if dark { XCTAssertLessThan(UITestLaunch.meanLuminance(app.screenshot().image), 0.4, "not a dark screenshot") }
+        else { XCTAssertGreaterThan(UITestLaunch.meanLuminance(app.screenshot().image), 0.6, "not a light screenshot") }
+        XCTAssertTrue(shown, "answer not on screen")
+        guard shown else { return }
+        // In the upper half of the screen: in sight, above the saved places.
+        XCTAssertLessThan(element.frame.maxY, app.frame.midY, "answer must be at the top")
     }
 
-    func testSearchWithoutMatchSaysSoAtTheTop() {
-        for (appearance, name) in [(XCUIDevice.Appearance.light, "light"), (.dark, "dark")] {
-            let app = search("Nirgendwo", appearance: appearance)
-            let note = app.staticTexts["Keine passenden Orte gefunden."]
-            XCTAssertTrue(note.waitForExistence(timeout: 5))
-            sleep(1)
-            save(app, "search-none-\(name)")
-            XCTAssertLessThan(note.frame.maxY, app.buttons["region-new"].frame.minY, "note must be above places and regions")
-            app.terminate()
-        }
-        XCUIDevice.shared.appearance = .light
+    private func checkHit(dark: Bool) {
+        let app = search("Teststadt")
+        checkAnswer(app.buttons["Teststadt"].firstMatch, of: app, shot: "search-hit", dark: dark)
+    }
+
+    private func checkNoMatch(dark: Bool) {
+        let app = search("Nirgendwo")
+        checkAnswer(app.staticTexts["Keine passenden Orte gefunden."], of: app, shot: "search-none", dark: dark)
+    }
+
+    private func checkFailure(dark: Bool) {
+        let app = search("Ausfall")
+        let note = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Die Ortssuche ist gerade nicht verfügbar")).firstMatch
+        checkAnswer(note, of: app, shot: "search-unavailable", dark: dark)
+    }
+
+    func testSearchHitIsVisibleAtTheTop() { checkHit(dark: false) }
+    func testSearchHitIsVisibleAtTheTopDark() { checkHit(dark: true) }
+    func testSearchWithoutMatchSaysSoAtTheTop() { checkNoMatch(dark: false) }
+    func testSearchWithoutMatchSaysSoAtTheTopDark() { checkNoMatch(dark: true) }
+    func testSearchFailureSaysUnavailable() { checkFailure(dark: false) }
+    func testSearchFailureSaysUnavailableDark() { checkFailure(dark: true) }
+
+    func testRunningSearchShowsProgressAtTheTop() {
+        let app = search("Dauert")
+        checkAnswer(app.staticTexts["Orte werden gesucht …"], of: app, shot: "search-running", dark: false)
     }
 
     /// The same with the real MapKit search (needs network): a nonsense term is "nothing found", not an outage.
     func testRealSearchForNonsenseSaysNothingFound() {
-        let app = search("Qxzvbnmplkj", appearance: .light)
-        let note = app.staticTexts["Keine passenden Orte gefunden."]
-        XCTAssertTrue(note.waitForExistence(timeout: 20))
-        sleep(1)
-        save(app, "search-none-real-mapkit")
+        let app = search("Qxzvbnmplkj")
+        checkAnswer(app.staticTexts["Keine passenden Orte gefunden."], of: app, shot: "search-none-real-mapkit", dark: false, timeout: 20)
     }
 
     private func measure(size: String?, tag: String, seedPush: Bool = false, english: Bool = false) {

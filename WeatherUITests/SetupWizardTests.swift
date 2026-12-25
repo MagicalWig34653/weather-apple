@@ -85,6 +85,32 @@ class SetupWizardTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Deine Orte"].waitForExistence(timeout: 8))
     }
 
+    /// Card 31CDDABE: the setup search says "nothing found" too, not "not available".
+    private func checkSearchWithoutMatch(dark: Bool) {
+        // Not `launch()`: it forces the class appearance, the dark run takes the simulator's appearance.
+        let app = UITestLaunch.app(extra: ["-UITestSetup", "-UITestPush", "fake", "-UITestForecast", "current", "-UITestRadar", "fixture",
+                                           "-UITestWarnings", "empty", "-UITestWarnCapabilities", "none", "-UITestDeviceLinkWindow", "closed",
+                                           "-UITestSetupClean"])
+        app.launch()
+        toPlaces(app)
+        let field = app.textFields["setup-search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Nirgendwo\n")
+        let note = app.staticTexts["Keine passenden Orte gefunden."]
+        let shown = note.waitForExistence(timeout: 5)
+        sleep(1)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "setup-search-none-" + (dark ? "dark" : "light")
+        shot.lifetime = .keepAlways
+        add(shot)
+        if dark { XCTAssertLessThan(UITestLaunch.meanLuminance(app.screenshot().image), 0.4, "not a dark screenshot") }
+        XCTAssertTrue(shown)
+    }
+
+    func testSetupSearchWithoutMatchSaysNothingFound() { checkSearchWithoutMatch(dark: false) }
+    func testSetupSearchWithoutMatchSaysNothingFoundDark() { checkSearchWithoutMatch(dark: true) }
+
     /// Types "Teststadt" in the places search (fixed stub result), saves it and continues to the rain alert step.
     private func addTestPlaceAndContinue(_ app: XCUIApplication) {
         let field = app.textFields["setup-search"]

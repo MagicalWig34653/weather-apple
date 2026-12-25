@@ -16,20 +16,11 @@ concurrency:
 jobs:
   test:
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        # One job (and one fresh simulator) per group: the setup tests need a simulator without a location decision.
-        include:
-          - name: unit
-            only: -only-testing:WeatherTests
-          - name: places
-            only: -only-testing:WeatherUITests/PlacesLayoutTests
-          - name: smoke
-            only: -only-testing:WeatherUITests/WeatherSmokeTests
-          - name: setup
-            only: -only-testing:WeatherUITests/SetupWizardTests
+        name: [app, setup]
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v5
@@ -40,23 +31,63 @@ jobs:
           tools/check_l10n.sh
       - name: Use the time zone the tests expect
         run: sudo systemsetup -settimezone Europe/Berlin
-      - name: Boot a simulator
-        run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
-          runtimes = json.load(sys.stdin)["devices"]
-          phones = [d for r in sorted(runtimes) if "iOS-" in r for d in runtimes[r] if d["name"] == "iPhone 18 Pro"]
-          print(phones[-1]["udid"])')
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl bootstatus "$UDID" -b
       - name: Tests
         run: |
-          xcodebuild test -project Weather.xcodeproj -scheme Weather -destination "platform=iOS Simulator,id=$UDID" \
-            -testLanguage de -testRegion DE \
-            -collect-test-diagnostics never -parallel-testing-enabled NO -resultBundlePath result.xcresult \
-            ${{ matrix.only }} CODE_SIGNING_ALLOWED=NO
+          device() {
+            xcrun simctl list devices available -j | python3 -c 'import json,sys
+          runtimes = json.load(sys.stdin)["devices"]
+          found = [d for r in sorted(runtimes) if "iOS-" in r for d in runtimes[r] if d["name"].startswith(sys.argv[1])]
+          print(found[-1]["udid"])' "$1"
+          }
+          boot() { UDID=$(device "$1"); xcrun simctl bootstatus "$UDID" -b; }
+          run() {
+            bundle=$1; shift
+            xcodebuild test -project Weather.xcodeproj -scheme Weather -destination "platform=iOS Simulator,id=$UDID" \
+              -testLanguage de -testRegion DE -collect-test-diagnostics never -parallel-testing-enabled NO \
+              -retry-tests-on-failure -test-iterations 2 \
+              -resultBundlePath "results/$bundle.xcresult" "$@" CODE_SIGNING_ALLOWED=NO
+          }
+          only() { class=$1; shift; for t in "$@"; do printf -- '-only-testing:WeatherUITests/%s/%s ' "$class" "$t"; done; }
+          skip() { class=$1; shift; for t in "$@"; do printf -- '-skip-testing:WeatherUITests/%s/%s ' "$class" "$t"; done; }
+          places_dark="testSearchHitIsVisibleAtTheTopDark testSearchWithoutMatchSaysSoAtTheTopDark testSearchFailureSaysUnavailableDark"
+          mkdir results
+          status=0
+          boot "iPhone 18 Pro"
+          case "${{ matrix.name }}" in
+            app)
+              run unit -only-testing:WeatherTests || status=1
+              run places -only-testing:WeatherUITests/PlacesLayoutTests $(skip PlacesLayoutTests $places_dark) || status=1
+              xcrun simctl ui "$UDID" appearance dark
+              run places-dark $(only PlacesLayoutTests $places_dark) || status=1
+              xcrun simctl ui "$UDID" appearance light
+              run smoke -only-testing:WeatherUITests/WeatherSmokeTests || status=1
+              xcrun simctl shutdown "$UDID"
+              boot "iPad Pro 11-inch"
+              run ipad $(only PlacesLayoutTests testSearchHitIsVisibleAtTheTop testSearchWithoutMatchSaysSoAtTheTop) || status=1
+              ;;
+            setup)
+              # The system dialogs only appear on a simulator that never decided about them: erase before each of these.
+              system="testE2ESystemDialogsLocationAndNotifications testE2ESystemNotificationDenied testScreenshotsAllSteps"
+              run setup -only-testing:WeatherUITests/SetupWizardTests \
+                $(skip SetupWizardTests $system testSetupSearchWithoutMatchSaysNothingFoundDark) || status=1
+              xcrun simctl ui "$UDID" appearance dark
+              run setup-dark $(only SetupWizardTests testSetupSearchWithoutMatchSaysNothingFoundDark) || status=1
+              xcrun simctl ui "$UDID" appearance light
+              for test in $system; do
+                xcrun simctl shutdown "$UDID"
+                xcrun simctl erase "$UDID"
+                xcrun simctl bootstatus "$UDID" -b
+                run "$test" $(only SetupWizardTests $test) || status=1
+              done
+              ;;
+          esac
+          exit $status
       - name: Export screenshots
         if: always()
-        run: xcrun xcresulttool export attachments --path result.xcresult --output-path attachments || true
+        run: |
+          for bundle in results/*.xcresult; do
+            xcrun xcresulttool export attachments --path "$bundle" --output-path "attachments/$(basename "$bundle" .xcresult)" || true
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

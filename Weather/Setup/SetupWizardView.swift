@@ -328,7 +328,7 @@ struct SetupWizardView: View {
                                             span: MKCoordinateSpan(latitudeDelta: 9, longitudeDelta: 14))
         do {
             #if DEBUG
-            if let fixed = try PushUITestStub.searchResult(for: term) { results = [fixed]; return }
+            if let fixed = try await PushUITestStub.searchResult(for: term) { results = [fixed]; return }
             #endif
             results = try await MKLocalSearch(request: request).start().mapItems
             if results.isEmpty { searchMessage = PlaceSearchMessage.noResults }

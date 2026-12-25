@@ -17,21 +17,24 @@ struct PlacesSheet: View {
     @State private var regionRoute: RegionRoute?
     @Environment(PushManager.self) private var push
 
+    private static let searchTopID = "place-search-top"
+
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             List {
                 if let message = store.storageMessage {
                     Section { Label(message, systemImage: "exclamationmark.triangle") }
                 }
                 if isSearching {
-                    Section { HStack { ProgressView(); Text(NSLocalizedString("PLACES_SEARCHING", value: "Orte werden gesucht …", comment: "Places")) } }
+                    Section { HStack { ProgressView(); Text(NSLocalizedString("PLACES_SEARCHING", value: "Orte werden gesucht …", comment: "Places")) }.id(Self.searchTopID) }
                 }
                 if let searchMessage {
-                    Section { Text(searchMessage).foregroundStyle(.secondary) }
+                    Section { Text(searchMessage).foregroundStyle(.secondary).id(Self.searchTopID) }
                 }
                 if !results.isEmpty {
                     Section(NSLocalizedString("PLACES_RESULTS_SECTION", value: "Suchergebnisse", comment: "Places")) {
-                        ForEach(Array(results.enumerated()), id: \.offset) { _, item in
+                        ForEach(Array(results.enumerated()), id: \.offset) { offset, item in
                             Button {
                                 let coordinate = item.location.coordinate
                                 store.select(SavedPlace(name: item.name ?? NSLocalizedString("PLACES_SELECTED_FALLBACK", value: "Ausgewählter Ort", comment: "Places"), coordinate: WeatherCoordinate(
@@ -43,6 +46,7 @@ struct PlacesSheet: View {
                                 .contentShape(Rectangle())
                             }
                             .compactHitTarget { resultLabel(item) }
+                            .id(offset == 0 ? Self.searchTopID : "place-result-\(offset)")
                         }
                     }
                 }
@@ -103,6 +107,8 @@ struct PlacesSheet: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
+            // The search field sits below the list: whatever was scrolled, a new search shows its answer at the top.
+            .onChange(of: searchGeneration) { proxy.scrollTo(Self.searchTopID, anchor: .top) }
             .navigationTitle(NSLocalizedString("PLACES_TITLE", value: "Deine Orte", comment: "Places"))
             .navigationDestination(item: $pushPlaceID) { id in
                 if let place = store.places.first(where: { $0.id == id }) { PlacePushSettingsView(place: place) }
@@ -113,7 +119,12 @@ struct PlacesSheet: View {
                 case .edit(let id): RegionSettingsView(regionID: id)
                 }
             }
-            .task { await push.refreshRegionSupport() }
+            .task {
+                #if DEBUG
+                PushUITestStub.seedPlaces(store)
+                #endif
+                await push.refreshRegionSupport()
+            }
             .searchable(text: $query, prompt: NSLocalizedString("PLACES_SEARCH_PROMPT", value: "Stadt, Adresse oder Ort", comment: "Places"))
             .onSubmit(of: .search) { Task { await search() } }
             .onChange(of: query) { _, value in
@@ -132,6 +143,7 @@ struct PlacesSheet: View {
                     renamePlace = nil
                 }
                 Button(NSLocalizedString("COMMON_CANCEL", value: "Abbrechen", comment: "Common"), role: .cancel) { renamePlace = nil }
+            }
             }
         }
     }
@@ -174,13 +186,14 @@ struct PlacesSheet: View {
         searchGeneration = requestID
         isSearching = true
         searchMessage = nil
+        results = []
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = term
         request.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.1, longitude: 10.4),
                                             span: MKCoordinateSpan(latitudeDelta: 9, longitudeDelta: 14))
         do {
             #if DEBUG
-            if let fixed = try PushUITestStub.searchResult(for: term) { results = [fixed]; isSearching = false; return }
+            if let fixed = try await PushUITestStub.searchResult(for: term) { results = [fixed]; isSearching = false; return }
             #endif
             let response = try await MKLocalSearch(request: request).start()
             guard searchGeneration == requestID else { return }
