@@ -1,5 +1,7 @@
 # Fortsetzbarer Arbeitsstand
 
+**25.12.2026, Ortssuche ohne Treffer (Karte 31CDDABE; Auftrag Brain f-36a137ba).** Zweig `brain/31cddabe-1225`: richtiger Text bei „nichts gefunden“, Suchstatus und Treffer oben im Orte-Blatt. Tests: `PlacesLocalizationTests.testSearchFailureMessage`, `PlacesLayoutTests.testSearch…`.
+
 **24.12.2026, Pflege-Runde (Auftrag Brain f-fb2428ff).** Nur Analyse, kein Produktcode: Fundliste in [entflechten-2026-12-24.md](entflechten-2026-12-24.md), Karten F88C2005, 7385C3F6, 3B3BE74E (Aufräumen) und 31CDDABE, E9BB2008, BC79B06F (Nutzersicht), alle offen. Umsetzung je Karte als eigener Auftrag.
 
 **20.12.2026, roter Smoke-Test Skala/Luftfeuchte/Waldbrand (Karte 03831328; Auftrag Brain f-15b41905).**

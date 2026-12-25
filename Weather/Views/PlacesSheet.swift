@@ -23,6 +23,29 @@ struct PlacesSheet: View {
                 if let message = store.storageMessage {
                     Section { Label(message, systemImage: "exclamationmark.triangle") }
                 }
+                if isSearching {
+                    Section { HStack { ProgressView(); Text(NSLocalizedString("PLACES_SEARCHING", value: "Orte werden gesucht …", comment: "Places")) } }
+                }
+                if let searchMessage {
+                    Section { Text(searchMessage).foregroundStyle(.secondary) }
+                }
+                if !results.isEmpty {
+                    Section(NSLocalizedString("PLACES_RESULTS_SECTION", value: "Suchergebnisse", comment: "Places")) {
+                        ForEach(Array(results.enumerated()), id: \.offset) { _, item in
+                            Button {
+                                let coordinate = item.location.coordinate
+                                store.select(SavedPlace(name: item.name ?? NSLocalizedString("PLACES_SELECTED_FALLBACK", value: "Ausgewählter Ort", comment: "Places"), coordinate: WeatherCoordinate(
+                                    latitude: coordinate.latitude, longitude: coordinate.longitude)))
+                                dismiss()
+                            } label: {
+                                resultLabel(item)
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
+                            }
+                            .compactHitTarget { resultLabel(item) }
+                        }
+                    }
+                }
                 if !store.places.isEmpty {
                     Section(NSLocalizedString("PLACES_SAVED_SECTION", value: "Gespeicherte Orte", comment: "Places")) {
                         ForEach(store.places) { place in
@@ -74,29 +97,6 @@ struct PlacesSheet: View {
                         store.requestLocation()
                         dismiss()
                     } label: { Label(NSLocalizedString("RADAR_USE_LOCATION", value: "Aktuellen Standort verwenden", comment: "Radar"), systemImage: "location") }
-                }
-                if isSearching {
-                    Section { HStack { ProgressView(); Text(NSLocalizedString("PLACES_SEARCHING", value: "Orte werden gesucht …", comment: "Places")) } }
-                }
-                if let searchMessage {
-                    Section { Text(searchMessage).foregroundStyle(.secondary) }
-                }
-                if !results.isEmpty {
-                    Section(NSLocalizedString("PLACES_RESULTS_SECTION", value: "Suchergebnisse", comment: "Places")) {
-                        ForEach(Array(results.enumerated()), id: \.offset) { _, item in
-                            Button {
-                                let coordinate = item.location.coordinate
-                                store.select(SavedPlace(name: item.name ?? NSLocalizedString("PLACES_SELECTED_FALLBACK", value: "Ausgewählter Ort", comment: "Places"), coordinate: WeatherCoordinate(
-                                    latitude: coordinate.latitude, longitude: coordinate.longitude)))
-                                dismiss()
-                            } label: {
-                                resultLabel(item)
-                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                .contentShape(Rectangle())
-                            }
-                            .compactHitTarget { resultLabel(item) }
-                        }
-                    }
                 }
                 Section {
                     Text(NSLocalizedString("PLACES_FOOTNOTE", value: "Orte und eigene Namen bleiben auf diesem Gerät. Die Suche verwendet Apple-Kartendienste. Zum Speichern eines ausgewählten Orts auf das Lesezeichen in der Karte tippen.", comment: "Places"))
@@ -185,11 +185,11 @@ struct PlacesSheet: View {
             let response = try await MKLocalSearch(request: request).start()
             guard searchGeneration == requestID else { return }
             results = response.mapItems
-            if results.isEmpty { searchMessage = NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
+            if results.isEmpty { searchMessage = PlaceSearchMessage.noResults }
         } catch {
             guard searchGeneration == requestID else { return }
             results = []
-            searchMessage = NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places")
+            searchMessage = PlaceSearchMessage.failure(error)
         }
         isSearching = false
     }
@@ -200,7 +200,10 @@ enum PlaceSearchMessage {
     static var noResults: String { NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
     static var unavailable: String { NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places") }
 
-    static func failure(_ error: Error) -> String { unavailable }
+    /// `MKLocalSearch` throws `placemarkNotFound` instead of returning an empty list.
+    static func failure(_ error: Error) -> String {
+        (error as? MKError)?.code == .placemarkNotFound ? noResults : unavailable
+    }
 }
 
 extension PlacesSheet {

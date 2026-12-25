@@ -331,10 +331,10 @@ struct SetupWizardView: View {
             if let fixed = try PushUITestStub.searchResult(for: term) { results = [fixed]; return }
             #endif
             results = try await MKLocalSearch(request: request).start().mapItems
-            if results.isEmpty { searchMessage = NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
+            if results.isEmpty { searchMessage = PlaceSearchMessage.noResults }
         } catch {
             results = []
-            searchMessage = NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places")
+            searchMessage = PlaceSearchMessage.failure(error)
         }
     }
 
