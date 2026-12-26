@@ -480,24 +480,6 @@ final class RadarBackendTests: XCTestCase {
         XCTAssertNotNil(cache.image(for: urls[4]))
     }
 
-    // MARK: Retry policy
-
-    func testRetryPolicyIsBoundedJitteredAndOnlyForInvalidDimension() {
-        XCTAssertEqual(RadarRetryPolicy.maxAttempts, 3)
-        XCTAssertTrue(RadarRetryPolicy.shouldRetry(DWDDataError.runUnavailable, attempt: 1))
-        XCTAssertTrue(RadarRetryPolicy.shouldRetry(DWDDataError.runUnavailable, attempt: 2))
-        XCTAssertFalse(RadarRetryPolicy.shouldRetry(DWDDataError.runUnavailable, attempt: 3))
-        XCTAssertFalse(RadarRetryPolicy.shouldRetry(DWDDataError.invalidResponse, attempt: 1))
-        XCTAssertFalse(RadarRetryPolicy.shouldRetry(URLError(.timedOut), attempt: 1))
-        XCTAssertFalse(RadarRetryPolicy.shouldRetry(nil, attempt: 1))
-        XCTAssertEqual(RadarRetryPolicy.delay(afterAttempt: 1, jitter: 1), 0.3, accuracy: 1e-9)
-        XCTAssertEqual(RadarRetryPolicy.delay(afterAttempt: 2, jitter: 1), 0.6, accuracy: 1e-9)
-        for _ in 0..<50 {
-            let value = RadarRetryPolicy.delay(afterAttempt: 1)
-            XCTAssertTrue((0.3 * 0.75...0.3 * 1.25).contains(value))
-        }
-    }
-
     func testBaseURLDefaultsToProductionService() {
         XCTAssertEqual(RadarBackendConfig.baseURL(arguments: []).absoluteString, "https://showers.linolaske.de/v1/radar/")
         XCTAssertEqual(RadarBackendConfig.maximumDataAge, 20 * 60)

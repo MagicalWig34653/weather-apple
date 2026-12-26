@@ -1,5 +1,36 @@
 # Fortsetzbarer Arbeitsstand
 
+**26.12.2026 14:10, Karte F88C2005, CI-Reparatur (Auftrag Brain f-19d6f59f).**
+- CI-Lauf 51903641071 (`65f46eb`) rot an vier Tests außerhalb der Ortssuche.
+- Behoben: `testPerStepWork…` (Zeitgrenze). Ursache: `DWDRequest.date` baute je Zeitstempel einen neuen Formatierer; 865 Zeitstempel am Mac 289 ms vorher, 77 ms nachher, gleiche Ergebnisse.
+- Nicht behoben, Vergleich je Test (`main`-Lauf 51771328014 vom 25.12., Stand vor PR #10):
+  - `testScaleLegendStaysWithinPanelAboveTimePill`: auf `main` rot; Fix im Entwurf PR #8, nicht doppelt gebaut.
+  - `testE2ESystemNotificationDenied`: auf `main` rot; auch in PR #8 rot; Ursache offen.
+  - `testE2ESystemDialogsLocationAndNotifications`: auf `main` **grün**; in PR #8 (ohne diese Karte) rot; Ursache offen. Auf dem CI-Rechner bleibt die App nach „Weiter“ beim Ladekreis, der Mitteilungsdialog erscheint nicht; lokal grün.
+- `testPerStepWork…` war auf `main` grün; die Behebung ist auf dem CI-Rechner noch nicht belegt (Läufe 51952391987 und 51952385811 in der Warteschlange).
+- **Offen:** PR #9 ist offen (kein Entwurf mehr), nicht zusammengeführt; kein TestFlight. Merge erst bei grüner CI oder mit Linos Entscheidung zu den roten Tests.
+
+**26.12.2026 06:50, Karte F88C2005, zweite Abnahme (Auftrag Brain f-741228ab).**
+- `65f46eb`: Ladezeile und Meldungen der Suche in der Einrichtung in voller Textfarbe (Kontrast). Die vier Suchtests hell/dunkel lokal grün, neue Bilder in `runtime/nachweise/f-741228ab/`.
+- Die in der CI roten Tests lokal auf frischem Simulator (iPhone 18 Pro, iOS 27.3): `testPerStepWork…` und beide `testE2ESystem…` **grün**, also vom Runner abhängig. `testScaleLegendStaysWithinPanelAboveTimePill` **rot**, auch auf `main` rot; PR #8 soll das beheben.
+- CI zu `65f46eb`: [Lauf 51903641071](https://github.com/MagicalWig34653/weather-apple/actions/runs/51903641071), beim Schreiben noch nicht fertig.
+- **Offen:** wie unten (Merge und TestFlight brauchen Linos Freigabe oder reparierte Tests). Für eine eigene Karte, älter als diese: Fehlermeldung der Einrichtung nennt eine Karte, die es dort nicht gibt; Treffer dort wirkt nicht antippbar; Akzentfarbe auf Weiß zu blass.
+
+**26.12.2026 04:15, Ortssuche und Wiederholregel (Karte F88C2005; Auftrag Brain f-741228ab).** Nach Abnahme „Needs changes“.
+- CI-Lauf 51818109748 (`7825cb9`, [Link](https://github.com/MagicalWig34653/weather-apple/actions/runs/51818109748)): alle Such-Tests grün (Unit, Einrichtung hell/dunkel, Orte-Blatt hell/dunkel, iPad), `tools/test_watch_radar.sh` grün. Lauf **rot** wegen drei Tests außerhalb der Karte: `testPerStepWorkWithFullSeventyTwoHourManifestIsCheap` (Zeitgrenze, 716 statt 500), `testE2ESystemDialogsLocationAndNotifications` und `testE2ESystemNotificationDenied` (iOS-Dialog für Mitteilungen erscheint auf dem Runner nicht, auch beim zweiten Versuch auf frischem Simulator).
+- Rot-Lauf des neuen Tests gegen den alten Code: 51777647749 (Ladeanzeige fehlt, späte Antwort „Langsamstadt“ ersetzt „Teststadt“).
+- Frühere rote Läufe: `tools/test_watch_radar.sh` war nicht ausführbar, und dem Testaufbau fehlte eine Datei (beides behoben).
+- **Zweiter voller Lauf 51886837518 (`21ebe23`, 06:20, [Link](https://github.com/MagicalWig34653/weather-apple/actions/runs/51886837518)): wieder rot**, vier Tests außerhalb der Karte: die drei oben und `testScaleLegendStaysWithinPanelAboveTimePill` (auch auf `main` rot; PR #8 behebt die Legende).
+- Bilder und Inventar: `runtime/nachweise/f-741228ab/` im Orchestrator (aus `7825cb9`; seither nur Doku geändert).
+- **Offen:** PR #9 bleibt Entwurf, kein Merge, kein TestFlight-Build. Nächster Schritt: Linos Freigabe zum Merge trotz der roten Fremd-Tests (wie CD0A872D für PR #10, gilt dort nicht für diesen PR) oder eigene Karte, die die vier Tests repariert. Dann `gh pr ready 9`, Merge, Build-Nummer nach dem dann aktuellen Stand von `main` (67 ist dort für Karte 31CDDABE vergeben), TestFlight mit „Was testen“.
+
+**25.12.2026, eine Ortssuche und eine Wiederholregel (Karte F88C2005; Auftrag Brain f-741228ab).**
+- **Stand:** Zweig `brain/f88c2005-1225`, PR #9: `PlaceSearch` für Orte-Blatt und Einrichtung, `DWDRetryPolicy` statt `RadarRetryPolicy`, Tests und CI.
+- **Rot-Beleg (alter Code):** CI-Lauf 51777647749: keine Ladeanzeige, späte Antwort „Langsamstadt“ ersetzt die neuere.
+- **Frühere rote Läufe:** 51705229805 (Watch-Skript nicht ausführbar, Compilerfehler im neuen Suchtest) und 51777645376 (Harness-Dateiliste veraltet, Unit-Tests dadurch nicht gelaufen; neuer Bilder-Test mit falschem Knopf; ein Systemdialog-Test). Jeweils behoben.
+- **Offen bis zum grünen Lauf:** Merge und TestFlight nur nach grüner CI auf dem Kopf des PR.
+- **Überschneidung:** Karte 31CDDABE (PR #10) ändert dieselben Suchfunktionen und den Teststub. Wer zweitens zusammenführt, lässt `PlaceSearch` die Meldung über `PlaceSearchMessage.failure(error)` wählen und führt Stubs und `ci.yml` zusammen.
+
 **25.12.2026 18:45, Ortssuche (Karte 31CDDABE; Auftrag Brain f-cd0df33f).** **Weiter kein Archiv, kein Upload, keine iPad-Dunkelbilder.** Archiv von `64f79df` stand ab 17:16 in der `sparsam`-Warteschlange (Platz 23, um 18:42 Platz 10), xcodebuild nie gestartet, eigener Prozess beendet (`logs/03-archiv.log` in `runtime/nachweise/f-437b77f1`). GitHub-Lauf 51809278334 seit 16:45 in der Warteschlange, Zweig `brain/31cddabe-ipad-dark` bleibt bis zum Abholen. Nächste Schritte wie unten; das Archiv braucht einen abgekoppelt wartenden Lauf ohne Zeitgrenze oder Vorrang (Entscheidung Lino).
 
 **25.12.2026 17:10, Ortssuche (Karte 31CDDABE; Auftrag Brain f-437b77f1).** Lino: trotz roter Fremd-Tests übernehmen und TestFlight bauen (Frage CD0A872D). PR #10 zusammengeführt (`6547825`), Build-Nummer 67 auf `main` (`64f79df`). **Noch kein Archiv, kein Upload:** `sparsam` hatte 20 Minuten keinen Platz.

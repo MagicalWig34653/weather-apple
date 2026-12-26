@@ -1,5 +1,6 @@
 import XCTest
 import CoreLocation
+import MapKit
 @testable import Weather
 
 final class SetupPlanTests: XCTestCase {
@@ -394,5 +395,88 @@ final class SetupCoordinatorStartTests: XCTestCase {
         await coordinator.evaluate(store: store, push: push, deadline: { try? await Task.sleep(for: .seconds(3600)) })
         XCTAssertEqual(push.authorization, .denied)
         XCTAssertFalse(coordinator.steps.contains(.rainAlert), "denied closes the rain alert step")
+    }
+}
+
+@MainActor
+final class PlaceSearchTests: XCTestCase {
+    private func item(_ name: String) -> MKMapItem {
+        let item = MKMapItem(location: CLLocation(latitude: 52.52, longitude: 13.405), address: nil)
+        item.name = name
+        return item
+    }
+
+    func testHitsAreShownForTheTrimmedTerm() async {
+        var terms: [String] = []
+        let search = PlaceSearch { term in terms.append(term); return [self.item("Berlin")] }
+        await search.search("  Berlin ")
+        XCTAssertEqual(terms, ["Berlin"])
+        XCTAssertEqual(search.results.map(\.name), ["Berlin"])
+        XCTAssertNil(search.message)
+        XCTAssertFalse(search.isSearching)
+    }
+
+    func testBlankQueryDoesNotSearch() async {
+        let search = PlaceSearch { _ in XCTFail("no request for a blank query"); return [] }
+        await search.search("   ")
+        XCTAssertFalse(search.isSearching)
+    }
+
+    func testNoHitsAndFailureHaveTheirOwnMessage() async {
+        let empty = PlaceSearch { _ in [] }
+        await empty.search("Nirgendwo")
+        XCTAssertTrue(empty.results.isEmpty)
+        XCTAssertNotNil(empty.message)
+        let failing = PlaceSearch { _ in throw URLError(.notConnectedToInternet) }
+        await failing.search("Berlin")
+        XCTAssertTrue(failing.results.isEmpty)
+        XCTAssertNotNil(failing.message)
+        XCTAssertNotEqual(failing.message, empty.message)
+        XCTAssertFalse(failing.isSearching)
+    }
+
+    func testOlderAnswerDoesNotReplaceNewerOne() async {
+        let slow = SlowLookup()
+        let search = PlaceSearch { term in term == "slow" ? try await slow.answer() : [self.item("newer")] }
+        let older = Task { await search.search("slow") }
+        await slow.waitUntilCalled()
+        XCTAssertTrue(search.isSearching)
+        await search.search("fast")
+        slow.finish([item("older")])
+        await older.value
+        XCTAssertEqual(search.results.map(\.name), ["newer"])
+        XCTAssertFalse(search.isSearching)
+    }
+
+    func testAnswerAfterResetIsDiscarded() async {
+        let slow = SlowLookup()
+        let search = PlaceSearch { _ in try await slow.answer() }
+        let older = Task { await search.search("slow") }
+        await slow.waitUntilCalled()
+        search.reset()
+        slow.finish([item("older")])
+        await older.value
+        XCTAssertTrue(search.results.isEmpty)
+        XCTAssertFalse(search.isSearching)
+    }
+}
+
+/// A lookup that answers only when the test says so.
+@MainActor private final class SlowLookup {
+    private var continuation: CheckedContinuation<Void, Never>?
+    private var items: [MKMapItem] = []
+
+    func answer() async throws -> [MKMapItem] {
+        await withCheckedContinuation { continuation = $0 }
+        return items
+    }
+
+    func waitUntilCalled() async {
+        while continuation == nil { await Task.yield() }
+    }
+
+    func finish(_ items: [MKMapItem]) {
+        self.items = items
+        continuation?.resume()
     }
 }

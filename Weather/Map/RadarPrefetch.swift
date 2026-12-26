@@ -298,7 +298,7 @@ struct RadarTileCoordinate: Hashable, Sendable { let x: Int; let y: Int; let z: 
          parallelism: Int = RadarPrefetchPolicy.parallelism,
          priority: RadarNetworkPriority = .shared,
          budget: RadarPrefetchBudget? = nil,
-         retryDelay: @escaping @Sendable (Int) -> TimeInterval = { RadarRetryPolicy.delay(afterAttempt: $0) }) {
+         retryDelay: @escaping @Sendable (Int) -> TimeInterval = { DWDRetryPolicy.delay(afterAttempt: $0) }) {
         self.priority = priority
         self.retryDelay = retryDelay
         self.budget = budget ?? Self.budget
@@ -452,7 +452,7 @@ struct RadarTileCoordinate: Hashable, Sendable { let x: Int; let y: Int; let z: 
                         break attemptLoop
                     } catch { failure = error }
                 }
-                if RadarRetryPolicy.shouldRetry(failure, attempt: attempt) {
+                if DWDRetryPolicy.shouldRetry(failure, attempt: attempt) {
                     try await Task.sleep(for: .seconds(retryDelay(attempt)))
                     try Task.checkCancellation()
                     // Demand may have loaded or failed this tile while we backed off.

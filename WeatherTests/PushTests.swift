@@ -642,7 +642,7 @@ final class HTTPPushGatewayTests: XCTestCase {
         let recorder = Recorder([.success((502, "", [:])), .success((502, "", [:])), .success((502, "", [:])), .success((204, "", [:]))])
         do { try await gateway(recorder).deleteInstallation(identity); XCTFail() }
         catch { XCTAssertEqual(error as? PushGatewayError, .server(502)) }
-        XCTAssertEqual(recorder.requests.count, RadarRetryPolicy.maxAttempts)
+        XCTAssertEqual(recorder.requests.count, DWDRetryPolicy.maxAttempts)
     }
 
     func testRateLimitIsRetriedHonoringRetryAfterAndThenReported() async {

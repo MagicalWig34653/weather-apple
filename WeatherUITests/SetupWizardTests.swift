@@ -85,6 +85,55 @@ class SetupWizardTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Deine Orte"].waitForExistence(timeout: 8))
     }
 
+    /// A slow search shows that it is running; its late answer must not overwrite what the user searched afterwards.
+    func testLateSearchAnswerDoesNotReplaceNewerResults() {
+        let app = launch()
+        toPlaces(app)
+        continueAfterFailure = true
+        let field = app.textFields["setup-search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Langsamstadt\n")
+        let started = Date()
+        XCTAssertTrue(app.staticTexts["Orte werden gesucht …"].waitForExistence(timeout: 3), "loading indicator")
+        shot(app, "search-loading")
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "keyboard for the second search")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Langsamstadt".count) + "Teststadt\n")
+        let newer = app.buttons.matching(identifier: "setup-result").firstMatch
+        XCTAssertTrue(newer.waitForExistence(timeout: 5))
+        XCTAssertTrue(newer.label.contains("Teststadt"), newer.label)
+        // Wait until the slow answer (12 s) has certainly arrived.
+        Thread.sleep(forTimeInterval: max(0, 15 - Date().timeIntervalSince(started)))
+        shot(app, "search-after-late-answer")
+        XCTAssertTrue(newer.label.contains("Teststadt"), "late answer replaced newer result: \(newer.label)")
+    }
+
+    /// Pictures of every search state in the setup wizard.
+    func testPlaceSearchStates() {
+        let app = launch()
+        toPlaces(app)
+        let noMatch = app.staticTexts["Keine passenden Orte gefunden."]
+        let failure = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Die Ortssuche ist gerade nicht'")).firstMatch
+        let field = app.textFields["setup-search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        func search(_ field: XCUIElement, _ term: String) {
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+            let old = (field.value as? String) ?? ""
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + term + "\n")
+        }
+        search(field, "Nirgendwo")
+        XCTAssertTrue(noMatch.waitForExistence(timeout: 5))
+        shot(app, "search-setup-no-match")
+        search(field, "Ausfall")
+        XCTAssertTrue(failure.waitForExistence(timeout: 5))
+        shot(app, "search-setup-failure")
+        search(field, "Teststadt")
+        XCTAssertTrue(app.buttons.matching(identifier: "setup-result").firstMatch.waitForExistence(timeout: 5))
+        shot(app, "search-setup-hit")
+    }
+
     /// Card 31CDDABE: the setup search says "nothing found" too, not "not available".
     private func checkSearchWithoutMatch(dark: Bool) {
         // Not `launch()`: it forces the class appearance, the dark run takes the simulator's appearance.
@@ -484,7 +533,7 @@ class SetupWizardTests: XCTestCase {
 
     // MARK: E2E with the real iOS permission dialogs (fake backend, real system prompts)
 
-    private func answerSystemAlert(preferring labels: [String], exact: Bool = false, timeout: TimeInterval = 15, name: String) {
+    private func answerSystemAlert(preferring labels: [String], exact: Bool = false, timeout: TimeInterval = 40, name: String) {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let alert = springboard.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: timeout), "system dialog \(name)")

@@ -51,16 +51,18 @@ enum PushUITestStub {
         store.places = (1...12).map { SavedPlace(name: "Testort \($0)", coordinate: WeatherCoordinate(latitude: 52, longitude: 9 + Double($0) / 10)) }
     }
 
-    /// Fixed answers for the test terms described above (nil for every other term: the real search runs).
-    static func searchResult(for term: String) async throws -> MKMapItem? {
+    /// Fixed search results for the terms "Teststadt" (immediate), "Langsamstadt" (late answer), "Dauert" (still running),
+    /// "Nirgendwo" (no match) and "Ausfall" (failure); nil for every other term (the real search runs).
+    static func searchResults(for term: String) async throws -> [MKMapItem]? {
         guard isActive else { return nil }
         if term == "Nirgendwo" { throw MKError(.placemarkNotFound) }
         if term == "Ausfall" { throw URLError(.notConnectedToInternet) }
+        guard ["Teststadt", "Langsamstadt", "Dauert"].contains(term) else { return nil }
+        if term == "Langsamstadt" { try? await Task.sleep(for: .seconds(12)) }
         if term == "Dauert" { try await Task.sleep(for: .seconds(60)) }
-        guard term == "Teststadt" || term == "Dauert" else { return nil }
         let item = MKMapItem(location: CLLocation(latitude: 52.52, longitude: 13.405), address: nil)
-        item.name = "Teststadt"
-        return item
+        item.name = term
+        return [item]
     }
 }
 

@@ -11,12 +11,17 @@ enum DWDRequest {
         return formatter.string(from: date)
     }
 
-    static func date(_ text: String) -> Date? {
+    // Built once: a radar manifest carries hundreds of times and creating a formatter for each dominated the parse.
+    // Never mutated after creation; Foundation's date formatters are safe to share for parsing.
+    private nonisolated(unsafe) static let fractionalFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = formatter.date(from: text) { return date }
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter.date(from: text)
+        return formatter
+    }()
+    private nonisolated(unsafe) static let plainFormatter = ISO8601DateFormatter() // default: .withInternetDateTime
+
+    static func date(_ text: String) -> Date? {
+        fractionalFormatter.date(from: text) ?? plainFormatter.date(from: text)
     }
 
     static func pointURL(at coordinate: WeatherCoordinate, referenceTime: Date) throws -> URL {
