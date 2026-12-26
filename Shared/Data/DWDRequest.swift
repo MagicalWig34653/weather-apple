@@ -12,11 +12,18 @@ enum DWDRequest {
     }
 
     static func date(_ text: String) -> Date? {
+        fractionalParser.date(from: text) ?? wholeSecondParser.date(from: text)
+    }
+
+    /// Cached: a full radar manifest has several hundred timestamps, and a new formatter for each one made parsing slow.
+    /// ISO8601DateFormatter is thread-safe and these are never changed after creation.
+    nonisolated(unsafe) private static let fractionalParser = parser([.withInternetDateTime, .withFractionalSeconds])
+    nonisolated(unsafe) private static let wholeSecondParser = parser([.withInternetDateTime])
+
+    private static func parser(_ options: ISO8601DateFormatter.Options) -> ISO8601DateFormatter {
         let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = formatter.date(from: text) { return date }
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter.date(from: text)
+        formatter.formatOptions = options
+        return formatter
     }
 
     static func pointURL(at coordinate: WeatherCoordinate, referenceTime: Date) throws -> URL {

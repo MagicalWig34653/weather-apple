@@ -130,128 +130,34 @@ struct RadarScreen: View {
             }
             // Close to the slider card: the gap between pill and slider is small.
             .padding(.bottom, 4)
+            // Accessibility sizes: only the text scrolls. The round buttons form a row below it and are always fully visible,
+            // and the map below them stays free for panning, zooming and long pressing.
             VStack(spacing: 10) {
-                header
-                forecastCard
-                ForEach(statusMessages, id: \.self) { message in
-                    Label(message, systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption).fixedSize(horizontal: false, vertical: true).padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
-                        .accessibilityAddTraits(.updatesFrequently)
+                VStack(spacing: 10) {
+                    topTexts
                 }
-                ForEach(inlineRainLayerNotices) { notice in
-                    Label(notice.text, systemImage: notice.kind == .estimate ? "info.circle" : "exclamationmark.triangle.fill")
-                        .font(.caption).fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 12).padding(.vertical, notice.kind == .estimate ? 8 : 12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier(notice.identifier)
-                }
-                // The hints that come and go with playing and position (hole note, legend of the red mark, short-history note) stand
-                // LEFT of the button column, in the same row: the column starts at the same y whether they are there or not (before,
-                // they sat above the row and pushed the column down by their height at every play/pause or step next to a hole).
-                HStack(alignment: .top, spacing: 10) {
-                    VStack(alignment: .trailing, spacing: 10) {
-                        // A hole in the data next to the shown slot: said plainly, never filled with a picture. In the top stack (like the
-                        // other notes), so the lower strip with Apple's legal link stays free.
-                        if !dynamicTypeSize.isAccessibilitySize, !store.isPlaying, !displayedGapLines.isEmpty {
-                            Label(displayedGapLines.joined(separator: "\n"), systemImage: "clock.badge.questionmark")
-                                .font(.caption).fixedSize(horizontal: false, vertical: true)
-                                .padding(.horizontal, 12).padding(.vertical, 8)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
-                                .accessibilityElement(children: .combine)
-                                .accessibilityIdentifier("radar-gap-note")
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .modifier(ScrollsAtAccessibilitySizes(maxHeight: topTextMaxHeight))
+                Group {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        HStack(spacing: 10) { mapButtons }
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        legendColumn
+                    } else {
+                        // The hints that come and go with playing and position (hole note, legend of the red mark, short-history note)
+                        // stand LEFT of the button column, in the same row: the column starts at the same y whether they are there or
+                        // not (before, they sat above the row and pushed the column down by their height at every play/pause).
+                        HStack(alignment: .top, spacing: 10) {
+                            legendColumn
+                            VStack(spacing: 10) { mapButtons }
                         }
-                        // The red mark on the timeline is a real hole in the data: where no note names it, one line says what the mark is.
-                        if !dynamicTypeSize.isAccessibilitySize, let legend = displayedGapLegend {
-                            Label(legend, systemImage: "clock.badge.questionmark")
-                                .font(.caption).fixedSize(horizontal: false, vertical: true)
-                                .padding(.horizontal, 12).padding(.vertical, 8)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
-                                .accessibilityElement(children: .combine)
-                                .accessibilityIdentifier("radar-gap-legend")
-                        }
-                        // The chosen past is longer than the map delivers: said once and plainly (the choice and the data stay as they are).
-                        if !dynamicTypeSize.isAccessibilitySize, !store.isPlaying, let available = store.shortHistoryHours, let chosen = store.pastChoice {
-                            Label(RadarPastWindow.shortHistoryText(available: available, chosen: chosen), systemImage: "info.circle")
-                                .font(.caption).fixedSize(horizontal: false, vertical: true)
-                                .padding(.horizontal, 12).padding(.vertical, 8)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
-                                .accessibilityElement(children: .combine)
-                                .accessibilityIdentifier("radar-history-short-note")
-                        }
-                        // The container only morphs the legend panel. The round buttons stay OUTSIDE it: inside a
-                        // GlassEffectContainer their glass lives in the shared container layer, which made the zoom source unreliable.
-                        GlassEffectContainer(spacing: 8) {
-                            if showLegend {
-                                Group {
-                                    if store.activeLayer == .radar {
-                                        RadarLegendPanel(legend: .precipitationRadar,
-                                                         maxHeight: legendMaxHeight)
-                                    } else {
-                                        RadarLayerLegendPanel(
-                                            layer: store.activeLayer, manifest: store.layers.activeManifest,
-                                            humidityChoices: [RadarLayer.dewpoint, .humidity].filter { store.layers.availability($0) == .available },
-                                            onSelectLayer: { store.layers.select($0) },
-                                            maxHeight: legendMaxHeight)
-                                    }
-                                }
-                                .glassEffectID("legend-panel", in: glassNamespace)
-                            }
-                        }
-                        // The panel's top (below the hints), not the row's: the legend must end above the play pill.
-                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("radarScreen")).minY } action: { legendTop = $0 }
                     }
-                    .frame(maxWidth: .infinity, alignment: .topTrailing)
-                    VStack(spacing: 10) {
-                        Button { store.requestLocation() } label: {
-                            Image(systemName: "location.fill").font(.system(size: 20)).frame(width: 46, height: 46)
-                                .glassControl(Circle())
-                        }.accessibilityLabel(NSLocalizedString("RADAR_USE_LOCATION", value: "Aktuellen Standort verwenden", comment: "Radar"))
-                            .accessibilityInputLabels([NSLocalizedString("RADAR_USE_LOCATION", value: "Aktuellen Standort verwenden", comment: "Radar"),
-                                                       NSLocalizedString("VC_LOCATION", value: "Standort", comment: "Voice Control"), NSLocalizedString("VC_LOCATION_ALT", value: "Ortung", comment: "Voice Control")])
-                        Button { withAnimation(reduceMotion ? nil : .bouncy(duration: 0.4)) { showLegend.toggle() } } label: {
-                            Image(systemName: "paintpalette").font(.system(size: 20)).frame(width: 46, height: 46)
-                                .glassControl(Circle())
-                        }
-                        .accessibilityLabel(String(format: NSLocalizedString("RADAR_LEGEND_LABEL", value: "Legende %@", comment: "Radar"), store.activeLayer.title))
-                        .accessibilityValue(showLegend ? NSLocalizedString("RADAR_LEGEND_SHOWN", value: "eingeblendet", comment: "Radar") : NSLocalizedString("RADAR_LEGEND_HIDDEN", value: "ausgeblendet", comment: "Radar"))
-                        .accessibilityHint(RadarLayerLegendText.toggleHint(for: store.activeLayer))
-                        .accessibilityInputLabels([String(format: NSLocalizedString("RADAR_LEGEND_LABEL", value: "Legende %@", comment: "Radar"), store.activeLayer.title),
-                                                   NSLocalizedString("VC_LEGEND", value: "Legende", comment: "Voice Control"), NSLocalizedString("VC_LEGEND_ALT", value: "Farbskala", comment: "Voice Control")])
-                        .accessibilityIdentifier("radar-legend-toggle")
-                        if canReadValue {
-                            Button { readoutRevision += 1 } label: {
-                                Image(systemName: "scope").font(.system(size: 20)).frame(width: 46, height: 46)
-                                    .glassControl(Circle())
-                            }
-                            .accessibilityLabel(NSLocalizedString("TEMP_READ_CENTER", value: "Wert in Kartenmitte vorlesen", comment: "VoiceOver action"))
-                            .accessibilityInputLabels([NSLocalizedString("TEMP_READ_CENTER", value: "Wert in Kartenmitte vorlesen", comment: "VoiceOver action"),
-                                                       NSLocalizedString("VC_READ_VALUE", value: "Wert vorlesen", comment: "Voice Control")])
-                            .accessibilityIdentifier("radar-read-center")
-                        }
-                        if warn.capabilityWarnings { warningsButton }
-                        Button { sheet = .information } label: {
-                            Image(systemName: "info.circle").font(.system(size: 20)).frame(width: 46, height: 46)
-                                .glassControl(Circle())
-                        }
-                        .glassSheetSource(.information, in: glassNamespace)
-                        .accessibilityLabel(NSLocalizedString("RADAR_INFO_BUTTON", value: "Datenquellen und Datenschutz", comment: "Radar"))
-                        .accessibilityInputLabels([NSLocalizedString("RADAR_INFO_BUTTON", value: "Datenquellen und Datenschutz", comment: "Radar"),
-                                                   NSLocalizedString("VC_INFO", value: "Info", comment: "Voice Control"), NSLocalizedString("VC_INFO_ALT", value: "Datenschutz", comment: "Voice Control")])
-                    }
-                    .buttonStyle(.plain)
-                    .font(.title3)
                 }
+                .padding(.horizontal, 16)
+                .buttonStyle(.plain)
+                .font(.title3)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .modifier(ScrollsAtAccessibilitySizes(maxHeight: bottomHintsTop.map { max(0, $0 - 4) }))
             // While the slider is dragged the whole top block (header, forecast, notices, legend, map buttons) fades out. Only
             // opacity changes, so no layout moves and the finger on the slider is never disturbed; hidden controls can neither be
             // tapped nor reached by VoiceOver. Reduce Motion: switches instantly.
@@ -357,9 +263,9 @@ struct RadarScreen: View {
     }
 
     /// Ends above the lower hints (missing image, readout), not only above the time pill.
-    /// At the accessibility sizes the panel shows all of its rows and the whole top stack scrolls.
+    /// At the accessibility sizes the panel stands below the button row and scrolls within this height.
     private var legendMaxHeight: CGFloat? {
-        dynamicTypeSize.isAccessibilitySize ? nil : bottomHintsTop.map { max(0, $0 - legendTop - 8) }
+        bottomHintsTop.map { max(0, $0 - legendTop - 8) }
     }
 
     private struct LayerPollKey: Equatable { let layer: RadarLayer; let active: Bool }
@@ -467,6 +373,131 @@ struct RadarScreen: View {
                                    NSLocalizedString("VC_LAYER", value: "Kartenebene", comment: "Voice Control")])
         .accessibilityHint(NSLocalizedString("RADAR_LAYER_MENU_HINT", value: "Wählt genau eine Ebene. Untermenüs: Regen (Deutschland, Europa, Welt), Luftdruck und Feuchtigkeit; dazu Temperatur, Blitze, Wolken und Sonne. Enthält auch Daten neu laden.", comment: "Radar"))
         .accessibilityIdentifier("radar-layer-menu")
+    }
+
+    /// Header, forecast and notices: the part of the top stack that scrolls at the accessibility sizes.
+    @ViewBuilder private var topTexts: some View {
+        header
+        forecastCard
+        ForEach(statusMessages, id: \.self) { message in
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .font(.caption).fixedSize(horizontal: false, vertical: true).padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
+                .accessibilityAddTraits(.updatesFrequently)
+        }
+        ForEach(inlineRainLayerNotices) { notice in
+            Label(notice.text, systemImage: notice.kind == .estimate ? "info.circle" : "exclamationmark.triangle.fill")
+                .font(.caption).fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12).padding(.vertical, notice.kind == .estimate ? 8 : 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier(notice.identifier)
+        }
+    }
+
+    /// Hints and the legend panel.
+    private var legendColumn: some View {
+        VStack(alignment: .trailing, spacing: 10) {
+            // A hole in the data next to the shown slot: said plainly, never filled with a picture. In the top stack (like the
+            // other notes), so the lower strip with Apple's legal link stays free.
+            if !dynamicTypeSize.isAccessibilitySize, !store.isPlaying, !displayedGapLines.isEmpty {
+                Label(displayedGapLines.joined(separator: "\n"), systemImage: "clock.badge.questionmark")
+                    .font(.caption).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("radar-gap-note")
+            }
+            // The red mark on the timeline is a real hole in the data: where no note names it, one line says what the mark is.
+            if !dynamicTypeSize.isAccessibilitySize, let legend = displayedGapLegend {
+                Label(legend, systemImage: "clock.badge.questionmark")
+                    .font(.caption).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("radar-gap-legend")
+            }
+            // The chosen past is longer than the map delivers: said once and plainly (the choice and the data stay as they are).
+            if !dynamicTypeSize.isAccessibilitySize, !store.isPlaying, let available = store.shortHistoryHours, let chosen = store.pastChoice {
+                Label(RadarPastWindow.shortHistoryText(available: available, chosen: chosen), systemImage: "info.circle")
+                    .font(.caption).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("radar-history-short-note")
+            }
+            // The container only morphs the legend panel. The round buttons stay OUTSIDE it: inside a
+            // GlassEffectContainer their glass lives in the shared container layer, which made the zoom source unreliable.
+            GlassEffectContainer(spacing: 8) {
+                if showLegend {
+                    Group {
+                        if store.activeLayer == .radar {
+                            RadarLegendPanel(legend: .precipitationRadar,
+                                             maxHeight: legendMaxHeight)
+                        } else {
+                            RadarLayerLegendPanel(
+                                layer: store.activeLayer, manifest: store.layers.activeManifest,
+                                humidityChoices: [RadarLayer.dewpoint, .humidity].filter { store.layers.availability($0) == .available },
+                                onSelectLayer: { store.layers.select($0) },
+                                maxHeight: legendMaxHeight)
+                        }
+                    }
+                    .glassEffectID("legend-panel", in: glassNamespace)
+                }
+            }
+            // The panel's top (below the hints), not the row's: the legend must end above the play pill.
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("radarScreen")).minY } action: { legendTop = $0 }
+        }
+        .frame(maxWidth: .infinity, alignment: .topTrailing)
+    }
+
+    @ViewBuilder private var mapButtons: some View {
+        Button { store.requestLocation() } label: {
+            Image(systemName: "location.fill").font(.system(size: 20)).frame(width: 46, height: 46)
+                .glassControl(Circle())
+        }.accessibilityLabel(NSLocalizedString("RADAR_USE_LOCATION", value: "Aktuellen Standort verwenden", comment: "Radar"))
+            .accessibilityInputLabels([NSLocalizedString("RADAR_USE_LOCATION", value: "Aktuellen Standort verwenden", comment: "Radar"),
+                                       NSLocalizedString("VC_LOCATION", value: "Standort", comment: "Voice Control"), NSLocalizedString("VC_LOCATION_ALT", value: "Ortung", comment: "Voice Control")])
+        Button { withAnimation(reduceMotion ? nil : .bouncy(duration: 0.4)) { showLegend.toggle() } } label: {
+            Image(systemName: "paintpalette").font(.system(size: 20)).frame(width: 46, height: 46)
+                .glassControl(Circle())
+        }
+        .accessibilityLabel(String(format: NSLocalizedString("RADAR_LEGEND_LABEL", value: "Legende %@", comment: "Radar"), store.activeLayer.title))
+        .accessibilityValue(showLegend ? NSLocalizedString("RADAR_LEGEND_SHOWN", value: "eingeblendet", comment: "Radar") : NSLocalizedString("RADAR_LEGEND_HIDDEN", value: "ausgeblendet", comment: "Radar"))
+        .accessibilityHint(RadarLayerLegendText.toggleHint(for: store.activeLayer))
+        .accessibilityInputLabels([String(format: NSLocalizedString("RADAR_LEGEND_LABEL", value: "Legende %@", comment: "Radar"), store.activeLayer.title),
+                                   NSLocalizedString("VC_LEGEND", value: "Legende", comment: "Voice Control"), NSLocalizedString("VC_LEGEND_ALT", value: "Farbskala", comment: "Voice Control")])
+        .accessibilityIdentifier("radar-legend-toggle")
+        if canReadValue {
+            Button { readoutRevision += 1 } label: {
+                Image(systemName: "scope").font(.system(size: 20)).frame(width: 46, height: 46)
+                    .glassControl(Circle())
+            }
+            .accessibilityLabel(NSLocalizedString("TEMP_READ_CENTER", value: "Wert in Kartenmitte vorlesen", comment: "VoiceOver action"))
+            .accessibilityInputLabels([NSLocalizedString("TEMP_READ_CENTER", value: "Wert in Kartenmitte vorlesen", comment: "VoiceOver action"),
+                                       NSLocalizedString("VC_READ_VALUE", value: "Wert vorlesen", comment: "Voice Control")])
+            .accessibilityIdentifier("radar-read-center")
+        }
+        if warn.capabilityWarnings { warningsButton }
+        Button { sheet = .information } label: {
+            Image(systemName: "info.circle").font(.system(size: 20)).frame(width: 46, height: 46)
+                .glassControl(Circle())
+        }
+        .glassSheetSource(.information, in: glassNamespace)
+        .accessibilityLabel(NSLocalizedString("RADAR_INFO_BUTTON", value: "Datenquellen und Datenschutz", comment: "Radar"))
+        .accessibilityInputLabels([NSLocalizedString("RADAR_INFO_BUTTON", value: "Datenquellen und Datenschutz", comment: "Radar"),
+                                   NSLocalizedString("VC_INFO", value: "Info", comment: "Voice Control"), NSLocalizedString("VC_INFO_ALT", value: "Datenschutz", comment: "Voice Control")])
+    }
+
+    /// Height of the scrolling text at the accessibility sizes: what is left above the button row and the free map strip
+    /// (an open legend needs more room than the free strip).
+    private var topTextMaxHeight: CGFloat? {
+        bottomHintsTop.map { max(150, $0 - 4 - 56 - (showLegend ? 300 : 130)) }
     }
 
     /// Entry to the official warnings; only with the server capability `warnings`. Quiet: a symbol, colored and counted
@@ -1233,7 +1264,7 @@ private extension View {
 }
 
 /// Large text makes header, forecast and notices taller than the screen; without a limit they covered each other,
-/// the status bar and the time pill (HIG review, finding F1). The stack then ends above the pill and scrolls.
+/// the status bar and the time pill (HIG review, finding F1). The text then scrolls within a limited height.
 private struct ScrollsAtAccessibilitySizes: ViewModifier {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let maxHeight: CGFloat?

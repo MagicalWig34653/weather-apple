@@ -948,3 +948,9 @@ Stand 18.11.2026: Build 49 (Showers 0.1.1 (49), Bundle `de.linolaske.showernow`,
 - Showers 0.1.1 (50) über den Upload-Wrapper (`testflight-upload.sh showers 50 ...`) per `xcodebuild -exportArchive` hochgeladen, nur interne Gruppen (`testFlightInternalTestingOnly=true`, `manageAppVersionAndBuildNumber=false`). Wrapper-Exit 0.
 - Lauf 20:15 bis 20:20:51 Uhr: "Uploading Showers.ipa is complete", "Uploaded package is processing" (20:20:51), "Upload succeeded", `** EXPORT SUCCEEDED **`.
 - Nicht geprüft: Apple-Verarbeitungsabschluss und interne TestFlight-Verfügbarkeit (kein Statuszugang); nichts in App Store Connect geändert.
+
+## Große Schrift: Karte wieder bedienbar (26.12.2026, Karte CA405399, PR #8)
+- Bei den Bedienungshilfen-Größen scrollt nur noch der Text; die Knöpfe stehen als Reihe darunter, darunter ist die Karte frei.
+- Lokal (iOS 27.3 Simulator) grün: `testMapStaysUsableBelowCardAtLargestType` (vorher rot), `testSensitivityAXXXL`, `testLargeTypeLight`, beide `testScaleLegend…`, `RadarHistoryHoursTests`, `RadarLayerTests`, `RadarBackendTests`.
+- Die Bild-fehlt-Tests nutzen jetzt eine nicht erreichbare Backend-Adresse (vorher vom echten Server abhängig).
+- Auch ohne PR #8 rot (PR #9, Lauf 51903641071): zwei iOS-Erlaubnisfenster-Tests auf dem GitHub-Runner (offen, ans Brain) und `testPerStepWork…` (Ursache im Zeitstempel-Lesen behoben).

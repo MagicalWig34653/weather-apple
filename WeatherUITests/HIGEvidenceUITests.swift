@@ -6,6 +6,9 @@ final class HIGEvidenceUITests: XCTestCase {
     private static let axxxl = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
     private static let stubs = ["-UITestForecast", "current", "-UITestRadar", "fixture", "-UITestWarnings", "fixture", "-UITestLayers", "d2"]
 
+    /// Without a radar fixture the layer images come from the backend: an unreachable one makes the image really missing.
+    private static let noImages = ["-UITestForecast", "current", "-UITestLayers", "d2", "-radar-backend-url", "https://radar.example.invalid/"]
+
     override func setUp() { continueAfterFailure = true }
 
     @MainActor private func shot(_ app: XCUIApplication, _ name: String) {
@@ -60,7 +63,7 @@ final class HIGEvidenceUITests: XCTestCase {
 
     /// F1 as found by the review: largest text AND a missing layer image (no radar fixture, so the layer image request fails).
     @MainActor private func missingImage(_ appearance: XCUIDevice.Appearance, _ tag: String) {
-        let app = launch(appearance, ["-UITestForecast", "current", "-UITestLayers", "d2"] + Self.axxxl)
+        let app = launch(appearance, Self.noImages + Self.axxxl)
         XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
         openDewpointLayer(app)
         let notice = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "fehlt")).firstMatch
@@ -73,9 +76,8 @@ final class HIGEvidenceUITests: XCTestCase {
         let pill = app.descendants(matching: .any)["radar-frame-label"]
         XCTAssertTrue(scroll.exists, "top stack scrolls")
         if scroll.exists && pill.exists { XCTAssertLessThanOrEqual(scroll.frame.maxY, pill.frame.minY + 1, "top stack ends above the time pill") }
-        let legend = app.buttons["radar-legend-toggle"]
-        if scroll.exists && !legend.isHittable { scroll.swipeUp() }
-        legend.tap(); sleep(1)
+        // The round buttons stand below the scroll area: always reachable without scrolling.
+        app.buttons["radar-legend-toggle"].tap(); sleep(1)
         shot(app, "\(tag)-f1-missing-legend")
         app.terminate()
     }
@@ -85,7 +87,7 @@ final class HIGEvidenceUITests: XCTestCase {
 
     /// Normal text size: the open legend must not cover the hint about the missing image above the time pill.
     @MainActor func testMissingImageLegendLight() {
-        let app = launch(.light, ["-UITestForecast", "current", "-UITestLayers", "d2"])
+        let app = launch(.light, Self.noImages)
         XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
         openDewpointLayer(app)
         let status = app.descendants(matching: .any).matching(identifier: "radar-slot-status").firstMatch
@@ -99,17 +101,57 @@ final class HIGEvidenceUITests: XCTestCase {
         app.terminate()
     }
 
-    /// Largest text: the map below the forecast card stays usable (long press picks a place there).
+    /// Largest text: the free map below the text and the buttons stays usable (pan, zoom, long press), and the warnings and
+    /// info buttons are fully visible without scrolling.
     @MainActor func testMapStaysUsableBelowCardAtLargestType() {
         let app = launch(.light, Self.stubs + Self.axxxl)
         let map = app.otherElements["radar-map"]
         XCTAssertTrue(map.waitForExistence(timeout: 30))
         sleep(8)
-        map.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.52)).press(forDuration: 1)
+        let pill = app.descendants(matching: .any)["radar-frame-label"]
+        for button in [app.buttons["radar-warnings-button"], app.buttons["Datenquellen und Datenschutz"]] {
+            XCTAssertTrue(button.isHittable, "\(button) is not tappable")
+            // XCTest reports the full frame of a half-cut button: it must not sit inside the scrolling text.
+            XCTAssertGreaterThanOrEqual(button.frame.minY, app.scrollViews["radar-top-scroll"].frame.maxY - 1, "\(button) is cut off by the scroll area")
+            XCTAssertGreaterThanOrEqual(button.frame.height, 46, "\(button) is clipped")
+            XCTAssertLessThanOrEqual(button.frame.maxY, pill.frame.minY, "\(button) reaches below the time pill")
+            XCTAssertLessThanOrEqual(button.frame.maxX, app.frame.maxX, "\(button) reaches past the screen")
+        }
+        shot(app, "light-map-xxxl")
+        func point(_ dx: CGFloat, _ dy: CGFloat) -> XCUICoordinate { map.coordinate(withNormalizedOffset: CGVector(dx: dx, dy: dy)) }
+        // Free strip: below the button row, above Apple's credit and the time pill.
+        let free: CGFloat = 0.64
+        let start = freeMap(app)
+        point(0.2, free).press(forDuration: 0.05, thenDragTo: point(0.7, free))
+        sleep(3)
+        let panned = freeMap(app)
+        XCTAssertGreaterThan(difference(start, panned), 4, "dragging the free map does not move it")
+        point(0.3, free).doubleTap()
+        sleep(3)
+        XCTAssertGreaterThan(difference(panned, freeMap(app)), 4, "double tap does not zoom the free map")
+        shot(app, "light-map-panned-xxxl")
+        point(0.25, free).press(forDuration: 1)
         let picked = app.buttons["Ort auswählen: Kartenpunkt"].waitForExistence(timeout: 8)
         shot(app, "light-map-press-xxxl")
         XCTAssertTrue(picked, "long press on the free map area does not reach the map")
         app.terminate()
+    }
+
+    /// The free strip of the map as a small grayscale picture, so that a moved or zoomed map can be told from a still one.
+    @MainActor private func freeMap(_ app: XCUIApplication) -> [UInt8] {
+        let image = app.screenshot().image.cgImage!
+        let crop = image.cropping(to: CGRect(x: 0, y: Int(Double(image.height) * 0.59), width: image.width, height: Int(Double(image.height) * 0.1)))!
+        var pixels = [UInt8](repeating: 0, count: 48 * 12)
+        pixels.withUnsafeMutableBytes { buffer in
+            let context = CGContext(data: buffer.baseAddress, width: 48, height: 12, bitsPerComponent: 8, bytesPerRow: 48,
+                                    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
+            context?.draw(crop, in: CGRect(x: 0, y: 0, width: 48, height: 12))
+        }
+        return pixels
+    }
+
+    private func difference(_ a: [UInt8], _ b: [UInt8]) -> Double {
+        Double(zip(a, b).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) }) / Double(a.count)
     }
 
     @MainActor private func timeline(_ appearance: XCUIDevice.Appearance, _ tag: String) {

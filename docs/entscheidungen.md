@@ -29,3 +29,11 @@ Ausführlicher Produktumfang: `docs/decisions.md`. Hier nur knappe Einzelentsche
 ## 2026-12-25 CI: rote Tests bleiben verbindlich (Karte 31CDDABE)
 
 Die auf dem GitHub-Runner roten Tests außerhalb der Ortssuche werden nicht übersprungen und nicht zur Warnung herabgestuft. Grund: Ob sie auch auf `main` rot sind, ist noch nicht belegt, und das Abschwächen der Prüfung braucht eine Freigabe. Unit-Tests laufen in der CI auf einem deutsch eingestellten Simulator ohne `-testLanguage`, weil die App das Argument als UI-Testlauf wertet.
+
+## 2026-12-26 Große Schrift: nur der Text scrollt, Knöpfe als Reihe (Karte CA405399)
+- Entscheidung: Bei den Bedienungshilfen-Größen scrollen nur Kopf, Prognose und Hinweise. Die runden Knöpfe stehen als Reihe darunter, die Legende darunter; darunter bleibt ein freier Kartenstreifen (`topTextMaxHeight`). Normale Schrift unverändert.
+- Grund: Der Rollbereich über die ganze Karte schluckte Verschieben, Zoomen und langes Drücken; Info- und Warnungs-Knopf waren abgeschnitten (Abnahme f-04a62b03).
+
+## 2026-12-26 Zeitstempel-Leser einmal anlegen (Karte CA405399)
+- Entscheidung: `DWDRequest.date` nutzt zwei wiederverwendete `ISO8601DateFormatter`; die Grenze im Test bleibt.
+- Grund: Ein Formatter je Zeitstempel machte das Lesen der Kartenliste auf dem CI-Rechner 580 bis 790 ms langsam (Grenze 500 ms, auch ohne PR #8 rot).
