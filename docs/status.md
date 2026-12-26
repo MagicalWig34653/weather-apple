@@ -4,7 +4,9 @@
 - CI-Lauf 51818109748 (`7825cb9`, [Link](https://github.com/MagicalWig34653/weather-apple/actions/runs/51818109748)): alle Such-Tests grün (Unit, Einrichtung hell/dunkel, Orte-Blatt hell/dunkel, iPad), `tools/test_watch_radar.sh` grün. Lauf **rot** wegen drei Tests außerhalb der Karte: `testPerStepWorkWithFullSeventyTwoHourManifestIsCheap` (Zeitgrenze, 716 statt 500), `testE2ESystemDialogsLocationAndNotifications` und `testE2ESystemNotificationDenied` (iOS-Dialog für Mitteilungen erscheint auf dem Runner nicht, auch beim zweiten Versuch auf frischem Simulator).
 - Rot-Lauf des neuen Tests gegen den alten Code: 51777647749 (Ladeanzeige fehlt, späte Antwort „Langsamstadt“ ersetzt „Teststadt“).
 - Frühere rote Läufe: `tools/test_watch_radar.sh` war nicht ausführbar, und dem Testaufbau fehlte eine Datei (beides behoben).
-- **Offen:** Merge und TestFlight erst nach grünem Lauf oder Linos Freigabe.
+- **Zweiter voller Lauf 51886837518 (`21ebe23`, 06:20, [Link](https://github.com/MagicalWig34653/weather-apple/actions/runs/51886837518)): wieder rot**, vier Tests außerhalb der Karte: die drei oben und `testScaleLegendStaysWithinPanelAboveTimePill` (auch auf `main` rot; PR #8 behebt die Legende).
+- Bilder und Inventar: `runtime/nachweise/f-741228ab/` im Orchestrator (aus `7825cb9`; seither nur Doku geändert).
+- **Offen:** PR #9 bleibt Entwurf, kein Merge, kein TestFlight-Build. Nächster Schritt: Linos Freigabe zum Merge trotz der roten Fremd-Tests (wie CD0A872D für PR #10, gilt dort nicht für diesen PR) oder eigene Karte, die die vier Tests repariert. Dann `gh pr ready 9`, Merge, Build-Nummer nach dem dann aktuellen Stand von `main` (67 ist dort für Karte 31CDDABE vergeben), TestFlight mit „Was testen“.
 
 **25.12.2026, eine Ortssuche und eine Wiederholregel (Karte F88C2005; Auftrag Brain f-741228ab).**
 - **Stand:** Zweig `brain/f88c2005-1225`, PR #9: `PlaceSearch` für Orte-Blatt und Einrichtung, `DWDRetryPolicy` statt `RadarRetryPolicy`, Tests und CI.
