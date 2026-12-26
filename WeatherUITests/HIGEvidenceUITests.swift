@@ -88,10 +88,10 @@ final class HIGEvidenceUITests: XCTestCase {
         let app = launch(.light, ["-UITestForecast", "current", "-UITestLayers", "d2"])
         XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
         openDewpointLayer(app)
-        let status = app.descendants(matching: .any)["radar-slot-status"]
+        let status = app.descendants(matching: .any).matching(identifier: "radar-slot-status").firstMatch
         XCTAssertTrue(status.waitForExistence(timeout: 20), "lower hint")
         app.buttons["radar-legend-toggle"].tap()
-        let panel = app.descendants(matching: .any)["radar-legend"]
+        let panel = app.descendants(matching: .any).matching(identifier: "radar-legend").firstMatch
         XCTAssertTrue(panel.waitForExistence(timeout: 5))
         sleep(2)
         shot(app, "light-legend-missing-normal")
