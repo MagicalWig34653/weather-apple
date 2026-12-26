@@ -356,9 +356,10 @@ struct RadarScreen: View {
         .onDisappear { chrome.dragEnded() }
     }
 
+    /// Ends above the lower hints (missing image, readout), not only above the time pill.
     /// At the accessibility sizes the panel shows all of its rows and the whole top stack scrolls.
     private var legendMaxHeight: CGFloat? {
-        dynamicTypeSize.isAccessibilitySize ? nil : pillBlockTop.map { max(0, $0 - legendTop - 8) }
+        dynamicTypeSize.isAccessibilitySize ? nil : bottomHintsTop.map { max(0, $0 - legendTop - 8) }
     }
 
     private struct LayerPollKey: Equatable { let layer: RadarLayer; let active: Bool }

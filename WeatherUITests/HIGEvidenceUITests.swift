@@ -83,6 +83,22 @@ final class HIGEvidenceUITests: XCTestCase {
     @MainActor func testMissingImageLargeTypeLight() { missingImage(.light, "light") }
     @MainActor func testMissingImageLargeTypeDark() { missingImage(.dark, "dark") }
 
+    /// Normal text size: the open legend must not cover the hint about the missing image above the time pill.
+    @MainActor func testMissingImageLegendLight() {
+        let app = launch(.light, ["-UITestForecast", "current", "-UITestLayers", "d2"])
+        XCTAssertTrue(app.buttons["radar-layer-menu"].waitForExistence(timeout: 30))
+        openDewpointLayer(app)
+        let status = app.descendants(matching: .any)["radar-slot-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 20), "lower hint")
+        app.buttons["radar-legend-toggle"].tap()
+        let panel = app.descendants(matching: .any)["radar-legend"]
+        XCTAssertTrue(panel.waitForExistence(timeout: 5))
+        sleep(2)
+        shot(app, "light-legend-missing-normal")
+        XCTAssertLessThanOrEqual(panel.frame.maxY, status.frame.minY + 1, "legend ends above the lower hint")
+        app.terminate()
+    }
+
     @MainActor private func timeline(_ appearance: XCUIDevice.Appearance, _ tag: String) {
         let app = launch(appearance, Self.stubs)
         XCTAssertTrue(app.sliders.firstMatch.waitForExistence(timeout: 30))
