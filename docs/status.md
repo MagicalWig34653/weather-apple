@@ -7,8 +7,9 @@
   - `testScaleLegendStaysWithinPanelAboveTimePill`: auf `main` rot; Fix im Entwurf PR #8, nicht doppelt gebaut.
   - `testE2ESystemNotificationDenied`: auf `main` rot; auch in PR #8 rot; Ursache offen.
   - `testE2ESystemDialogsLocationAndNotifications`: auf `main` **grün**; in PR #8 (ohne diese Karte) rot; Ursache offen. Auf dem CI-Rechner bleibt die App nach „Weiter“ beim Ladekreis, der Mitteilungsdialog erscheint nicht; lokal grün.
-- `testPerStepWork…` war auf `main` grün; die Behebung ist auf dem CI-Rechner noch nicht belegt (Läufe 51952391987 und 51952385811 in der Warteschlange).
-- **Offen:** PR #9 ist offen (kein Entwurf mehr), nicht zusammengeführt; kein TestFlight. Merge erst bei grüner CI oder mit Linos Entscheidung zu den roten Tests.
+- `testPerStepWork…` war auf `main` grün; die Behebung ist auf dem CI-Rechner belegt (bestanden, Parsen 112 und 247 ms, Grenze 500).
+- CI zu `a6dfe90` abgeschlossen ([51952391987](https://github.com/MagicalWig34653/weather-apple/actions/runs/51952391987), [51952385811](https://github.com/MagicalWig34653/weather-apple/actions/runs/51952385811)): in beiden rot, jeweils nur an den drei Tests oben. `testLateSearchAnswerDoesNotReplaceNewerResults` (Test dieser Karte) scheiterte je Lauf einmal in einer Darstellung am Testrechner (App ohne Prozess-ID bzw. Feld ohne Tastaturfokus) und bestand in der Wiederholung.
+- **Offen:** PR #9 ist offen (kein Entwurf mehr), nicht zusammengeführt; kein TestFlight. Merge erst bei grüner CI oder mit Linos Entscheidung zu den drei roten Tests.
 
 **26.12.2026 06:50, Karte F88C2005, zweite Abnahme (Auftrag Brain f-741228ab).**
 - `65f46eb`: Ladezeile und Meldungen der Suche in der Einrichtung in voller Textfarbe (Kontrast). Die vier Suchtests hell/dunkel lokal grün, neue Bilder in `runtime/nachweise/f-741228ab/`.
