@@ -99,6 +99,19 @@ final class HIGEvidenceUITests: XCTestCase {
         app.terminate()
     }
 
+    /// Largest text: the map below the forecast card stays usable (long press picks a place there).
+    @MainActor func testMapStaysUsableBelowCardAtLargestType() {
+        let app = launch(.light, Self.stubs + Self.axxxl)
+        let map = app.otherElements["radar-map"]
+        XCTAssertTrue(map.waitForExistence(timeout: 30))
+        sleep(8)
+        map.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.52)).press(forDuration: 1)
+        let picked = app.buttons["Ort auswählen: Kartenpunkt"].waitForExistence(timeout: 8)
+        shot(app, "light-map-press-xxxl")
+        XCTAssertTrue(picked, "long press on the free map area does not reach the map")
+        app.terminate()
+    }
+
     @MainActor private func timeline(_ appearance: XCUIDevice.Appearance, _ tag: String) {
         let app = launch(appearance, Self.stubs)
         XCTAssertTrue(app.sliders.firstMatch.waitForExistence(timeout: 30))

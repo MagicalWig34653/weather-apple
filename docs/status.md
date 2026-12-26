@@ -1,5 +1,10 @@
 # Fortsetzbarer Arbeitsstand
 
+**26.12.2026 08:20, HIG-Behebung (Karte CA405399; Auftrag Brain f-04a62b03), PR #8. NICHT mergen.** Gilt vor dem Eintrag darunter.
+- **Offener Fehler aus F1 (schwer):** Bei größter Schrift fängt der Scrollbereich oben (`ScrollsAtAccessibilitySizes`) Gesten auf der freien Karte ab; langes Drücken wählt keinen Ort (vermutlich auch Verschieben nicht, nicht geprüft). Test `testMapStaysUsableBelowCardAtLargestType` ist rot (2 von 2). Braucht einen anderen Aufbau, der freie Flächen durchlässt.
+- CI-Lauf 51889295618 (`0621426`): `evidence` grün. Rot: `testSensitivityAXXXL` (drückt bei 42 % Höhe, dort liegt jetzt die Regenkarte, Folge von PR #8); `testPerStepWork…` und zwei iOS-Dialog-Tests (auch auf PR #9 rot). `testScaleLegendHumiditySwitch…` einmal wackelig, in der Wiederholung grün.
+- **Nächste Schritte:** Aufbau bei großer Schrift ändern, beide Karten-Tests grün, dann CI; die fremden roten Tests entscheidet Lino.
+
 **26.12.2026 06:00, HIG-Behebung (Karte CA405399; Auftrag Brain f-04a62b03), PR #8.** **Nicht gemergt: CI noch ohne Ergebnis.** Ersetzt die „Nächsten Schritte“ im Eintrag vom 25.12. weiter unten.
 - Neu: Legende endet auch bei normaler Schrift über dem Hinweis zum fehlenden Bild (Test `testMissingImageLegendLight`, ohne Fix rot: 718 > 702, mit Fix grün). `main` (PR #10) zusammengeführt. CI-Workflow ist der von `main` plus Gruppe `evidence`; die früher ausgelassenen Tests laufen wieder.
 - Lokal auf `0621426` (iPhone 18 Pro): `HIGEvidenceUITests` 9/9 hell und dunkel grün. `PlacesLayoutTests` nur teilweise (5 grün, dann Zeitgrenze). Vor dem Merge von `main` (`12c5876` davor): Skalen-Legendentest, `RadarHistoryHoursTests`, `AppColorContrastTests` grün.
