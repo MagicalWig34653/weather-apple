@@ -3,8 +3,12 @@
 **26.12.2026 14:10, Karte F88C2005, CI-Reparatur (Auftrag Brain f-19d6f59f).**
 - CI-Lauf 51903641071 (`65f46eb`) rot an vier Tests außerhalb der Ortssuche.
 - Behoben: `testPerStepWork…` (Zeitgrenze). Ursache: `DWDRequest.date` baute je Zeitstempel einen neuen Formatierer; 865 Zeitstempel am Mac 289 ms vorher, 77 ms nachher, gleiche Ergebnisse.
-- Nicht behoben: `testE2ESystemDialogsLocationAndNotifications`, `testE2ESystemNotificationDenied` (auf dem CI-Rechner bleibt `requestAuthorization` ohne Dialog hängen, Ladekreis in der Aufnahme; lokal grün; auch in PR #8 rot) und `testScaleLegendStaysWithinPanelAboveTimePill` (auch auf `main` rot; Fix im Entwurf PR #8, nicht doppelt gebaut).
-- **Offen:** Die CI bleibt damit rot; PR #9 bleibt Entwurf, kein Merge, kein TestFlight, bis Lino den Merge trotz dieser drei Tests erlaubt oder sie repariert sind.
+- Nicht behoben, Vergleich je Test (`main`-Lauf 51771328014 vom 25.12., Stand vor PR #10):
+  - `testScaleLegendStaysWithinPanelAboveTimePill`: auf `main` rot; Fix im Entwurf PR #8, nicht doppelt gebaut.
+  - `testE2ESystemNotificationDenied`: auf `main` rot; auch in PR #8 rot; Ursache offen.
+  - `testE2ESystemDialogsLocationAndNotifications`: auf `main` **grün**; in PR #8 (ohne diese Karte) rot; Ursache offen. Auf dem CI-Rechner bleibt die App nach „Weiter“ beim Ladekreis, der Mitteilungsdialog erscheint nicht; lokal grün.
+- `testPerStepWork…` war auf `main` grün; die Behebung ist auf dem CI-Rechner noch nicht belegt (Läufe 51952391987 und 51952385811 in der Warteschlange).
+- **Offen:** PR #9 ist offen (kein Entwurf mehr), nicht zusammengeführt; kein TestFlight. Merge erst bei grüner CI oder mit Linos Entscheidung zu den roten Tests.
 
 **26.12.2026 06:50, Karte F88C2005, zweite Abnahme (Auftrag Brain f-741228ab).**
 - `65f46eb`: Ladezeile und Meldungen der Suche in der Einrichtung in voller Textfarbe (Kontrast). Die vier Suchtests hell/dunkel lokal grün, neue Bilder in `runtime/nachweise/f-741228ab/`.
