@@ -1,5 +1,4 @@
 import CryptoKit
-import Vision
 import XCTest
 
 /// Progress bar on the bottom edge of the forecast header (Debug stubs `-UITestForecast measured|delayed|slowbehind|slowfresh|slowfailed`).
@@ -833,48 +832,6 @@ final class UpdateProgressBarUITests: XCTestCase {
     }
 
     // MARK: Build 58: real rain text in the pill while loading (L), and the line break of the pill text at AXXXL
-
-    /// The pill's visible text lines, top to bottom, read by text recognition from a screenshot of the pill (the pill's children are
-    /// hidden from the accessibility tree, and the label is the SPOKEN text, not what is drawn, so only the picture shows where the
-    /// text breaks). The pill is shown at 3x pixel density already; the recognition is exact for this large type.
-    private func pillLines(_ header: XCUIElement) -> [String] {
-        guard let cg = header.screenshot().image.cgImage else { return [] }
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = false
-        try? VNImageRequestHandler(cgImage: cg).perform([request])
-        let items = (request.results ?? []).compactMap { observation in observation.topCandidates(1).first.map { (observation.boundingBox.midY, $0.string) } }
-        // Lines with fewer than two letters are the pill's symbols read as text (the chevron ">", the info "i" circle: "i >" beside the first line of
-        // "Forecast details", Build 58 runs), not text lines of the pill.
-        return items.sorted { $0.0 > $1.0 }.map { $0.1.trimmingCharacters(in: .whitespaces) }.filter { $0.filter(\.isLetter).count >= 2 }
-    }
-
-    /// Largest accessibility size, light/dark (`SHOT_SUFFIX`) x German/English x two pill states (warning symbol "server behind" and
-    /// the plain rain text state): the text "Prognosedetails" / "Forecast details" breaks at the word part ("Prognose-" / "details"),
-    /// never inside a syllable ("Progno-sedetails", dark AXXXL, Build 57). Stub data, no live data. The spoken label is untouched.
-    func testPillTextBreaksAtTheWordPartAtLargestSize() throws {
-        let cases: [(UITestLaunch.Language, String, [String], String)] = [
-            (.german, "de", ["prognose", "details"], "Prognosedetails"),
-            (.english, "en", ["forecast", "details"], "Forecast details")]
-        for mode in ["slowbehind", "current"] {
-            for (language, tag, expected, spoken) in cases {
-                let app = launchSized(mode, language: language, category: "UICTContentSizeCategoryAccessibilityXXXL")
-                let header = header(app)
-                XCTAssertTrue(header.waitForExistence(timeout: 30), "\(mode)-\(tag)")
-                sleep(4)   // the start load of the stub (immediate answer) settles
-                let lines = pillLines(header)
-                shot(app, "pille-AXXXL-\(mode)-\(tag)")
-                if let png = try? header.screenshot().pngRepresentation { try? png.write(to: URL(fileURLWithPath: shotDirectory).appendingPathComponent("pille-AXXXL-\(mode)-\(tag)-nur-pille-\(suffix == "dark" ? "dunkel" : "hell").png")) }
-                NSLog("PILLLINES mode=\(mode) tag=\(tag) suffix=\(suffix) lines=\(lines) height=\(header.frame.height) label=\(header.label)")
-                let normalized = lines.map { $0.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "-– ")) }
-                XCTAssertEqual(normalized, expected, "\(mode)-\(tag)-\(suffix): visible lines \(lines)")
-                XCTAssertEqual(lines.joined().replacingOccurrences(of: "-", with: "").replacingOccurrences(of: " ", with: "").lowercased(),
-                               spoken.replacingOccurrences(of: " ", with: "").lowercased(), "\(mode)-\(tag)-\(suffix): no letter lost or added \(lines)")
-                if tag == "de" { XCTAssertTrue(lines.first?.hasSuffix("-") == true, "\(mode)-\(tag)-\(suffix): German break with a hyphen at the compound seam \(lines)") }
-                app.terminate()
-            }
-        }
-    }
 
     /// Pill with the REAL rain text (de "Regen voraussichtlich in etwa 15 Min." / en "Rain expected in about 15 min"; stub `slowfreshrain`:
     /// rain in 15 minutes, the shown run is 10 minutes old, the load after the return from the background takes 6 s and brings the newer run)

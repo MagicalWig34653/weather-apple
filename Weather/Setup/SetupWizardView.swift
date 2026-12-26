@@ -78,7 +78,7 @@ struct SetupWizardView: View {
         HStack {
             HStack(spacing: 6) {
                 ForEach(steps.indices, id: \.self) { i in
-                    Capsule().fill(i == index ? Color.cyan : Color.secondary.opacity(0.35)).frame(width: i == index ? 22 : 8, height: 8)
+                    Capsule().fill(i == index ? Color.accentAction : Color.secondary.opacity(0.35)).frame(width: i == index ? 22 : 8, height: 8)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -100,6 +100,7 @@ struct SetupWizardView: View {
                 Text(primaryTitle).frame(maxWidth: .infinity).padding(.vertical, 6)
             }
             .buttonStyle(.glassProminent)
+            .tint(Color.accentFill)
             .disabled(working || (step == .rainAlert && !consent.canRequest))
             .accessibilityIdentifier("setup-primary")
             // Waiting indicator while the system is asked (permission status, prompt, opt-in); gone on success, timeout and error.
@@ -152,7 +153,7 @@ struct SetupWizardView: View {
 
     private func title(_ text: String, symbol: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: symbol).font(.largeTitle).foregroundStyle(.cyan).accessibilityHidden(true)
+            Image(systemName: symbol).font(.largeTitle).foregroundStyle(Color.accentAction).accessibilityHidden(true)
             Text(text).font(.title.bold()).accessibilityAddTraits(.isHeader)
         }
     }
@@ -197,12 +198,12 @@ struct SetupWizardView: View {
                     .background(.quaternary, in: RoundedRectangle(cornerRadius: 12)).submitLabel(.search)
                     .onSubmit { Task { await search() } }
                     .accessibilityIdentifier("setup-search")
-                if let searchMessage { Text(searchMessage).font(.footnote).foregroundStyle(.secondary) }
+                if let searchMessage { Text(searchMessage).font(.footnote).foregroundStyle(Color.secondaryText) }
                 ForEach(Array(results.prefix(4).enumerated()), id: \.offset) { _, item in
                     Button { add(item) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.name ?? NSLocalizedString("PLACES_ITEM_FALLBACK", value: "Ort", comment: "Places")).foregroundStyle(.primary)
-                            if let address = item.address?.shortAddress { Text(address).font(.caption).foregroundStyle(.secondary) }
+                            if let address = item.address?.shortAddress { Text(address).font(.caption).foregroundStyle(Color.secondaryText) }
                         }.frame(maxWidth: .infinity, alignment: .leading).frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -210,7 +211,7 @@ struct SetupWizardView: View {
                 }
             }
             Text(NSLocalizedString("SETUP_PLACES_PRIVACY", value: "Orte bleiben auf diesem Gerät und deiner Apple Watch. Die Suche nutzt Apple-Kartendienste.", comment: "Setup"))
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Color.secondaryText)
         }
     }
 
@@ -229,7 +230,7 @@ struct SetupWizardView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(place.name)
                         if !supported {
-                            Text(NSLocalizedString("SETUP_ALERT_OUTSIDE", value: "Außerhalb von Deutschland: Radar ja, Hinweis noch nicht.", comment: "Setup")).font(.caption).foregroundStyle(.secondary)
+                            Text(NSLocalizedString("SETUP_ALERT_OUTSIDE", value: "Außerhalb von Deutschland: Radar ja, Hinweis noch nicht.", comment: "Setup")).font(.caption).foregroundStyle(Color.secondaryText)
                         }
                     }
                 }
@@ -237,15 +238,15 @@ struct SetupWizardView: View {
                 .frame(minHeight: 44)
                 .accessibilityIdentifier("setup-alert-place")
             }
-            if let alertMessage { Label(alertMessage, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(.orange) }
+            if let alertMessage { Label(alertMessage, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(Color.warningText) }
             // "Nothing preselected" only before a choice; once a place is ticked the note is about the pending confirmation.
             // After a refusal only the denial message above stays (nothing is pending any more).
             if consent.canRequest, !permissionRefused {
                 Text(NSLocalizedString("SETUP_ALERT_PENDING_NOTE", value: "Der Regenhinweis wird erst nach deiner Bestätigung eingeschaltet.", comment: "Setup"))
-                    .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("setup-alert-note-pending")
+                    .font(.footnote).foregroundStyle(Color.secondaryText).accessibilityIdentifier("setup-alert-note-pending")
             } else if !consent.canRequest {
                 Text(NSLocalizedString("SETUP_ALERT_PROMPT_NOTE", value: "Nichts ist vorgewählt. Erst nach deiner Zustimmung fragt iOS, ob Showers Mitteilungen senden darf.", comment: "Setup"))
-                    .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("setup-alert-note-none")
+                    .font(.footnote).foregroundStyle(Color.secondaryText).accessibilityIdentifier("setup-alert-note-none")
             }
         }
     }
@@ -360,10 +361,10 @@ struct SetupInfoSection: View {
     var body: some View {
         Section {
             LabeledContent(NSLocalizedString("SETUP_INFO_LOCATION", value: "Standort", comment: "Setup")) {
-                Text(locationText)
+                Text(locationText).foregroundStyle(Color.secondaryText)
             }
             LabeledContent(NSLocalizedString("SETUP_INFO_NOTIFICATIONS", value: "Mitteilungen", comment: "Setup")) {
-                Text(notificationText)
+                Text(notificationText).foregroundStyle(Color.secondaryText)
             }
             Button(NSLocalizedString("SETUP_INFO_OPEN_SETTINGS", value: "In iOS-Einstellungen öffnen", comment: "Setup")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -374,7 +375,7 @@ struct SetupInfoSection: View {
                 coordinator.restart(store: store, push: push)
             }
             .accessibilityIdentifier("setup-restart")
-        } header: { Text(NSLocalizedString("SETUP_INFO_HEADER", value: "Einrichtung", comment: "Setup")) }
+        } header: { Text(NSLocalizedString("SETUP_INFO_HEADER", value: "Einrichtung", comment: "Setup")).foregroundStyle(Color.secondaryText) }
     }
 
     private var locationText: String {

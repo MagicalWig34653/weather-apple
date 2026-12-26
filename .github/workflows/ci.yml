@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [app, setup]
+        name: [app, evidence, setup]
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v5
@@ -55,6 +55,13 @@ jobs:
           status=0
           boot "iPhone 18 Pro"
           case "${{ matrix.name }}" in
+            evidence)
+              # Pictures of the HIG fixes; the dark ones need a simulator that is really dark.
+              dark="testLargeTypeDark testMissingImageLargeTypeDark testTimelineDark testSheetsDark"
+              run light -only-testing:WeatherUITests/HIGEvidenceUITests $(skip HIGEvidenceUITests $dark) || status=1
+              xcrun simctl ui "$UDID" appearance dark
+              run dark $(only HIGEvidenceUITests $dark) || status=1
+              ;;
             app)
               # German simulator instead of -testLanguage for the unit tests: that flag adds -AppleLanguages to the host app,
               # which the app treats as a UI test run (the setup wizard stays away).

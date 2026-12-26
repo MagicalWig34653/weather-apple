@@ -491,6 +491,8 @@ final class WeatherSmokeTests: XCTestCase {
             // XXXL: the stub serves no images, so the (honest) missing-image banners crowd the layout and push the
             // slider partly off screen; the timeline itself is covered by the radar XXXL tests. Here only existence and value.
             let legendToggle = app.buttons["radar-legend-toggle"]
+            // At XXXL the top stack scrolls (HIG F1), so the toggle may start below the visible area.
+            if large && !legendToggle.isHittable { app.scrollViews["radar-top-scroll"].swipeUp() }
             XCTAssertTrue(legendToggle.isHittable)
             legendToggle.tap()
             let legend = app.descendants(matching: .any)["radar-legend"]
@@ -590,8 +592,10 @@ final class WeatherSmokeTests: XCTestCase {
             let slider = app.sliders["radar-timeline"]
             let creditAbove = attribution.exists && slider.exists && attribution.frame.maxY <= slider.frame.minY
             let pillTop = [pill, creditAbove ? attribution : pill].filter { $0.exists }.map { $0.frame.minY }.min() ?? window.maxY
-            XCTAssertLessThanOrEqual(panel.frame.maxY, pillTop + 1, "Legende endet über Zeit-Pille und Quellzeile (large=\(large))")
-            XCTAssertLessThanOrEqual(panel.frame.maxY, window.maxY)
+            // At XXXL the whole top stack scrolls (HIG F1): the visible area has to end above the pill, not the panel inside it.
+            let visible = large ? app.scrollViews["radar-top-scroll"] : panel
+            XCTAssertLessThanOrEqual(visible.frame.maxY, pillTop + 1, "Legende endet über Zeit-Pille und Quellzeile (large=\(large))")
+            XCTAssertLessThanOrEqual(visible.frame.maxY, window.maxY)
             let scale = app.descendants(matching: .any)["temperature-scale"]
             XCTAssertTrue(scale.exists)
             if !large {

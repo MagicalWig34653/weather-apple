@@ -261,6 +261,7 @@ class SetupWizardTests: XCTestCase {
     // MARK: Screenshots (every step, light and dark)
 
     func testScreenshotsAllSteps() {
+        XCUIApplication().resetAuthorizationStatus(for: .location)
         let app = launch()
         XCTAssertTrue(app.staticTexts["Willkommen bei Showers"].waitForExistence(timeout: 30))
         let welcome = shot(app, "01-willkommen")
