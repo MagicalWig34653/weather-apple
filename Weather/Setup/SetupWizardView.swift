@@ -203,9 +203,9 @@ struct SetupWizardView: View {
                     HStack(spacing: 8) {
                         ProgressView()
                         Text(NSLocalizedString("PLACES_SEARCHING", value: "Orte werden gesucht …", comment: "Places"))
-                    }.font(.footnote).foregroundStyle(.secondary)
+                    }.font(.footnote).foregroundStyle(.primary)
                 }
-                if let message = placeSearch.message { Text(message).font(.footnote).foregroundStyle(.secondary) }
+                if let message = placeSearch.message { Text(message).font(.footnote).foregroundStyle(.primary) }
                 ForEach(Array(placeSearch.results.prefix(4).enumerated()), id: \.offset) { _, item in
                     Button { add(item) } label: {
                         VStack(alignment: .leading, spacing: 2) {
