@@ -327,15 +327,15 @@ struct SetupWizardView: View {
         request.naturalLanguageQuery = term
         request.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 51.1, longitude: 10.4),
                                             span: MKCoordinateSpan(latitudeDelta: 9, longitudeDelta: 14))
-        #if DEBUG
-        if let fixed = PushUITestStub.searchResult(for: term) { results = [fixed]; return }
-        #endif
         do {
+            #if DEBUG
+            if let fixed = try await PushUITestStub.searchResult(for: term) { results = [fixed]; return }
+            #endif
             results = try await MKLocalSearch(request: request).start().mapItems
-            if results.isEmpty { searchMessage = NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
+            if results.isEmpty { searchMessage = PlaceSearchMessage.noResults }
         } catch {
             results = []
-            searchMessage = NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places")
+            searchMessage = PlaceSearchMessage.failure(error)
         }
     }
 
