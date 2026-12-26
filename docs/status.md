@@ -1,11 +1,19 @@
 # Fortsetzbarer Arbeitsstand
 
+**26.12.2026 04:15, Ortssuche und Wiederholregel (Karte F88C2005; Auftrag Brain f-741228ab).** Nach Abnahme „Needs changes“.
+- CI-Lauf 51818109748 (`7825cb9`, [Link](https://github.com/MagicalWig34653/weather-apple/actions/runs/51818109748)): alle Such-Tests grün (Unit, Einrichtung hell/dunkel, Orte-Blatt hell/dunkel, iPad), `tools/test_watch_radar.sh` grün. Lauf **rot** wegen drei Tests außerhalb der Karte: `testPerStepWorkWithFullSeventyTwoHourManifestIsCheap` (Zeitgrenze, 716 statt 500), `testE2ESystemDialogsLocationAndNotifications` und `testE2ESystemNotificationDenied` (iOS-Dialog für Mitteilungen erscheint auf dem Runner nicht, auch beim zweiten Versuch auf frischem Simulator).
+- Rot-Lauf des neuen Tests gegen den alten Code: 51777647749 (Ladeanzeige fehlt, späte Antwort „Langsamstadt“ ersetzt „Teststadt“).
+- Frühere rote Läufe: `tools/test_watch_radar.sh` war nicht ausführbar, und dem Testaufbau fehlte eine Datei (beides behoben).
+- **Offen:** Merge und TestFlight erst nach grünem Lauf oder Linos Freigabe.
+
 **25.12.2026, eine Ortssuche und eine Wiederholregel (Karte F88C2005; Auftrag Brain f-741228ab).**
 - **Stand:** Zweig `brain/f88c2005-1225`, PR #9: `PlaceSearch` für Orte-Blatt und Einrichtung, `DWDRetryPolicy` statt `RadarRetryPolicy`, Tests und CI.
 - **Rot-Beleg (alter Code):** CI-Lauf 51777647749: keine Ladeanzeige, späte Antwort „Langsamstadt“ ersetzt die neuere.
 - **Frühere rote Läufe:** 51705229805 (Watch-Skript nicht ausführbar, Compilerfehler im neuen Suchtest) und 51777645376 (Harness-Dateiliste veraltet, Unit-Tests dadurch nicht gelaufen; neuer Bilder-Test mit falschem Knopf; ein Systemdialog-Test). Jeweils behoben.
 - **Offen bis zum grünen Lauf:** Merge und TestFlight nur nach grüner CI auf dem Kopf des PR.
 - **Überschneidung:** Karte 31CDDABE (PR #10) ändert dieselben Suchfunktionen und den Teststub. Wer zweitens zusammenführt, lässt `PlaceSearch` die Meldung über `PlaceSearchMessage.failure(error)` wählen und führt Stubs und `ci.yml` zusammen.
+
+**25.12.2026 18:45, Ortssuche (Karte 31CDDABE; Auftrag Brain f-cd0df33f).** **Weiter kein Archiv, kein Upload, keine iPad-Dunkelbilder.** Archiv von `64f79df` stand ab 17:16 in der `sparsam`-Warteschlange (Platz 23, um 18:42 Platz 10), xcodebuild nie gestartet, eigener Prozess beendet (`logs/03-archiv.log` in `runtime/nachweise/f-437b77f1`). GitHub-Lauf 51809278334 seit 16:45 in der Warteschlange, Zweig `brain/31cddabe-ipad-dark` bleibt bis zum Abholen. Nächste Schritte wie unten; das Archiv braucht einen abgekoppelt wartenden Lauf ohne Zeitgrenze oder Vorrang (Entscheidung Lino).
 
 **25.12.2026 17:10, Ortssuche (Karte 31CDDABE; Auftrag Brain f-437b77f1).** Lino: trotz roter Fremd-Tests übernehmen und TestFlight bauen (Frage CD0A872D). PR #10 zusammengeführt (`6547825`), Build-Nummer 67 auf `main` (`64f79df`). **Noch kein Archiv, kein Upload:** `sparsam` hatte 20 Minuten keinen Platz.
 - Nächste Schritte: Release-Archiv von `64f79df` über `tools/sparsam` (Ziel `runtime/nachweise/f-437b77f1/Showers67.xcarchive` im Orchestrator), `archiv-pruefung.txt` wie bei Build 66, Brain sichtet Bilder (`showers-67.json`, `brain_gesehen`), `upload-tor.py pruefen`, Upload über `tools/testflight-upload.sh showers 67`, „Was testen“ per `asc` setzen und zurücklesen, Gruppen zuweisen, Prerelease.
