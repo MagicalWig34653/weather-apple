@@ -1,5 +1,11 @@
 # Fortsetzbarer Arbeitsstand
 
+**26.12.2026 14:10, Karte F88C2005, CI-Reparatur (Auftrag Brain f-19d6f59f).**
+- CI-Lauf 51903641071 (`65f46eb`) rot an vier Tests außerhalb der Ortssuche.
+- Behoben: `testPerStepWork…` (Zeitgrenze). Ursache: `DWDRequest.date` baute je Zeitstempel einen neuen Formatierer; 865 Zeitstempel am Mac 289 ms vorher, 77 ms nachher, gleiche Ergebnisse.
+- Nicht behoben: `testE2ESystemDialogsLocationAndNotifications`, `testE2ESystemNotificationDenied` (auf dem CI-Rechner bleibt `requestAuthorization` ohne Dialog hängen, Ladekreis in der Aufnahme; lokal grün; auch in PR #8 rot) und `testScaleLegendStaysWithinPanelAboveTimePill` (auch auf `main` rot; Fix im Entwurf PR #8, nicht doppelt gebaut).
+- **Offen:** Die CI bleibt damit rot; PR #9 bleibt Entwurf, kein Merge, kein TestFlight, bis Lino den Merge trotz dieser drei Tests erlaubt oder sie repariert sind.
+
 **26.12.2026 06:50, Karte F88C2005, zweite Abnahme (Auftrag Brain f-741228ab).**
 - `65f46eb`: Ladezeile und Meldungen der Suche in der Einrichtung in voller Textfarbe (Kontrast). Die vier Suchtests hell/dunkel lokal grün, neue Bilder in `runtime/nachweise/f-741228ab/`.
 - Die in der CI roten Tests lokal auf frischem Simulator (iPhone 18 Pro, iOS 27.3): `testPerStepWork…` und beide `testE2ESystem…` **grün**, also vom Runner abhängig. `testScaleLegendStaysWithinPanelAboveTimePill` **rot**, auch auf `main` rot; PR #8 soll das beheben.
