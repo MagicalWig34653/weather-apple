@@ -1,5 +1,11 @@
 # Fortsetzbarer Arbeitsstand
 
+**26.12.2026 06:50, Karte F88C2005, zweite Abnahme (Auftrag Brain f-741228ab).**
+- `65f46eb`: Ladezeile und Meldungen der Suche in der Einrichtung in voller Textfarbe (Kontrast). Die vier Suchtests hell/dunkel lokal grün, neue Bilder in `runtime/nachweise/f-741228ab/`.
+- Die in der CI roten Tests lokal auf frischem Simulator (iPhone 18 Pro, iOS 27.3): `testPerStepWork…` und beide `testE2ESystem…` **grün**, also vom Runner abhängig. `testScaleLegendStaysWithinPanelAboveTimePill` **rot**, auch auf `main` rot; PR #8 soll das beheben.
+- CI zu `65f46eb`: [Lauf 51903641071](https://github.com/MagicalWig34653/weather-apple/actions/runs/51903641071), beim Schreiben noch nicht fertig.
+- **Offen:** wie unten (Merge und TestFlight brauchen Linos Freigabe oder reparierte Tests). Für eine eigene Karte, älter als diese: Fehlermeldung der Einrichtung nennt eine Karte, die es dort nicht gibt; Treffer dort wirkt nicht antippbar; Akzentfarbe auf Weiß zu blass.
+
 **26.12.2026 04:15, Ortssuche und Wiederholregel (Karte F88C2005; Auftrag Brain f-741228ab).** Nach Abnahme „Needs changes“.
 - CI-Lauf 51818109748 (`7825cb9`, [Link](https://github.com/MagicalWig34653/weather-apple/actions/runs/51818109748)): alle Such-Tests grün (Unit, Einrichtung hell/dunkel, Orte-Blatt hell/dunkel, iPad), `tools/test_watch_radar.sh` grün. Lauf **rot** wegen drei Tests außerhalb der Karte: `testPerStepWorkWithFullSeventyTwoHourManifestIsCheap` (Zeitgrenze, 716 statt 500), `testE2ESystemDialogsLocationAndNotifications` und `testE2ESystemNotificationDenied` (iOS-Dialog für Mitteilungen erscheint auf dem Runner nicht, auch beim zweiten Versuch auf frischem Simulator).
 - Rot-Lauf des neuen Tests gegen den alten Code: 51777647749 (Ladeanzeige fehlt, späte Antwort „Langsamstadt“ ersetzt „Teststadt“).
