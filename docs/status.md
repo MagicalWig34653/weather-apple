@@ -1,5 +1,8 @@
 # Fortsetzbarer Arbeitsstand
 
+**26.12.2026 23:45, Ortssuche (Karte 31CDDABE; Auftrag Brain f-27c19806).** iPad-Dunkelbilder aus Lauf 51809278334 geholt, Zweig `brain/31cddabe-ipad-dark` gelöscht. Release-Archiv von `64f79df` gebaut und geprüft (`Showers67.xcarchive`, Build 67 in allen Targets, codesign strict OK, keine Testhaken). **Noch kein Upload** (neuester Build in ASC: 66): Auto-Modus blockierte den Schritt „Nachweis ergänzen und Upload-Tor prüfen“.
+- Nächste Schritte: Brain sichtet `ipad-dunkel-64f79df.png` und entscheidet über `showers-67.json` / `upload-tor.py pruefen`; Schlusssatz in `testflight-was-testen.txt` („iPad im Dunkelmodus noch ohne Bild“) ist überholt; dann Upload, „Was testen“, Gruppen, Prerelease.
+
 **25.12.2026 18:45, Ortssuche (Karte 31CDDABE; Auftrag Brain f-cd0df33f).** **Weiter kein Archiv, kein Upload, keine iPad-Dunkelbilder.** Archiv von `64f79df` stand ab 17:16 in der `sparsam`-Warteschlange (Platz 23, um 18:42 Platz 10), xcodebuild nie gestartet, eigener Prozess beendet (`logs/03-archiv.log` in `runtime/nachweise/f-437b77f1`). GitHub-Lauf 51809278334 seit 16:45 in der Warteschlange, Zweig `brain/31cddabe-ipad-dark` bleibt bis zum Abholen. Nächste Schritte wie unten; das Archiv braucht einen abgekoppelt wartenden Lauf ohne Zeitgrenze oder Vorrang (Entscheidung Lino).
 
 **25.12.2026 17:10, Ortssuche (Karte 31CDDABE; Auftrag Brain f-437b77f1).** Lino: trotz roter Fremd-Tests übernehmen und TestFlight bauen (Frage CD0A872D). PR #10 zusammengeführt (`6547825`), Build-Nummer 67 auf `main` (`64f79df`). **Noch kein Archiv, kein Upload:** `sparsam` hatte 20 Minuten keinen Platz.
