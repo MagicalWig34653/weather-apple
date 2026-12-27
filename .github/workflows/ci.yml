@@ -1,20 +1,24 @@
 name: CI
 
+# Macs are shared by all repositories: push and pull request only run the Linux check. The Mac jobs run
+# in a started run: a bundle (bundle/**, started by the shared start queue), the night, a release, or by hand. Only
+# that run is named `test-scope (full)`; without it nothing is merged, pull requests from forks included.
 on:
-  pull_request:
   push:
-    branches: ['brain/**']
+    branches: [main, 'bundle/**']
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   test:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: xcode-27
     timeout-minutes: 120
     strategy:
@@ -101,3 +105,27 @@ jobs:
           name: screenshots-${{ matrix.name }}
           path: attachments
           retention-days: 14
+
+  linux:
+    name: Linux check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 -B tools/test_linux_check.py
+      - run: python3 -I tools/linux_check.py docs
+
+  verdict:
+    name: ${{ github.event_name == 'workflow_dispatch' && 'test-scope' || 'linux-check' }} (full)
+    needs: [linux, test]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+          MAC_RUN: ${{ github.event_name == 'workflow_dispatch' }}
+        run: python3 -I tools/linux_check.py gate
