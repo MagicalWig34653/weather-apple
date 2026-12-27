@@ -3,7 +3,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ['docs-site/**', 'docs/data-contract.md', 'README.md', '.github/workflows/pages.yml']
+    paths: ['docs-site/**', 'docs/data-contract.md', 'README.de.md', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:

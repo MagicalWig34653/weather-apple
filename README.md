@@ -1,55 +1,67 @@
-# Showers — Apple-App
+# Showers
 
-Native, datensparsame Regen-App mit SwiftUI und MapKit. Produktname: Showers, Bundle-ID: `de.linolaske.showernow`, Team: `J2DU2P47XW`. Technisches Projekt und Swift-Module heißen weiterhin `Weather`.
+A native rain radar app for Germany, built with SwiftUI and MapKit for iPhone, iPad and Apple Watch. No account, no ads, no tracking.
 
-## Aktueller Stand
+[Deutsche Fassung](README.de.md)
 
-Die App enthält Radarkarte (Backend-Cache zuerst, DWD-Fallback), Zusatzebenen (Luftdruck, Blitze, Wolken, Sonne), direkte DWD-Ortsprognose, lokale Orte, Ortssuche, optionalen Standortzugriff bei Nutzung sowie optionale Regenmeldungen je Ort per Push (eigene Server-Komponente im Schwesterrepo, standardmäßig aus) und Regionen (Umkreis). Es gibt keine Benutzerkonten und keine Werbung. Datenalter, Messung/Vorhersage sowie fehlende Daten werden unterschieden.
+## Try the beta
 
-Der Stand ist noch keine vollständige Version 1. Der letzte hochgeladene Build ist **`0.1.0 (12)`** (31. Oktober 2026, TestFlight-Verarbeitung nicht geprüft); `main` enthält weitere, noch nicht gebaute Änderungen. Der RAM-Cache hält höchstens 50.000.000 Byte validierter PNGs; Budgets und Nachfragepriorität begrenzen optionale Abrufe, Datensparmodus, Stromsparmodus und inaktive App pausieren Vorladung. Widgets, Watch und angepasste iPad-/Mac-Oberflächen folgen gemäß [Entwicklungsplan](docs/plan.md). Builds, Prüfungen und offene Punkte: [Arbeitsstatus](docs/status.md); ältere Nachweise: [P0-Befunde](docs/performance-regression-build4.md), [Review](docs/reviews/p0-build5.md), [Timeline und Vorschauen](docs/timeline-build5.md), [HIG-Audit](docs/reviews/apple-hig-build4.md), [API-Budgetstrategie](docs/research/near-instant-radar.md).
+**[Join the Showers beta on TestFlight](https://testflight.apple.com/join/qHfX4wT6)**
 
-## Projekt öffnen und prüfen
+Install Apple's TestFlight app, then open the link on your iPhone or iPad. Places are limited to 15 testers; once they are taken, the link no longer accepts new ones.
 
-Voraussetzungen: Xcode 27.1 mit iOS-Simulator und XcodeGen 2.46.0. Die Deployment-Mindestversion ist iOS 26.0 und watchOS 26.0 (gebaut mit dem 27er-SDK). Die folgenden Befehle werden im Repository-Verzeichnis ausgeführt:
+Requires iOS 26.0 or iPadOS 26.0 or later; the watch app requires watchOS 26.0 or later.
+
+<p>
+  <img src="design/appstore-screenshots/iphone/1206x2622/en/01-regenradar.png" width="32%" alt="Rain radar map around Munich with a timeline">
+  <img src="design/appstore-screenshots/iphone/1206x2622/en/03-temperatur.png" width="32%" alt="Temperature map around Hamburg">
+  <img src="design/appstore-screenshots/iphone/1206x2622/en/04-warnungen.png" width="32%" alt="List of official weather warnings for Berlin">
+</p>
+
+*Rain radar, temperature and official warnings*
+
+## What it does
+
+- Rain radar for Germany on a map, with a timeline of measurements and short-term forecast. Europe (OPERA) and world radar (estimated from NOAA satellite data) are available too.
+- Map layers for air pressure, lightning, clouds, sun, temperature, dew point and humidity, plus forest areas.
+- Rain forecast for saved places, place search, and optionally your current location.
+- Official warnings from the German weather service (DWD), shown in their original German wording.
+- Optional rain alerts for places and regions, including Live Activities. Off by default.
+- Home Screen and Lock Screen widgets, an Apple Watch app and complications.
+- English and German.
+
+Showers is a beta and does not replace official warning channels.
+
+## Where your data goes
+
+- **Radar images and other map layers, active warnings:** Our own server (`showers.linolaske.de`). These requests carry no location, cookies or identifier.
+- **Rain forecast for a place (app, widgets, watch):** Directly from the DWD. The DWD sees the requested point. Our server does not.
+- **Radar images when our server does not answer or its data is older than 20 minutes:** Directly from the DWD, which sees the map area requested.
+- **Some map legends:** Directly from the DWD or EUMETSAT.
+- **Base map and place search:** Apple MapKit.
+- **Rain and warning alerts, only if you switch them on:** Our server stores a random installation ID, the Apple push token, your alert settings and the area concerned (a radar grid cell of about 0.7 km, a region center rounded to about 2 km, or warning district IDs). No place names.
+
+Like any web server, each of these sees your IP address. Our radar service keeps no access logs, but the reverse proxy in front of it logs IP addresses for a limited time. Saved places and their names stay on your device. There is also an operator diagnostics pairing, off by default, described in the full [privacy policy](https://showers.linolaske.de/datenschutz) (German).
+
+The server code lives in [weather-backend](https://github.com/MagicalWig34653/weather-backend).
+
+## Build it yourself
+
+You need Xcode 27.1 with an iOS Simulator and [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.46.0.
 
 ```sh
 xcodegen generate
-open Weather.xcodeproj
-```
-
-Das generierte Xcode-Projekt ist eingecheckt; nach Änderungen an `project.yml` erneut generieren. Simulator-Build ohne Signing:
-
-```sh
 xcodebuild -project Weather.xcodeproj -scheme Weather \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath /tmp/weather-derived CODE_SIGNING_ALLOWED=NO build
 ```
 
-Unit- und UI-Tests auf einem installierten iPhone-18-Pro-Simulator:
+The project and Swift modules are still called `Weather`. Tests, localization checks and project documents (in German) are described in [README.de.md](README.de.md).
 
-```sh
-xcodebuild -project Weather.xcodeproj -scheme Weather \
-  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
-  -derivedDataPath /tmp/weather-derived CODE_SIGNING_ALLOWED=NO test
-```
+## Data sources
 
-Bei anderem Simulator dessen vorhandenen Namen einsetzen. UI-Tests legen nur eigene zufällig benannte Testorte an und entfernen diese gezielt. Signierte Gerätebuilds und Bundle-ID-Registrierung sind im [Signing-Status](docs/signing.md) getrennt dokumentiert. Keine Signing-Dateien oder lokalen Pfade committen.
+Deutscher Wetterdienst (DWD), EUMETSAT, EUMETNET OPERA, NOAA and ESA WorldCover 2021. The data keeps the licenses of its providers; the app lists them under its info button.
 
-Lokalisierung (de/en): `tools/check_l10n.sh` prueft Schluessel- und Platzhalterparitaet je Bundle und meldet hartcodierte deutsche Texte in Swift-Quellen. Ohne Argument verbietet es nur Treffer ueber `tools/l10n_baseline.txt` hinaus; `--baseline` schreibt die Ausgangslage neu, `--strict` ignoriert sie (Ziel am Ende der Lokalisierung), `--list` zeigt alle Treffer. Ausnahmen: `tools/l10n_allow.txt`. Texte, die mehrere Targets teilen (Live Activity), stehen in der Tabelle `Shared/Resources/*.lproj/SharedTexts.strings`. Seit Abschluss von L6 ist die Baseline leer: `tools/check_l10n.sh` (ohne Argument) entspricht `--strict` und muss vor jedem Commit mit Text- oder Oberflaechenaenderung Exit 0 liefern (bewusst keine Build-Phase). Layout-Pruefung mit doppelter Textlaenge/RTL: UI-Tests `PseudoLocalizationTests`. Englische Screenshots: `tools/screenshots.sh <iphone-pro|iphone-max|ipad> en` (siehe `docs/appstore-screenshots.md`). Rohschluessel-Pruefung (nach Build 44): Fehler bei Schluesseln mit Interpolation (`Text("KEY \(x)")`), Schluesseln ohne Eintrag im Ziel-Bundle, leeren Werten, Wert gleich Schluessel und unbekannten `tableName`; Hinweis auf ungenutzte Schluessel; Unit-Test `WidgetRefreshAndStringsTests` prueft die gebauten Widget-/Watch-Bundles (de/en). Braucht nur Bash und Python 3.
+## License
 
-## Dokumentation
-
-- [Arbeitsstand und nächste Schritte](docs/status.md)
-- [Uploadbefund](docs/testflight-upload.md) und [interne iPhone-Testanleitung](docs/internal-testing.md)
-- [Entwicklungsplan](docs/plan.md)
-- [Aktuelle Entscheidungen](docs/decisions.md)
-- [DWD-Datenvertrag und Grenzen](docs/data-contract.md)
-- [Ursprüngliches Konzept](docs/concept-v2.md)
-- [GitHub-Pages-Dokumentation](docs/pages.md) (Aufbau, lokaler Build, Deployment)
-- [Anweisungen für Agents](AGENTS.md), [Claude Code](CLAUDE.md)
-
-Die private lokale Zuordnung zum Schwesterrepository steht optional in der ignorierten `LOCAL_WORKSPACE.md`; die öffentliche Vorlage enthält keine persönlichen Pfade. Schwesterrepository: [weather-backend](https://github.com/MagicalWig34653/weather-backend).
-
-## Lizenz
-
-Open Source unter AGPLv3 ist vorgesehen. Die endgültige Lizenzfreigabe und die Vereinbarkeit mit der vorgesehenen App-Store-Veröffentlichung stehen noch aus. Derzeit ist keine Lizenz erteilt; insbesondere bedeutet ein öffentliches Repository allein keine Nutzungserlaubnis.
+[GNU Affero General Public License v3.0](LICENSE).

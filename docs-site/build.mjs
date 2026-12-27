@@ -1,5 +1,5 @@
 // Statischer Generator fuer GitHub Pages. Kuratierte Seiten liegen in content/,
-// docs/data-contract.md und Abschnitte aus README.md werden beim Build eingebunden.
+// docs/data-contract.md and sections of README.de.md are pulled in at build time.
 // Aufruf: npm ci && node build.mjs   (Ausgabe: dist/, flach, nur relative Links)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ const slugify = (s) =>
   s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
     .replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'abschnitt';
 
-const readme = read(path.join(repo, 'README.md'));
+const readme = read(path.join(repo, 'README.de.md'));
 const readmeSection = (name) => {
   const m = readme.match(new RegExp(`^## ${name}.*?$([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm'));
   return m ? m[1].trim() : '';
