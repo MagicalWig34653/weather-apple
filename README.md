@@ -12,9 +12,13 @@ Install Apple's TestFlight app, then open the link on your iPhone or iPad. Place
 
 Requires iOS 26.0 or iPadOS 26.0 or later; the watch app requires watchOS 26.0 or later.
 
-| Rain radar | Temperature | Official warnings |
-| :---: | :---: | :---: |
-| <img src="design/appstore-screenshots/iphone/1206x2622/en/01-regenradar.png" width="240" alt="Rain radar map around Munich with a timeline"> | <img src="design/appstore-screenshots/iphone/1206x2622/en/03-temperatur.png" width="240" alt="Temperature map around Hamburg"> | <img src="design/appstore-screenshots/iphone/1206x2622/en/04-warnungen.png" width="240" alt="List of official weather warnings for Berlin"> |
+<p>
+  <img src="design/appstore-screenshots/iphone/1206x2622/en/01-regenradar.png" width="32%" alt="Rain radar map around Munich with a timeline">
+  <img src="design/appstore-screenshots/iphone/1206x2622/en/03-temperatur.png" width="32%" alt="Temperature map around Hamburg">
+  <img src="design/appstore-screenshots/iphone/1206x2622/en/04-warnungen.png" width="32%" alt="List of official weather warnings for Berlin">
+</p>
+
+*Rain radar, temperature and official warnings*
 
 ## What it does
 
@@ -30,14 +34,12 @@ Showers is a beta and does not replace official warning channels.
 
 ## Where your data goes
 
-| What | Where it comes from or goes to |
-| --- | --- |
-| Radar images and other map layers, active warnings | Our own server (`showers.linolaske.de`). These requests carry no location, cookies or identifier. |
-| Rain forecast for a place (app, widgets, watch) | Directly from the DWD. The DWD sees the requested point. Our server does not. |
-| Radar images when our server does not answer or its data is older than 20 minutes | Directly from the DWD, which sees the map area requested. |
-| Some map legends | Directly from the DWD or EUMETSAT. |
-| Base map and place search | Apple MapKit. |
-| Rain and warning alerts, only if you switch them on | Our server stores a random installation ID, the Apple push token, your alert settings and the area concerned (a radar grid cell of about 0.7 km, a region center rounded to about 2 km, or warning district IDs). No place names. |
+- **Radar images and other map layers, active warnings:** Our own server (`showers.linolaske.de`). These requests carry no location, cookies or identifier.
+- **Rain forecast for a place (app, widgets, watch):** Directly from the DWD. The DWD sees the requested point. Our server does not.
+- **Radar images when our server does not answer or its data is older than 20 minutes:** Directly from the DWD, which sees the map area requested.
+- **Some map legends:** Directly from the DWD or EUMETSAT.
+- **Base map and place search:** Apple MapKit.
+- **Rain and warning alerts, only if you switch them on:** Our server stores a random installation ID, the Apple push token, your alert settings and the area concerned (a radar grid cell of about 0.7 km, a region center rounded to about 2 km, or warning district IDs). No place names.
 
 Like any web server, each of these sees your IP address. Our radar service keeps no access logs, but the reverse proxy in front of it logs IP addresses for a limited time. Saved places and their names stay on your device. There is also an operator diagnostics pairing, off by default, described in the full [privacy policy](https://showers.linolaske.de/datenschutz) (German).
 

@@ -12,9 +12,13 @@ Apples App TestFlight installieren, dann den Link auf iPhone oder iPad öffnen. 
 
 Voraussetzung ist iOS 26.0 bzw. iPadOS 26.0 oder neuer, für die Watch-App watchOS 26.0 oder neuer.
 
-| Regenradar | Temperatur | Amtliche Warnungen |
-| :---: | :---: | :---: |
-| <img src="design/appstore-screenshots/iphone/1206x2622/de/01-regenradar.png" width="240" alt="Regenradar-Karte um München mit Zeitleiste"> | <img src="design/appstore-screenshots/iphone/1206x2622/de/03-temperatur.png" width="240" alt="Temperaturkarte um Hamburg"> | <img src="design/appstore-screenshots/iphone/1206x2622/de/04-warnungen.png" width="240" alt="Liste amtlicher Wetterwarnungen für Berlin"> |
+<p>
+  <img src="design/appstore-screenshots/iphone/1206x2622/de/01-regenradar.png" width="32%" alt="Regenradar-Karte um München mit Zeitleiste">
+  <img src="design/appstore-screenshots/iphone/1206x2622/de/03-temperatur.png" width="32%" alt="Temperaturkarte um Hamburg">
+  <img src="design/appstore-screenshots/iphone/1206x2622/de/04-warnungen.png" width="32%" alt="Liste amtlicher Wetterwarnungen für Berlin">
+</p>
+
+*Regenradar, Temperatur und amtliche Warnungen*
 
 ## Was die App kann
 
@@ -30,14 +34,12 @@ Showers ist eine Beta und ersetzt keine amtlichen Warnkanäle.
 
 ## Wohin die Daten gehen
 
-| Was | Woher bzw. wohin |
-| --- | --- |
-| Radarbilder und weitere Kartenebenen, aktive Warnungen | Eigener Server (`showers.linolaske.de`). Diese Anfragen enthalten keinen Ort, keine Cookies und keine Kennung. |
-| Regenprognose für einen Ort (App, Widgets, Watch) | Direkt vom DWD. Der DWD sieht den abgefragten Punkt, der eigene Server nicht. |
-| Radarbilder, wenn der eigene Server nicht antwortet oder seine Daten älter als 20 Minuten sind | Direkt vom DWD, der den abgefragten Kartenausschnitt sieht. |
-| Legendenbilder einiger Karten | Direkt vom DWD bzw. von EUMETSAT. |
-| Hintergrundkarte und Ortssuche | Apple MapKit. |
-| Regenhinweise und Warnmeldungen, nur wenn eingeschaltet | Der eigene Server speichert eine zufällige Installationskennung, das Apple-Push-Token, die Einstellungen der Hinweise und das betroffene Gebiet (Rasterzelle des Radars von etwa 0,7 km, auf etwa 2 km gerundeter Gebietsmittelpunkt oder Kennungen der Warnkreise). Keine Ortsnamen. |
+- **Radarbilder und weitere Kartenebenen, aktive Warnungen:** Eigener Server (`showers.linolaske.de`). Diese Anfragen enthalten keinen Ort, keine Cookies und keine Kennung.
+- **Regenprognose für einen Ort (App, Widgets, Watch):** Direkt vom DWD. Der DWD sieht den abgefragten Punkt, der eigene Server nicht.
+- **Radarbilder, wenn der eigene Server nicht antwortet oder seine Daten älter als 20 Minuten sind:** Direkt vom DWD, der den abgefragten Kartenausschnitt sieht.
+- **Legendenbilder einiger Karten:** Direkt vom DWD bzw. von EUMETSAT.
+- **Hintergrundkarte und Ortssuche:** Apple MapKit.
+- **Regenhinweise und Warnmeldungen, nur wenn eingeschaltet:** Der eigene Server speichert eine zufällige Installationskennung, das Apple-Push-Token, die Einstellungen der Hinweise und das betroffene Gebiet (Rasterzelle des Radars von etwa 0,7 km, auf etwa 2 km gerundeter Gebietsmittelpunkt oder Kennungen der Warnkreise). Keine Ortsnamen.
 
 Wie jeder Webserver sieht jede dieser Stellen die IP-Adresse. Der Radar-Dienst führt keine Zugriffsprotokolle, der vorgeschaltete Reverse Proxy protokolliert IP-Adressen aber befristet. Gespeicherte Orte und ihre Namen bleiben auf dem Gerät. Zusätzlich gibt es eine standardmäßig ausgeschaltete Kopplung zur Betreiber-Diagnose, beschrieben in der vollständigen [Datenschutzerklärung](https://showers.linolaske.de/datenschutz).
 
