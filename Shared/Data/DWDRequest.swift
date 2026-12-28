@@ -11,12 +11,17 @@ enum DWDRequest {
         return formatter.string(from: date)
     }
 
-    static func date(_ text: String) -> Date? {
+    // Built once: a manifest carries hundreds of times, and a new formatter per time made parsing take 0.4 s and more.
+    // ISO8601DateFormatter is thread-safe and these are never changed after creation.
+    private nonisolated(unsafe) static let fractionalDateFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = formatter.date(from: text) { return date }
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter.date(from: text)
+        return formatter
+    }()
+    private nonisolated(unsafe) static let wholeSecondDateFormatter = ISO8601DateFormatter()
+
+    static func date(_ text: String) -> Date? {
+        fractionalDateFormatter.date(from: text) ?? wholeSecondDateFormatter.date(from: text)
     }
 
     static func pointURL(at coordinate: WeatherCoordinate, referenceTime: Date) throws -> URL {

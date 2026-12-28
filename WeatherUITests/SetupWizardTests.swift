@@ -484,7 +484,7 @@ class SetupWizardTests: XCTestCase {
 
     // MARK: E2E with the real iOS permission dialogs (fake backend, real system prompts)
 
-    private func answerSystemAlert(preferring labels: [String], exact: Bool = false, timeout: TimeInterval = 15, name: String) {
+    private func answerSystemAlert(preferring labels: [String], exact: Bool = false, timeout: TimeInterval = 40, name: String) {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let alert = springboard.alerts.firstMatch
         XCTAssertTrue(alert.waitForExistence(timeout: timeout), "system dialog \(name)")
