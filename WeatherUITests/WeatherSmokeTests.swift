@@ -590,6 +590,11 @@ final class WeatherSmokeTests: XCTestCase {
             let slider = app.sliders["radar-timeline"]
             let creditAbove = attribution.exists && slider.exists && attribution.frame.maxY <= slider.frame.minY
             let pillTop = [pill, creditAbove ? attribution : pill].filter { $0.exists }.map { $0.frame.minY }.min() ?? window.maxY
+            // At accessibility sizes a warning box would leave the open legend less than its minimum height (it then ran over the pill).
+            if large {
+                let warning = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Das Bild der Ebene")).firstMatch
+                XCTAssertFalse(warning.exists, "Open legend: no warning box above it at accessibility sizes")
+            }
             XCTAssertLessThanOrEqual(panel.frame.maxY, pillTop + 1, "Legende endet über Zeit-Pille und Quellzeile (large=\(large))")
             XCTAssertLessThanOrEqual(panel.frame.maxY, window.maxY)
             let scale = app.descendants(matching: .any)["temperature-scale"]

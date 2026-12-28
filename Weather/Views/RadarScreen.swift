@@ -129,21 +129,25 @@ struct RadarScreen: View {
             VStack(spacing: 10) {
                 header
                 forecastCard
-                ForEach(statusMessages, id: \.self) { message in
-                    Label(message, systemImage: "exclamationmark.triangle.fill")
-                        .font(.caption).fixedSize(horizontal: false, vertical: true).padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
-                        .accessibilityAddTraits(.updatesFrequently)
-                }
-                ForEach(inlineRainLayerNotices) { notice in
-                    Label(notice.text, systemImage: notice.kind == .estimate ? "info.circle" : "exclamationmark.triangle.fill")
-                        .font(.caption).fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 12).padding(.vertical, notice.kind == .estimate ? 8 : 12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityIdentifier(notice.identifier)
+                // At accessibility sizes one warning box leaves the open legend less than its minimum height (it then ran over the
+                // time pill). The legend was asked for, so the boxes wait until it is closed.
+                if !(showLegend && dynamicTypeSize.isAccessibilitySize) {
+                    ForEach(statusMessages, id: \.self) { message in
+                        Label(message, systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption).fixedSize(horizontal: false, vertical: true).padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
+                            .accessibilityAddTraits(.updatesFrequently)
+                    }
+                    ForEach(inlineRainLayerNotices) { notice in
+                        Label(notice.text, systemImage: notice.kind == .estimate ? "info.circle" : "exclamationmark.triangle.fill")
+                            .font(.caption).fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 12).padding(.vertical, notice.kind == .estimate ? 8 : 12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .readableGlass(RoundedRectangle(cornerRadius: 16), floor: darkGlassFloor)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier(notice.identifier)
+                    }
                 }
                 // The hints that come and go with playing and position (hole note, legend of the red mark, short-history note) stand
                 // LEFT of the button column, in the same row: the column starts at the same y whether they are there or not (before,
