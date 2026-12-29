@@ -1,5 +1,9 @@
 # Fortsetzbarer Arbeitsstand
 
+**30.12.2026 00:05, Ortssuche zusammenführen (Karte F88C2005; Auftrag Brain f-454bab1f).** Sammelzweig `bundle/2026-12-29-showers` enthält `main`, PR #13, #8 und #9; Konflikte gelöst. **Noch nicht in `main`:** dafür fehlt der grüne Mac-Lauf (Warteschlange `tools/mac_queue.py` im Orchestrator).
+- Neu gegenüber den PRs: Fehlermeldung der Suche im Assistenten ohne Verweis auf eine Karte; Treffer mit Plus-Zeichen. Große Schrift: nur die Scroll-Lösung aus PR #8 (siehe `docs/entscheidungen.md`).
+- Nächste Schritte: Mac-Lauf auf dem Kopf abwarten; bei Grün den Zweig nach `main` übernehmen (schließt #8, #9, #13), dann TestFlight.
+
 **26.12.2026 23:45, Ortssuche (Karte 31CDDABE; Auftrag Brain f-27c19806).** iPad-Dunkelbilder aus Lauf 51809278334 geholt, Zweig `brain/31cddabe-ipad-dark` gelöscht. Release-Archiv von `64f79df` gebaut und geprüft (`Showers67.xcarchive`, Build 67 in allen Targets, codesign strict OK, keine Testhaken). **Noch kein Upload** (neuester Build in ASC: 66): Auto-Modus blockierte den Schritt „Nachweis ergänzen und Upload-Tor prüfen“.
 - Nächste Schritte: Brain sichtet `ipad-dunkel-64f79df.png` und entscheidet über `showers-67.json` / `upload-tor.py pruefen`; Schlusssatz in `testflight-was-testen.txt` („iPad im Dunkelmodus noch ohne Bild“) ist überholt; dann Upload, „Was testen“, Gruppen, Prerelease.
 

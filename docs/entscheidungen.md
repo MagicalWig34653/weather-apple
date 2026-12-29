@@ -54,3 +54,7 @@ Die auf dem GitHub-Runner roten Tests außerhalb der Ortssuche werden nicht übe
 ## 2026-12-26 Rote Fremd-Tests in PR #9: beheben, was Produktcode ist; sonst fragen (Karte F88C2005)
 - Entscheidung: Die Zeitgrenze beim Radar-Manifest wird im Parser behoben (`DWDRequest.date` nutzt feste Formatierer), nicht durch eine höhere Grenze. Die zwei Mitteilungsdialog-Tests und die Legenden-Prüfung werden nicht abgeschwächt und der Legenden-Fix aus PR #8 wird nicht nachgebaut.
 - Grund: Abschwächen braucht Freigabe (25.12.), und ein zweiter Legenden-Fix wäre eine zweite Lösung neben PR #8.
+
+## 2026-12-29 Assistent: Ausfallmeldung der Suche ohne Karte (Karte F88C2005)
+- Entscheidung: `PlaceSearch` nimmt die Ausfallmeldung entgegen; der Assistent sagt „Versuch es gleich noch einmal oder mach ohne Ort weiter.“, das Orte-Blatt verweist weiter auf die Karte.
+- Grund: Im Assistenten gibt es keine Karte (Abnahme f-741228ab, Befund 3).
