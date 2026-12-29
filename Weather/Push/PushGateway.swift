@@ -136,7 +136,7 @@ struct PushServerStatus: Equatable, Sendable {
 }
 
 /// URLSession implementation. No cookies, no cache, no credentials store; only the installation secret header.
-/// Retry like `RadarRetryPolicy`: at most 3 attempts for 502/503/504, transient `URLError`s and 429
+/// Retry like `DWDRetryPolicy`: at most 3 attempts for 502/503/504, transient `URLError`s and 429
 /// (`Retry-After` up to 5 s is honored); never for other 4xx, offline or cancellation.
 struct HTTPPushGateway: PushGateway {
     typealias Transport = @Sendable (URLRequest) async throws -> (Data, HTTPURLResponse)
@@ -241,14 +241,14 @@ struct HTTPPushGateway: PushGateway {
                     return PushServerStatus(capabilities: Set(status.capabilities ?? []),
                                             deviceLinkWindowEndsAt: DeviceLinkWire.date(status.device_link_window?.ends_at))
                 }
-                if RadarRetryPolicy.isTransient(statusCode: response.statusCode), attempt < RadarRetryPolicy.maxAttempts {
-                    try await sleep(RadarRetryPolicy.delay(afterAttempt: attempt)); attempt += 1; continue
+                if DWDRetryPolicy.isTransient(statusCode: response.statusCode), attempt < DWDRetryPolicy.maxAttempts {
+                    try await sleep(DWDRetryPolicy.delay(afterAttempt: attempt)); attempt += 1; continue
                 }
                 throw Self.error(statusCode: response.statusCode, data: data)
             } catch let error as URLError {
                 if error.code == .cancelled { throw CancellationError() }
-                if RadarRetryPolicy.isTransient(error), attempt < RadarRetryPolicy.maxAttempts {
-                    try await sleep(RadarRetryPolicy.delay(afterAttempt: attempt)); attempt += 1; continue
+                if DWDRetryPolicy.isTransient(error), attempt < DWDRetryPolicy.maxAttempts {
+                    try await sleep(DWDRetryPolicy.delay(afterAttempt: attempt)); attempt += 1; continue
                 }
                 switch error.code {
                 case .notConnectedToInternet, .dataNotAllowed, .internationalRoamingOff: throw PushGatewayError.offline
@@ -321,9 +321,9 @@ struct HTTPPushGateway: PushGateway {
                 if Self.error(statusCode: response.statusCode, data: data) == .activityFull {
                     throw PushGatewayError.activityFull
                 }
-                if retry, (response.statusCode == 429 || RadarRetryPolicy.isTransient(statusCode: response.statusCode)),
-                   attempt < RadarRetryPolicy.maxAttempts {
-                    var delay = RadarRetryPolicy.delay(afterAttempt: attempt)
+                if retry, (response.statusCode == 429 || DWDRetryPolicy.isTransient(statusCode: response.statusCode)),
+                   attempt < DWDRetryPolicy.maxAttempts {
+                    var delay = DWDRetryPolicy.delay(afterAttempt: attempt)
                     if response.statusCode == 429, let after = response.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init) {
                         delay = max(delay, min(after, 5))
                     }
@@ -337,8 +337,8 @@ struct HTTPPushGateway: PushGateway {
                 throw Self.error(statusCode: response.statusCode, data: data)
             } catch let error as URLError {
                 if error.code == .cancelled { throw CancellationError() }
-                if retry, RadarRetryPolicy.isTransient(error), attempt < RadarRetryPolicy.maxAttempts {
-                    try await sleep(RadarRetryPolicy.delay(afterAttempt: attempt))
+                if retry, DWDRetryPolicy.isTransient(error), attempt < DWDRetryPolicy.maxAttempts {
+                    try await sleep(DWDRetryPolicy.delay(afterAttempt: attempt))
                     attempt += 1
                     continue
                 }

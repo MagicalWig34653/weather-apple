@@ -87,6 +87,11 @@ final class PlacesLayoutTests: XCTestCase {
         checkAnswer(app.staticTexts["Orte werden gesucht …"], of: app, shot: "search-running", dark: false)
     }
 
+    func testRunningSearchShowsProgressAtTheTopDark() {
+        let app = search("Dauert")
+        checkAnswer(app.staticTexts["Orte werden gesucht …"], of: app, shot: "search-running", dark: true)
+    }
+
     /// The same with the real MapKit search (needs network): a nonsense term is "nothing found", not an outage.
     func testRealSearchForNonsenseSaysNothingFound() {
         let app = search("Qxzvbnmplkj")

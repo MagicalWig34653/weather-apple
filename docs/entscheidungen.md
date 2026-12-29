@@ -22,6 +22,11 @@ Ausführlicher Produktumfang: `docs/decisions.md`. Hier nur knappe Einzelentsche
 
 **25.12.2026, HIG F2/F3 (Antwort auf Frage 47C73BD2: „Ja, beide bauen“).** Bei großer Schrift zeigt die Karte die Regen-Aussage selbst statt „Prognose-details“ (der frühere Test zum Umbruch dieses Worts entfällt). Neben der Uhrzeit der Zeitleiste steht das Wort der Ebene („Messung“, „Vorhersage“, „Modell“ …), damit der Unterschied nicht nur an der Farbe hängt. „Prognose-details“ bleibt nur, solange keine Prognose vorliegt.
 
+## 2026-12-25 Eine Ortssuche, eine Wiederholregel (Karte F88C2005)
+- Entscheidung: `PlaceSearch` (in `Weather/Views/PlacesSheet.swift`) ist die einzige Ortssuche für Orte-Blatt und Einrichtung; `DWDRetryPolicy` ist die einzige Wiederholregel (auch Radar und Push).
+- Grund: Die Kopien waren auseinandergelaufen (Einrichtung ohne Ladeanzeige und ohne Schutz gegen veraltete Antworten).
+
+
 ## 2026-12-25 Ortssuche: Treffer oben, „nichts gefunden“ ist kein Ausfall (Karte 31CDDABE)
 - Entscheidung: `PlaceSearchMessage` (in `PlacesSheet.swift`) liefert für beide Suchen den Text; `MKError.placemarkNotFound` heißt „Keine passenden Orte gefunden.“. Suchstatus und Treffer stehen im Orte-Blatt ganz oben.
 - Grund: `MKLocalSearch` meldet „kein Treffer“ als Fehler; unter Orten und Regionen lagen Treffer außer Sicht. Die übrige Doppelung der Suche bleibt bei Karte F88C2005.
@@ -45,3 +50,7 @@ Die auf dem GitHub-Runner roten Tests außerhalb der Ortssuche werden nicht übe
 ## 2026-12-29 Sehr große Schrift: eine Lösung für die offene Legende (Karte F88C2005)
 - Entscheidung: Die obere Textspalte scrollt (PR #8, HIG F1) und lässt der offenen Legende Platz. Das Ausblenden der Warnkästen aus PR #13 (Karte 52D21084) entfällt.
 - Grund: Beide lösen dasselbe Problem; beim Scrollen bleiben die Warnungen lesbar. `testScaleLegendStaysWithinPanelAboveTimePill` prüft Legende und Textspalte gegen die Zeit-Pille.
+
+## 2026-12-26 Rote Fremd-Tests in PR #9: beheben, was Produktcode ist; sonst fragen (Karte F88C2005)
+- Entscheidung: Die Zeitgrenze beim Radar-Manifest wird im Parser behoben (`DWDRequest.date` nutzt feste Formatierer), nicht durch eine höhere Grenze. Die zwei Mitteilungsdialog-Tests und die Legenden-Prüfung werden nicht abgeschwächt und der Legenden-Fix aus PR #8 wird nicht nachgebaut.
+- Grund: Abschwächen braucht Freigabe (25.12.), und ein zweiter Legenden-Fix wäre eine zweite Lösung neben PR #8.

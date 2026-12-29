@@ -359,7 +359,7 @@ final class RadarPrefetchTests: XCTestCase {
         let loaded = expectation(description: "Visible tile completes")
         let result = TileResult()
         overlay.loadTile(at: path) { data, error in result.set(data, error); loaded.fulfill() }
-        for attempt in 2...RadarRetryPolicy.maxAttempts {
+        for attempt in 2...DWDRetryPolicy.maxAttempts {
             let retried = expectation(description: "Transport of attempt \(attempt)")
             retried.assertForOverFulfill = false
             PrefetchGateProtocol.gate.expectFurtherStarts(retried)
@@ -369,7 +369,7 @@ final class RadarPrefetchTests: XCTestCase {
         PrefetchGateProtocol.gate.finish(data: Self.runUnavailableXML)
         await fulfillment(of: [loaded], timeout: 2)
         try await Task.sleep(for: .milliseconds(100))
-        XCTAssertEqual(PrefetchGateProtocol.gate.starts, RadarRetryPolicy.maxAttempts, "bounded: the promoted answer counts as attempt 1")
+        XCTAssertEqual(PrefetchGateProtocol.gate.starts, DWDRetryPolicy.maxAttempts, "bounded: the promoted answer counts as attempt 1")
         XCTAssertNil(result.data)
         XCTAssertEqual(result.error as? DWDDataError, .runUnavailable)
     }

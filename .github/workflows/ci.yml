@@ -55,7 +55,7 @@ jobs:
           }
           only() { class=$1; shift; for t in "$@"; do printf -- '-only-testing:WeatherUITests/%s/%s ' "$class" "$t"; done; }
           skip() { class=$1; shift; for t in "$@"; do printf -- '-skip-testing:WeatherUITests/%s/%s ' "$class" "$t"; done; }
-          places_dark="testSearchHitIsVisibleAtTheTopDark testSearchWithoutMatchSaysSoAtTheTopDark testSearchFailureSaysUnavailableDark"
+          places_dark="testSearchHitIsVisibleAtTheTopDark testSearchWithoutMatchSaysSoAtTheTopDark testSearchFailureSaysUnavailableDark testRunningSearchShowsProgressAtTheTopDark"
           mkdir results
           status=0
           boot "iPhone 18 Pro"
@@ -90,7 +90,8 @@ jobs:
               run setup -only-testing:WeatherUITests/SetupWizardTests \
                 $(skip SetupWizardTests $system testSetupSearchWithoutMatchSaysNothingFoundDark) -test-iterations 2 || status=1
               xcrun simctl ui "$UDID" appearance dark
-              run setup-dark $(only SetupWizardTests testSetupSearchWithoutMatchSaysNothingFoundDark) -test-iterations 2 || status=1
+              run setup-dark $(only SetupWizardTests testSetupSearchWithoutMatchSaysNothingFoundDark) \
+                $(only SetupWizardDarkTests testPlaceSearchStates testLateSearchAnswerDoesNotReplaceNewerResults) -test-iterations 2 || status=1
               xcrun simctl ui "$UDID" appearance light
               # A retry on the same simulator is pointless (the decision is taken), so each attempt erases it first.
               for test in $system; do
@@ -106,6 +107,10 @@ jobs:
               ;;
           esac
           exit $status
+      # After the simulator tests, so a failure here does not hide their result.
+      - name: Watch radar tests
+        if: ${{ !cancelled() && matrix.name == 'app' }}
+        run: tools/test_watch_radar.sh
       - name: Export screenshots
         if: always()
         run: |

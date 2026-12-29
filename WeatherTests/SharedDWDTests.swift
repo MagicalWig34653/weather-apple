@@ -17,5 +17,11 @@ final class SharedDWDTests: XCTestCase {
         for code in [URLError.Code.cancelled, .notConnectedToInternet, .dataNotAllowed] {
             XCTAssertFalse(DWDRetryPolicy.isTransient(URLError(code)))
         }
+        XCTAssertFalse(DWDRetryPolicy.shouldRetry(DWDDataError.invalidResponse, attempt: 1))
+        XCTAssertFalse(DWDRetryPolicy.shouldRetry(URLError(.timedOut), attempt: 1))
+        XCTAssertFalse(DWDRetryPolicy.shouldRetry(nil, attempt: 1))
+        for _ in 0..<50 {
+            XCTAssertTrue((0.3 * 0.75...0.3 * 1.25).contains(DWDRetryPolicy.delay(afterAttempt: 1)))
+        }
     }
 }
