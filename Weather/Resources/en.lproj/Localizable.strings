@@ -321,6 +321,7 @@
 "PLACES_RENAME_TITLE" = "Rename Place";
 "PLACES_NO_RESULTS" = "No matching places found.";
 "PLACES_SEARCH_UNAVAILABLE" = "Place search is not available right now. You can select a point on the map.";
+"PLACES_SEARCH_UNAVAILABLE_NO_MAP" = "Place search is not available right now. Try again in a moment or continue without a place.";
 "PLACES_REGIONS_HEADER" = "Regions";
 "PLACES_REGIONS_FOOTER" = "Rain alert for an area (5, 10 or 25 km) instead of a single place. The name and centre stay on this device; the server only receives a rough area.";
 "PLACES_REGION_LIMIT" = "At most %1$lld regions (at most %2$lld alerts in total).";

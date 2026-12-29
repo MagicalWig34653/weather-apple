@@ -12,8 +12,13 @@ import SwiftUI
     /// Changes with every new search and every reset.
     private(set) var generation = UUID()
     @ObservationIgnored private let lookup: Lookup
+    /// What an outage says; the setup wizard has no map to offer instead.
+    @ObservationIgnored private let unavailableMessage: String
 
-    init(lookup: @escaping Lookup = PlaceSearch.mapKit) { self.lookup = lookup }
+    init(unavailableMessage: String = PlaceSearchMessage.unavailable, lookup: @escaping Lookup = PlaceSearch.mapKit) {
+        self.unavailableMessage = unavailableMessage
+        self.lookup = lookup
+    }
 
     func search(_ query: String) async {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -31,7 +36,7 @@ import SwiftUI
         } catch {
             guard generation == requestID else { return }
             results = []
-            message = PlaceSearchMessage.failure(error)
+            message = PlaceSearchMessage.failure(error, unavailable: unavailableMessage)
         }
         isSearching = false
     }
@@ -234,8 +239,10 @@ enum PlaceSearchMessage {
     static var noResults: String { NSLocalizedString("PLACES_NO_RESULTS", value: "Keine passenden Orte gefunden.", comment: "Places") }
     static var unavailable: String { NSLocalizedString("PLACES_SEARCH_UNAVAILABLE", value: "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.", comment: "Places") }
 
+    static var unavailableWithoutMap: String { NSLocalizedString("PLACES_SEARCH_UNAVAILABLE_NO_MAP", value: "Die Ortssuche ist gerade nicht verfügbar. Versuch es gleich noch einmal oder mach ohne Ort weiter.", comment: "Setup") }
+
     /// `MKLocalSearch` throws `placemarkNotFound` instead of returning an empty list.
-    static func failure(_ error: Error) -> String {
+    static func failure(_ error: Error, unavailable: String = PlaceSearchMessage.unavailable) -> String {
         (error as? MKError)?.code == .placemarkNotFound ? noResults : unavailable
     }
 }

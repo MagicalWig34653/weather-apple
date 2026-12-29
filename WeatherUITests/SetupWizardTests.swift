@@ -128,6 +128,7 @@ class SetupWizardTests: XCTestCase {
         shot(app, "search-setup-no-match")
         search(field, "Ausfall")
         XCTAssertTrue(failure.waitForExistence(timeout: 5))
+        XCTAssertFalse(failure.label.contains("Karte auswählen"), "the wizard has no map to pick from: \(failure.label)")
         shot(app, "search-setup-failure")
         search(field, "Teststadt")
         XCTAssertTrue(app.buttons.matching(identifier: "setup-result").firstMatch.waitForExistence(timeout: 5))

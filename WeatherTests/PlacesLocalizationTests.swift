@@ -26,6 +26,8 @@ final class PlacesLocalizationTests: XCTestCase {
         XCTAssertEqual(PlaceSearchMessage.failure(URLError(.notConnectedToInternet)), PlaceSearchMessage.unavailable)
         XCTAssertEqual(PlaceSearchMessage.failure(MKError(.serverFailure)), PlaceSearchMessage.unavailable)
         XCTAssertNotEqual(PlaceSearchMessage.noResults, PlaceSearchMessage.unavailable)
+        XCTAssertEqual(PlaceSearchMessage.failure(URLError(.notConnectedToInternet), unavailable: PlaceSearchMessage.unavailableWithoutMap),
+                       PlaceSearchMessage.unavailableWithoutMap)
     }
 
     func testPluralisedRateLimitMessage() throws {

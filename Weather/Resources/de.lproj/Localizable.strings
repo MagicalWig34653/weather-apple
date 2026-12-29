@@ -321,6 +321,7 @@
 "PLACES_RENAME_TITLE" = "Ort umbenennen";
 "PLACES_NO_RESULTS" = "Keine passenden Orte gefunden.";
 "PLACES_SEARCH_UNAVAILABLE" = "Die Ortssuche ist gerade nicht verfügbar. Du kannst einen Punkt auf der Karte auswählen.";
+"PLACES_SEARCH_UNAVAILABLE_NO_MAP" = "Die Ortssuche ist gerade nicht verfügbar. Versuch es gleich noch einmal oder mach ohne Ort weiter.";
 "PLACES_REGIONS_HEADER" = "Regionen";
 "PLACES_REGIONS_FOOTER" = "Regenhinweis für einen Umkreis (5, 10 oder 25 km) statt für einen einzelnen Ort. Name und Mittelpunkt bleiben auf diesem Gerät; der Server erhält nur einen groben Bereich.";
 "PLACES_REGION_LIMIT" = "Höchstens %1$lld Regionen (insgesamt höchstens %2$lld Hinweise).";

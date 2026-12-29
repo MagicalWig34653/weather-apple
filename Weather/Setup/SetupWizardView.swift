@@ -16,7 +16,7 @@ struct SetupWizardView: View {
     @State private var working = false
     @State private var locationState = SetupLocationState(CLLocationManager().authorizationStatus)
     @State private var query = ""
-    @State private var placeSearch = PlaceSearch()
+    @State private var placeSearch = PlaceSearch(unavailableMessage: PlaceSearchMessage.unavailableWithoutMap)
     @State private var consent = SetupAlertConsent()
     @State private var confirmAlerts = false
     @State private var sitePage: SitePage?
@@ -209,9 +209,12 @@ struct SetupWizardView: View {
                 if let message = placeSearch.message { Text(message).font(.footnote).foregroundStyle(.primary) }
                 ForEach(Array(placeSearch.results.prefix(4).enumerated()), id: \.offset) { _, item in
                     Button { add(item) } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.name ?? NSLocalizedString("PLACES_ITEM_FALLBACK", value: "Ort", comment: "Places")).foregroundStyle(.primary)
-                            if let address = item.address?.shortAddress { Text(address).font(.caption).foregroundStyle(Color.secondaryText) }
+                        HStack(spacing: 10) {
+                            Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(.tint).accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.name ?? NSLocalizedString("PLACES_ITEM_FALLBACK", value: "Ort", comment: "Places")).foregroundStyle(.primary)
+                                if let address = item.address?.shortAddress { Text(address).font(.caption).foregroundStyle(Color.secondaryText) }
+                            }
                         }.frame(maxWidth: .infinity, alignment: .leading).frame(minHeight: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
