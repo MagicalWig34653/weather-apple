@@ -3,6 +3,24 @@
 **26.12.2026 23:45, Ortssuche (Karte 31CDDABE; Auftrag Brain f-27c19806).** iPad-Dunkelbilder aus Lauf 51809278334 geholt, Zweig `brain/31cddabe-ipad-dark` gelöscht. Release-Archiv von `64f79df` gebaut und geprüft (`Showers67.xcarchive`, Build 67 in allen Targets, codesign strict OK, keine Testhaken). **Noch kein Upload** (neuester Build in ASC: 66): Auto-Modus blockierte den Schritt „Nachweis ergänzen und Upload-Tor prüfen“.
 - Nächste Schritte: Brain sichtet `ipad-dunkel-64f79df.png` und entscheidet über `showers-67.json` / `upload-tor.py pruefen`; Schlusssatz in `testflight-was-testen.txt` („iPad im Dunkelmodus noch ohne Bild“) ist überholt; dann Upload, „Was testen“, Gruppen, Prerelease.
 
+**26.12.2026 08:20, HIG-Behebung (Karte CA405399; Auftrag Brain f-04a62b03), PR #8. NICHT mergen.** Gilt vor dem Eintrag darunter.
+- **Offener Fehler aus F1 (schwer):** Bei größter Schrift fängt der Scrollbereich oben (`ScrollsAtAccessibilitySizes`) Gesten auf der freien Karte ab; langes Drücken wählt keinen Ort (vermutlich auch Verschieben nicht, nicht geprüft). Test `testMapStaysUsableBelowCardAtLargestType` ist rot (2 von 2). Braucht einen anderen Aufbau, der freie Flächen durchlässt.
+- CI-Lauf 51889295618 (`0621426`): `evidence` grün. Rot: `testSensitivityAXXXL` (drückt bei 42 % Höhe, dort liegt jetzt die Regenkarte, Folge von PR #8); `testPerStepWork…` und zwei iOS-Dialog-Tests (auch auf PR #9 rot). `testScaleLegendHumiditySwitch…` einmal wackelig, in der Wiederholung grün.
+- **Nächste Schritte:** Aufbau bei großer Schrift ändern, beide Karten-Tests grün, dann CI; die fremden roten Tests entscheidet Lino.
+
+**26.12.2026 06:00, HIG-Behebung (Karte CA405399; Auftrag Brain f-04a62b03), PR #8.** **Nicht gemergt: CI noch ohne Ergebnis.** Ersetzt die „Nächsten Schritte“ im Eintrag vom 25.12. weiter unten.
+- Neu: Legende endet auch bei normaler Schrift über dem Hinweis zum fehlenden Bild (Test `testMissingImageLegendLight`, ohne Fix rot: 718 > 702, mit Fix grün). `main` (PR #10) zusammengeführt. CI-Workflow ist der von `main` plus Gruppe `evidence`; die früher ausgelassenen Tests laufen wieder.
+- Lokal auf `0621426` (iPhone 18 Pro): `HIGEvidenceUITests` 9/9 hell und dunkel grün. `PlacesLayoutTests` nur teilweise (5 grün, dann Zeitgrenze). Vor dem Merge von `main` (`12c5876` davor): Skalen-Legendentest, `RadarHistoryHoursTests`, `AppColorContrastTests` grün.
+- **Nächste Schritte:** CI-Lauf 51889295618 (`0621426`) lesen. Bei Grün PR #8 aus dem Entwurf nehmen und mergen. Sind nur die auch auf `main` bzw. PR #9 roten Tests rot (Zeitgrenze `testPerStepWork…`, zwei Tests mit echtem iOS-Dialog): Linos Entscheidung, nicht selbst auslassen.
+- Offen (klein): bei großer Schrift verdeckt der Scroll-Pfeil einen Teil von „Rechtl. Informationen“.
+
+**25.12.2026, HIG-Behebung Blocker und hohe Punkte (Karte CA405399; Aufträge Brain f-6ce407d0, f-04a62b03), PR #8.**
+- **Gebaut:** F1 (große Schrift: oberer Kartenbereich scrollt, nur so hoch wie sein Inhalt) und F4 (eigene Farben mit mindestens 4,5 : 1, `AppColors.swift`).
+- **F2/F3:** Linos Antwort auf Frage 47C73BD2 (25.12.): „Ja, beide bauen“; gebaut. Kein TestFlight-Upload (Karte und Auftragsziel schließen ihn aus).
+- **Prüfung:** `.github/workflows/ci.yml` (Runner `xcode-27`), vier Gruppen mit eigenem Simulator, Sprache Deutsch, Zeitzone Berlin: Unit-Tests, `HIGEvidenceUITests`, Smoke- und Einrichtungs-Tests; Bilder als Artefakt. Die übrigen UI-Tests liefen nicht. Vorher-Stand mit denselben Nachweis-Tests: Zweig `brain/hig-before`.
+- **Stand 25.12. 15:50:** Lauf 51768047257 (`4d0a1f4`): `unit` und `smoke` grün; alle F1- bis F3-Prüfungen grün, Bilder hell und dunkel angesehen. Rot nur: zwei Tests mit echtem iOS-Mitteilungsdialog (erscheint im CI-Simulator nie, auch ohne unsere Änderungen; in CI ausgelassen) und ein Abbruch „App ließ sich nicht beenden“ (CI wiederholt einmal).
+- **Nächste Schritte:** CI auf dem neuen Kopf lesen, bei Grün PR #8 mergen. Offen (klein bzw. mittel): bei großer Schrift verdeckt der Scroll-Pfeil einen Teil von „Rechtl. Informationen“; bei normaler Schrift verdeckt die Legende den unteren Hinweis zum fehlenden Bild; die zwei Dialog-Tests lokal ausführen.
+
 **25.12.2026 18:45, Ortssuche (Karte 31CDDABE; Auftrag Brain f-cd0df33f).** **Weiter kein Archiv, kein Upload, keine iPad-Dunkelbilder.** Archiv von `64f79df` stand ab 17:16 in der `sparsam`-Warteschlange (Platz 23, um 18:42 Platz 10), xcodebuild nie gestartet, eigener Prozess beendet (`logs/03-archiv.log` in `runtime/nachweise/f-437b77f1`). GitHub-Lauf 51809278334 seit 16:45 in der Warteschlange, Zweig `brain/31cddabe-ipad-dark` bleibt bis zum Abholen. Nächste Schritte wie unten; das Archiv braucht einen abgekoppelt wartenden Lauf ohne Zeitgrenze oder Vorrang (Entscheidung Lino).
 
 **25.12.2026 17:10, Ortssuche (Karte 31CDDABE; Auftrag Brain f-437b77f1).** Lino: trotz roter Fremd-Tests übernehmen und TestFlight bauen (Frage CD0A872D). PR #10 zusammengeführt (`6547825`), Build-Nummer 67 auf `main` (`64f79df`). **Noch kein Archiv, kein Upload:** `sparsam` hatte 20 Minuten keinen Platz.
@@ -933,3 +951,9 @@ Stand 18.11.2026: Build 49 (Showers 0.1.1 (49), Bundle `de.linolaske.showernow`,
 - Showers 0.1.1 (50) über den Upload-Wrapper (`testflight-upload.sh showers 50 ...`) per `xcodebuild -exportArchive` hochgeladen, nur interne Gruppen (`testFlightInternalTestingOnly=true`, `manageAppVersionAndBuildNumber=false`). Wrapper-Exit 0.
 - Lauf 20:15 bis 20:20:51 Uhr: "Uploading Showers.ipa is complete", "Uploaded package is processing" (20:20:51), "Upload succeeded", `** EXPORT SUCCEEDED **`.
 - Nicht geprüft: Apple-Verarbeitungsabschluss und interne TestFlight-Verfügbarkeit (kein Statuszugang); nichts in App Store Connect geändert.
+
+## Große Schrift: Karte wieder bedienbar (26.12.2026, Karte CA405399, PR #8)
+- Bei den Bedienungshilfen-Größen scrollt nur noch der Text; die Knöpfe stehen als Reihe darunter, darunter ist die Karte frei.
+- Lokal (iOS 27.3 Simulator) grün: `testMapStaysUsableBelowCardAtLargestType` (vorher rot), `testSensitivityAXXXL`, `testLargeTypeLight`, beide `testScaleLegend…`, `RadarHistoryHoursTests`, `RadarLayerTests`, `RadarBackendTests`.
+- Die Bild-fehlt-Tests nutzen jetzt eine nicht erreichbare Backend-Adresse (vorher vom echten Server abhängig).
+- Auch ohne PR #8 rot (PR #9, Lauf 51903641071): zwei iOS-Erlaubnisfenster-Tests auf dem GitHub-Runner (offen, ans Brain) und `testPerStepWork…` (Ursache im Zeitstempel-Lesen behoben).

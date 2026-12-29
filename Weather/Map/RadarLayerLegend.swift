@@ -187,10 +187,10 @@ struct RadarLayerLegendPanel: View {
                     }
                     if let manifest {
                         Text(manifest.sourceLine)
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .font(.caption2).foregroundStyle(Color.secondaryText)
                     }
                     if ForestPreference.isShown(layer: layer, visible: showForest, info: ForestInfo.bundled), let info = ForestInfo.bundled {
-                        Text(info.sourceLine).font(.caption2).foregroundStyle(.secondary)
+                        Text(info.sourceLine).font(.caption2).foregroundStyle(Color.secondaryText)
                             .accessibilityIdentifier("forest-attribution")
                     }
             }
@@ -244,7 +244,7 @@ struct RadarLayerLegendPanel: View {
                 .padding(.trailing, 6)
                 .accessibilityIdentifier("forest-toggle")
             Text(NSLocalizedString("FOREST_CAPTION", value: "Waldfläche zur Orientierung, ohne Einfluss auf die Werte", comment: "Forest caption"))
-                .font(.caption2).foregroundStyle(.secondary)
+                .font(.caption2).foregroundStyle(Color.secondaryText)
         }
     }
 

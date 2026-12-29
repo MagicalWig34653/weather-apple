@@ -22,7 +22,7 @@ struct InstallationIDRow: View {
                 .font(.footnote.monospaced())
                 .textSelection(.enabled)
                 .accessibilityIdentifier("push-installation-id")
-            Text("PUSH_INSTALLATION_ID_HINT").font(.footnote).foregroundStyle(.secondary)
+            Text("PUSH_INSTALLATION_ID_HINT").font(.footnote).foregroundStyle(Color.secondaryText)
             Button {
                 UIPasteboard.general.string = installationID
                 copied = true

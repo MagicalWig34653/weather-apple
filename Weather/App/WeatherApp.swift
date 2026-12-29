@@ -27,7 +27,7 @@ struct WeatherApp: App {
     var body: some Scene {
         WindowGroup {
             RadarScreen(store: store)
-                .tint(.cyan)
+                .tint(Color.accentAction)
                 .environment(push)
                 .environment(deviceLink)
                 .environment(warn)
@@ -36,6 +36,7 @@ struct WeatherApp: App {
                 .fullScreenCover(isPresented: $setup.isPresented) {
                     SetupWizardView(store: store, coordinator: setup)
                         .environment(push)
+                        .tint(Color.accentAction)
                 }
                 .task { await setup.evaluate(store: store, push: push) }
                 .onOpenURL { store.openWidgetURL($0) }

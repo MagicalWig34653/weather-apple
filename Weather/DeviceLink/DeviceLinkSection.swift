@@ -21,7 +21,7 @@ struct DeviceLinkSection: View {
                 .accessibilityIdentifier("device-link-toggle")
             switch manager.phase {
             case .requesting:
-                Label("DEVICE_LINK_REQUESTING", systemImage: "hourglass").font(.footnote).foregroundStyle(.secondary)
+                Label("DEVICE_LINK_REQUESTING", systemImage: "hourglass").font(.footnote).foregroundStyle(Color.secondaryText)
             case .codeOpen(let code, let expiresAt):
                 codeView(code, expiresAt)
             case .linked(_, let expiresAt):
@@ -33,15 +33,13 @@ struct DeviceLinkSection: View {
             }
             if let notice = manager.notice {
                 Label(noticeKey(notice), systemImage: "exclamationmark.triangle")
-                    .font(.footnote).foregroundStyle(.orange)
+                    .font(.footnote).foregroundStyle(Color.warningText)
                     .accessibilityIdentifier("device-link-notice")
             }
         } header: {
             // The identifier sits on the header: on the Section it would override those of all children.
-            Text("DEVICE_LINK_HEADER").accessibilityIdentifier("device-link-section")
-        } footer: {
-            Text("DEVICE_LINK_FOOTER")
-        }
+            Text("DEVICE_LINK_HEADER").foregroundStyle(Color.secondaryText).accessibilityIdentifier("device-link-section")
+        } footer: { Text("DEVICE_LINK_FOOTER").foregroundStyle(Color.secondaryText) }
         .task(id: manager.phase) { await manager.runPolling() }
     }
 
@@ -51,7 +49,7 @@ struct DeviceLinkSection: View {
                 Text("DEVICE_LINK_WINDOW_REMAINING")
                 Text(timerInterval: Date.now...end, countsDown: true).monospacedDigit()
             }
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Color.secondaryText)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("device-link-window")
         }
@@ -59,7 +57,7 @@ struct DeviceLinkSection: View {
 
     private func codeView(_ code: String, _ expiresAt: Date) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("DEVICE_LINK_CODE_HINT").font(.footnote).foregroundStyle(.secondary)
+            Text("DEVICE_LINK_CODE_HINT").font(.footnote).foregroundStyle(Color.secondaryText)
             Text(code)
                 .font(.system(.title, design: .monospaced, weight: .semibold))
                 .textSelection(.enabled)
@@ -70,7 +68,7 @@ struct DeviceLinkSection: View {
                 Text("DEVICE_LINK_CODE_REMAINING")
                 Text(timerInterval: Date.now...max(expiresAt, Date.now), countsDown: true).monospacedDigit()
             }
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Color.secondaryText)
             .accessibilityElement(children: .combine)
         }
         .padding(.vertical, 2)
@@ -79,10 +77,10 @@ struct DeviceLinkSection: View {
     @ViewBuilder private func linkedView(_ expiresAt: Date?) -> some View {
         if let expiresAt {
             Label(String(format: String(localized: "DEVICE_LINK_LINKED_UNTIL"), expiresAt.formatted(date: .abbreviated, time: .shortened)),
-                  systemImage: "checkmark.circle").font(.footnote).foregroundStyle(.secondary)
+                  systemImage: "checkmark.circle").font(.footnote).foregroundStyle(Color.secondaryText)
                 .accessibilityIdentifier("device-link-state")
         } else {
-            Label("DEVICE_LINK_LINKED", systemImage: "checkmark.circle").font(.footnote).foregroundStyle(.secondary)
+            Label("DEVICE_LINK_LINKED", systemImage: "checkmark.circle").font(.footnote).foregroundStyle(Color.secondaryText)
                 .accessibilityIdentifier("device-link-state")
         }
     }

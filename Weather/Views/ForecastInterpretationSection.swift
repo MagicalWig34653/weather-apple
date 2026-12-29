@@ -26,13 +26,13 @@ struct ForecastInterpretationSection: View {
                     .accessibilityHint(Text("INTERP_BUTTON_HINT"))
                 }
                 if interpretation.usedModel && interpretation.renderedSnapshot == snapshot {
-                    Text("INTERP_BADGE").font(.caption).foregroundStyle(.secondary)
+                    Text("INTERP_BADGE").font(.caption).foregroundStyle(Color.secondaryText)
                 }
                 if let notice = interpretation.notice {
-                    Text(notice).font(.caption).foregroundStyle(.secondary)
+                    Text(notice).font(.caption).foregroundStyle(Color.secondaryText)
                 }
                 Text("INTERP_DISCLAIMER")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(Color.secondaryText)
             }
             .onChange(of: snapshot) { _, _ in
                 request?.cancel()

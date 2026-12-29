@@ -6,6 +6,22 @@ Ausführlicher Produktumfang: `docs/decisions.md`. Hier nur knappe Einzelentsche
 - Entscheidung: `receivedActivityToken` lädt die Server-Fähigkeit nach, wenn sie `.unknown` ist, bevor synchronisiert wird.
 - Grund: Nach Hintergrundstart (Push-to-Start) oder fehlgeschlagenem Statusabruf übersprang `syncActivities` den Token bis zum nächsten Vordergrund; der Server konnte der Activity keine Updates senden (Feedback Build 65, Karte F2EF8B0C).
 
+## 2026-12-24 Eigene Farben statt System-Cyan, -Orange und -Grau (HIG F4, Karte CA405399)
+- Entscheidung: `Weather/Views/AppColors.swift` legt Aktions-, Warn-, Kleintext- und Knopffarbe mit mindestens 4,5 : 1 fest (Test `AppColorContrastTests`).
+- Grund: Die Systemfarben lagen im Hellmodus bei 2,0 bis 3,4 : 1 (Prüfung 536B7008).
+
+## 2026-12-24 Große Schrift: oberer Kartenbereich scrollt (HIG F1, Karte CA405399)
+- Entscheidung: Bei den Bedienungshilfen-Größen endet der Stapel aus Kopf, Prognose und Hinweisen über der Zeit-Kapsel und scrollt; der zweite Fehlerhinweis über der Kapsel entfällt, wenn derselbe schon oben steht.
+- Grund: Die Elemente lagen übereinander und unter der Statusleiste.
+- Ergänzung 25.12.: Der Rollbereich ist nur so hoch wie sein Inhalt, damit die Karte darunter bedienbar bleibt.
+- Offen: F2 (Kernaussage bei großer Schrift) und F3 (Messung/Vorhersage beschriften) sind sichtbare Änderungen; Bau erst nach Linos Ja zum Bild.
+
+## 2026-12-25 CI in vier Gruppen, Deutsch und Zeitzone Berlin (Karte CA405399)
+- Entscheidung: `ci.yml` testet je Gruppe auf eigenem Simulator mit `-testLanguage de -testRegion DE` und Zeitzone Europe/Berlin.
+- Grund: Im englischen UTC-Runner schlugen die Tests mit deutschen Texten und festen Uhrzeiten fehl.
+
+**25.12.2026, HIG F2/F3 (Antwort auf Frage 47C73BD2: „Ja, beide bauen“).** Bei großer Schrift zeigt die Karte die Regen-Aussage selbst statt „Prognose-details“ (der frühere Test zum Umbruch dieses Worts entfällt). Neben der Uhrzeit der Zeitleiste steht das Wort der Ebene („Messung“, „Vorhersage“, „Modell“ …), damit der Unterschied nicht nur an der Farbe hängt. „Prognose-details“ bleibt nur, solange keine Prognose vorliegt.
+
 ## 2026-12-25 Ortssuche: Treffer oben, „nichts gefunden“ ist kein Ausfall (Karte 31CDDABE)
 - Entscheidung: `PlaceSearchMessage` (in `PlacesSheet.swift`) liefert für beide Suchen den Text; `MKError.placemarkNotFound` heißt „Keine passenden Orte gefunden.“. Suchstatus und Treffer stehen im Orte-Blatt ganz oben.
 - Grund: `MKLocalSearch` meldet „kein Treffer“ als Fehler; unter Orten und Regionen lagen Treffer außer Sicht. Die übrige Doppelung der Suche bleibt bei Karte F88C2005.
@@ -18,7 +34,14 @@ Die auf dem GitHub-Runner roten Tests außerhalb der Ortssuche werden nicht übe
 - Entscheidung: Macs only in started runs: push and pull request run the Linux check (`linux-check (…)`), Mac jobs run on `bundle/**` (started by the shared start queue, five Macs for all repos), at night, before a release or by hand.
 - Grund: Waits of up to 16 h at GitHub; nothing is merged without a green bundle run.
 
-## 2026-12-28 Sehr große Schrift: Warnkästen weichen der offenen Legende (Karte 52D21084)
+## 2026-12-26 Große Schrift: nur der Text scrollt, Knöpfe als Reihe (Karte CA405399)
+- Entscheidung: Bei den Bedienungshilfen-Größen scrollen nur Kopf, Prognose und Hinweise. Die runden Knöpfe stehen als Reihe darunter, die Legende darunter; darunter bleibt ein freier Kartenstreifen (`topTextMaxHeight`). Normale Schrift unverändert.
+- Grund: Der Rollbereich über die ganze Karte schluckte Verschieben, Zoomen und langes Drücken; Info- und Warnungs-Knopf waren abgeschnitten (Abnahme f-04a62b03).
 
-- Bei den Bedienungshilfen-Schriftgrößen stehen die Warnkästen unter dem Kopf nicht da, solange die Legende offen ist; nach dem Schließen sind sie wieder da.
-- Grund: Ein Kasten ("Das Bild der Ebene ... fehlt") ließ der Legende weniger als ihre Mindesthöhe, sie ragte 36 pt über die Uhrzeit (Mac-Lauf 52285443155, iOS 27.2).
+## 2026-12-26 Zeitstempel-Leser einmal anlegen (Karte CA405399)
+- Entscheidung: `DWDRequest.date` nutzt zwei wiederverwendete `ISO8601DateFormatter`; die Grenze im Test bleibt.
+- Grund: Ein Formatter je Zeitstempel machte das Lesen der Kartenliste auf dem CI-Rechner 580 bis 790 ms langsam (Grenze 500 ms, auch ohne PR #8 rot).
+
+## 2026-12-29 Sehr große Schrift: eine Lösung für die offene Legende (Karte F88C2005)
+- Entscheidung: Die obere Textspalte scrollt (PR #8, HIG F1) und lässt der offenen Legende Platz. Das Ausblenden der Warnkästen aus PR #13 (Karte 52D21084) entfällt.
+- Grund: Beide lösen dasselbe Problem; beim Scrollen bleiben die Warnungen lesbar. `testScaleLegendStaysWithinPanelAboveTimePill` prüft Legende und Textspalte gegen die Zeit-Pille.

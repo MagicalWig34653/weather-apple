@@ -24,10 +24,10 @@ struct InformationSheet: View {
         switch push.testState {
         case .sent:
             Label(NSLocalizedString("PUSH_TEST_SENT", value: "Testmeldung gesendet. Sie sollte gleich ankommen (höchstens 3 pro Stunde).", comment: "Info"), systemImage: "checkmark.circle")
-                .font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("push-test-result")
+                .font(.footnote).foregroundStyle(Color.secondaryText).accessibilityIdentifier("push-test-result")
         case .failed(let message):
             Label(message, systemImage: "exclamationmark.triangle")
-                .font(.footnote).foregroundStyle(.orange).accessibilityIdentifier("push-test-result")
+                .font(.footnote).foregroundStyle(Color.warningText).accessibilityIdentifier("push-test-result")
         case .idle, .sending: EmptyView()
         }
     }
@@ -85,12 +85,12 @@ struct InformationSheet: View {
     }
 
     @ViewBuilder private var widgetsContent: some View {
-                Section(NSLocalizedString("INFO_ROW_WIDGETS", value: "Widgets und Apple Watch", comment: "Info")) {
+                Section(header: Text(NSLocalizedString("INFO_ROW_WIDGETS", value: "Widgets und Apple Watch", comment: "Info")).foregroundStyle(Color.secondaryText)) {
                     Text(NSLocalizedString("INFO_WIDGETS_1", value: "Widgets verwenden deine gespeicherten Orte. Den Ort wählst du beim Bearbeiten des Widgets; Antippen öffnet ihn in der App. Die Aktualisierung im Hintergrund bestimmt das System. Achte auf das angezeigte Datenalter.", comment: "Info"))
                     Text(NSLocalizedString("INFO_WIDGETS_2", value: "Deine gespeicherten Orte werden mit Name, Koordinate und Kennung an deine gekoppelte Apple Watch übertragen, wenn dort Showers installiert ist. Die Übertragung kann verzögert erfolgen. Ein aktueller, nicht gespeicherter Standort wird nicht übertragen.", comment: "Info"))
                 }
                 if let d = WidgetDiagnostics.load() {
-                    Section(NSLocalizedString("INFO_WIDGET_DIAG_TITLE", value: "Diagnose", comment: "Info")) {
+                    Section(header: Text(NSLocalizedString("INFO_WIDGET_DIAG_TITLE", value: "Diagnose", comment: "Info")).foregroundStyle(Color.secondaryText)) {
                         Text(String(format: NSLocalizedString("INFO_WIDGET_DIAG_RUN", value: "Widget zuletzt aktualisiert: %@ (%@)", comment: "Info"),
                                     d.lastRun.formatted(date: .abbreviated, time: .shortened), Self.diagOutcomeText(d.outcome)))
                         if let ref = d.dataReference {
@@ -124,14 +124,12 @@ struct InformationSheet: View {
                     }
                     SitePageButton(page: .privacy, selection: $sitePage)
                 } header: {
-                    Text(NSLocalizedString("INFO_ROW_ALERTS", value: "Mitteilungen", comment: "Info"))
-                } footer: {
-                    Text(NSLocalizedString("INFO_ALERTS_FOOTER", value: "Einstellen kannst du Regenhinweise je Ort (Glockensymbol) oder für Regionen unter „Deine Orte“. Ausschalten löscht die Registrierung auf dem Server.", comment: "Info"))
-                }
+                    Text(NSLocalizedString("INFO_ROW_ALERTS", value: "Mitteilungen", comment: "Info")).foregroundStyle(Color.secondaryText)
+                } footer: { Text(NSLocalizedString("INFO_ALERTS_FOOTER", value: "Einstellen kannst du Regenhinweise je Ort (Glockensymbol) oder für Regionen unter „Deine Orte“. Ausschalten löscht die Registrierung auf dem Server.", comment: "Info")).foregroundStyle(Color.secondaryText) }
     }
 
     @ViewBuilder private var sourcesContent: some View {
-                Section(NSLocalizedString("INFO_ROW_SOURCES", value: "Datenquellen", comment: "Info")) {
+                Section(header: Text(NSLocalizedString("INFO_ROW_SOURCES", value: "Datenquellen", comment: "Info")).foregroundStyle(Color.secondaryText)) {
                     let radar = RadarAttribution.localized(attribution: store.radarAttribution.attribution, notice: store.radarAttribution.modificationNotice)
                     Text(String(format: NSLocalizedString("INFO_SOURCES_1", value: "%1$@. %2$@. Niederschlagswerte für die Ortsprognose umgerechnet und aufbereitet.", comment: "Info"), radar.attribution, radar.modificationNotice))
                         .accessibilityIdentifier("radar-source-dwd")
@@ -148,7 +146,7 @@ struct InformationSheet: View {
     }
 
     @ViewBuilder private var privacyContent: some View {
-                Section(NSLocalizedString("INFO_ROW_PRIVACY", value: "Datenschutz", comment: "Info")) {
+                Section(header: Text(NSLocalizedString("INFO_ROW_PRIVACY", value: "Datenschutz", comment: "Info")).foregroundStyle(Color.secondaryText)) {
                     Text(NSLocalizedString("INFO_PRIVACY_1", value: "Kein Konto und keine Analyse- oder Werbe-SDKs. Gespeicherte Orte, ihre Namen und deine Einstellungen bleiben auf deinem Gerät und deiner gekoppelten Apple Watch. Nur wenn du Regenhinweise oder Warnungen einschaltest, geht eine gröbere Ortsangabe an den Radar-Dienst (Regenhinweise: siehe unten; Warnungen: Kennungen der Warngebiete).", comment: "Info"))
                     Text(NSLocalizedString("INFO_PRIVACY_2", value: "Widgets und Apple Watch verwenden ausschließlich gespeicherte Orte und rufen deren Prognosen direkt beim DWD ab. Die Kopplung überträgt nur die aktuelle Ortsliste, keinen Standortverlauf. Die zuletzt gültige Prognose je Ort wird lokal für Widgets gespeichert.", comment: "Info"))
                     Text(NSLocalizedString("INFO_PRIVACY_3", value: "Radarbilder lädt die App vom Showers-Radar-Dienst. Der Radar-Dienst selbst führt keine Zugriffsprotokolle und speichert keine IP-Adressen oder Abfragedetails. Ihm ist ein Reverse Proxy vorgeschaltet, der technisch bedingt die IP-Adresse jedes Abrufs sieht und sie befristet protokolliert; die Radar-Anfragen enthalten keinen Ort, keine Cookies und keine Kennung. Bei Fehlern oder veralteten Daten ruft die App die Radarbilder direkt beim DWD ab. Bilder der Zusatzebenen kommen nur vom Radar-Dienst. Blendest du die Legende der Blitze ein, lädt die App das Legendenbild direkt vom DWD (bei Wolken ggf. von EUMETSAT); dabei sieht die jeweilige Stelle technisch bedingt deine IP-Adresse, aber keinen Ort.", comment: "Info"))
@@ -170,7 +168,7 @@ struct InformationSheet: View {
             SitePageButton(page: .support, selection: $sitePage)
             SitePageButton(page: .about, selection: $sitePage)
         }
-        Section { Text(NSLocalizedString("INFO_SUPPORT_FOOTER", value: "Showers", comment: "Info")).font(.footnote).foregroundStyle(.secondary) }
+        Section { Text(NSLocalizedString("INFO_SUPPORT_FOOTER", value: "Showers", comment: "Info")).font(.footnote).foregroundStyle(Color.secondaryText) }
     }
 
     // MARK: Layer sources
@@ -195,7 +193,7 @@ struct InformationSheet: View {
             Link("EUMETSAT · EUMETView", destination: URL(string: "https://view.eumetsat.int")!)
         }
         Text(NSLocalizedString("INFO_LAYER_SOURCES_NOTE", value: "Die Ebenen Regen Europa und Welt, Luftdruck, Blitze, Wolken, Sonne, Temperatur und Feuchtigkeit liefert der Showers-Radar-Dienst. Sind sie dort nicht verfügbar, sind sie ausgegraut. Ein Direktabruf beim DWD ist dafür nicht vorgesehen.", comment: "Info"))
-            .font(.footnote).foregroundStyle(.secondary)
+            .font(.footnote).foregroundStyle(Color.secondaryText)
     }
 
     // MARK: Radar past setting
@@ -225,10 +223,8 @@ struct InformationSheet: View {
                 .accessibilityIdentifier("past-hours-\(hours)")
             }
         } header: {
-            Text(NSLocalizedString("INFO_ROW_PAST", value: "Maximale Vergangenheit", comment: "Info"))
-        } footer: {
-            Text(pastFooter)
-        }
+            Text(NSLocalizedString("INFO_ROW_PAST", value: "Maximale Vergangenheit", comment: "Info")).foregroundStyle(Color.secondaryText)
+        } footer: { Text(pastFooter).foregroundStyle(Color.secondaryText) }
     }
 
     /// Steps beyond what the server offers are disabled; the direct DWD path has no longer past at all.
