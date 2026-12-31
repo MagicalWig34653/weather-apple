@@ -58,3 +58,7 @@ Die auf dem GitHub-Runner roten Tests außerhalb der Ortssuche werden nicht übe
 ## 2026-12-29 Assistent: Ausfallmeldung der Suche ohne Karte (Karte F88C2005)
 - Entscheidung: `PlaceSearch` nimmt die Ausfallmeldung entgegen; der Assistent sagt „Versuch es gleich noch einmal oder mach ohne Ort weiter.“, das Orte-Blatt verweist weiter auf die Karte.
 - Grund: Im Assistenten gibt es keine Karte (Abnahme f-741228ab, Befund 3).
+
+## 2026-12-31 Mac-Lauf: Ruhezeit nach dem Löschen und ein Aufwärmlauf (Karte F88C2005)
+- Entscheidung: In `ci.yml` wartet jeder Systemdialog-Test nach `simctl erase` und Start 300 s; vor den UI-Tests der Gruppe `app` läuft `testLayoutStandard` einmal ohne Wertung. Kein Test wird übersprungen oder abgeschwächt.
+- Grund: Lauf 52973132116 (`e7c059c`): direkt nach dem Löschen antwortet der Mitteilungsdienst nicht (mit 300 s lokal grün, Stand `docs/status.md`); die ersten App-Starts der ersten UI-Sitzung scheitern mit „does not have a process ID“, alle späteren laufen.

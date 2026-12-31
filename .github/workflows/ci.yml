@@ -75,6 +75,9 @@ jobs:
               xcrun simctl shutdown "$UDID"
               xcrun simctl bootstatus "$UDID" -b
               language="" run unit -only-testing:WeatherTests -test-iterations 2 || status=1
+              # The first UI session on this simulator takes minutes to start and its first launches fail
+              # ("does not have a process ID"). One throwaway run takes that hit; its result does not count.
+              retry="" run warmup $(only PlacesLayoutTests testLayoutStandard) || true
               run places -only-testing:WeatherUITests/PlacesLayoutTests $(skip PlacesLayoutTests $places_dark) -test-iterations 2 || status=1
               xcrun simctl ui "$UDID" appearance dark
               run places-dark $(only PlacesLayoutTests $places_dark) -test-iterations 2 || status=1
@@ -100,6 +103,8 @@ jobs:
                   xcrun simctl shutdown "$UDID"
                   xcrun simctl erase "$UDID"
                   xcrun simctl bootstatus "$UDID" -b
+                  # Right after an erase usernotificationsd does not answer yet, so no dialog appears (docs/status.md).
+                  sleep 300
                   retry="" run "$test-$attempt" $(only SetupWizardTests $test) && { passed=0; break; }
                 done
                 [ $passed = 0 ] || status=1
