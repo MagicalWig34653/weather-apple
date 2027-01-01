@@ -1,5 +1,8 @@
 # Fortsetzbarer Arbeitsstand
 
+**01.01.2027 21:40, Ortssuche in `main` (Karte F88C2005; Auftrag Brain f-8f5d5b1f).** `main` = `755675d` (Fast-Forward), Mac-Lauf 53184483203 auf genau diesem Stand grün (`setup`, `app`, `evidence`). PR #8, #9, #13 sind gemergt. **Noch kein TestFlight-Build:** Release-Archiv 67 ist gebaut und geprüft, der Auto-Modus hat „Upload-Nachweis schreiben und Upload-Tor prüfen“ abgelehnt.
+- Nächste Schritte (Brain): Bilder in `runtime/nachweise/f-8f5d5b1f/` (Orchestrator) sichten, Nachweis und Upload-Tor, Upload über `tools/testflight-upload.sh showers 67`, „Was testen“ aus `testflight-was-testen.txt` setzen und per `asc` zurücklesen, interne Gruppe zuweisen.
+
 **01.01.2027, Mac-Lauf 53056970265 (`909f838`):** `app` und `evidence` grün, rot nur die zwei Systemdialog-Tests. `ci.yml` deinstalliert jetzt statt zu löschen; neuer Mac-Lauf nötig, danach Merge und Build 67.
 
 **31.12.2026, Mac-Lauf 52973132116 rot (Karte F88C2005; Auftrag Brain f-8f5d5b1f).** Alle Such-Tests grün; rot nur zwei Systemdialog-Tests (Gruppe `setup`) und erste App-Starts in `PlacesLayoutTests` (Gruppe `app`). `ci.yml` angepasst (siehe `docs/entscheidungen.md`), neuer Mac-Lauf nötig. Build 67 ist noch nicht in TestFlight.
