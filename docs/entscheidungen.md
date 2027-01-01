@@ -62,3 +62,7 @@ Die auf dem GitHub-Runner roten Tests außerhalb der Ortssuche werden nicht übe
 ## 2026-12-31 Mac-Lauf: Ruhezeit nach dem Löschen und ein Aufwärmlauf (Karte F88C2005)
 - Entscheidung: In `ci.yml` wartet jeder Systemdialog-Test nach `simctl erase` und Start 300 s; vor den UI-Tests der Gruppe `app` läuft `testLayoutStandard` einmal ohne Wertung. Kein Test wird übersprungen oder abgeschwächt.
 - Grund: Lauf 52973132116 (`e7c059c`): direkt nach dem Löschen antwortet der Mitteilungsdienst nicht (mit 300 s lokal grün, Stand `docs/status.md`); die ersten App-Starts der ersten UI-Sitzung scheitern mit „does not have a process ID“, alle späteren laufen.
+
+## 2027-01-01 Mac-Lauf: Systemdialog-Tests ohne Löschen des Simulators (Karte F88C2005)
+- Entscheidung: Ersetzt die 300 s Ruhezeit vom 31.12. Die Systemdialog-Tests laufen auf dem eingelaufenen Simulator; vor jedem Versuch wird nur die App deinstalliert.
+- Grund: Lauf 53056970265 (`909f838`): auch 5 min nach `erase` kam auf dem GitHub-Rechner kein Mitteilungsdialog. Lokal belegt: nach dem Deinstallieren erscheinen die Dialoge wieder (Erlauben und Nicht erlauben grün). Der Aufwärmlauf der Gruppe `app` bleibt (dort grün).

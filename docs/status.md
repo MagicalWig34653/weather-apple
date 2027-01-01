@@ -1,5 +1,7 @@
 # Fortsetzbarer Arbeitsstand
 
+**01.01.2027, Mac-Lauf 53056970265 (`909f838`):** `app` und `evidence` grün, rot nur die zwei Systemdialog-Tests. `ci.yml` deinstalliert jetzt statt zu löschen; neuer Mac-Lauf nötig, danach Merge und Build 67.
+
 **31.12.2026, Mac-Lauf 52973132116 rot (Karte F88C2005; Auftrag Brain f-8f5d5b1f).** Alle Such-Tests grün; rot nur zwei Systemdialog-Tests (Gruppe `setup`) und erste App-Starts in `PlacesLayoutTests` (Gruppe `app`). `ci.yml` angepasst (siehe `docs/entscheidungen.md`), neuer Mac-Lauf nötig. Build 67 ist noch nicht in TestFlight.
 
 **30.12.2026 00:05, Ortssuche zusammenführen (Karte F88C2005; Auftrag Brain f-454bab1f).** Sammelzweig `bundle/2026-12-29-showers` enthält `main`, PR #13, #8 und #9; Konflikte gelöst. **Noch nicht in `main`:** dafür fehlt der grüne Mac-Lauf (Warteschlange `tools/mac_queue.py` im Orchestrator).
