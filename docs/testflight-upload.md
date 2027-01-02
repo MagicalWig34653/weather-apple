@@ -660,3 +660,7 @@ Archivcommit `3f27303`, Archiv `runtime/nachweise/showers-61/Showers61.xcarchive
 ## Build 63 (0.1.1): Quellenlinks, Sprache der Quellzeilen, kleine Texte, hochgeladen (29.11.2026)
 
 Archivcommit `9bf9449`, Archiv `runtime/nachweise/showers-63/Showers63.xcarchive`. Genau ein Upload ueber `tools/testflight-upload.sh` am 29.11.2026, 13:56 bis 13:58 Uhr MEZ (`-allowProvisioningUpdates`, `testFlightInternalTestingOnly=false`), Exit 0, `Upload succeeded`, `EXPORT SUCCEEDED`. ASC: `f133fdb9-ff64-447e-9fb1-fa41c8d52116` `VALID`, `usesNonExemptEncryption=false`, intern `IN_BETA_TESTING` („ich + papa“), extern `READY_FOR_BETA_SUBMISSION` (keine externe Gruppe, keine Einzeltester, keine Einreichung), „Was testen“ de-DE gesetzt und identisch zurueckgelesen. GitHub-Prerelease: https://github.com/MagicalWig34653/weather-apple/releases/tag/testflight-0.1.1-63
+
+## Build 67 (02.01.2027)
+
+Archiv von `755675dc`, Upload 02.01.2027 11:12 über `tools/testflight-upload.sh` (Upload-Tor, Freigabe Lino: Frage 1AC61684), `testFlightInternalTestingOnly=false`. **Upload succeeded**, in App Store Connect `VALID`, `usesNonExemptEncryption=false`, „Was testen“ de-DE gegengelesen, nur interne Gruppe. [GitHub-Prerelease](https://github.com/MagicalWig34653/weather-apple/releases/tag/testflight-0.1.1-67).

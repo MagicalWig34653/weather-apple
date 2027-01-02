@@ -1,5 +1,8 @@
 # Fortsetzbarer Arbeitsstand
 
+**02.01.2027 11:20, Build 67 in TestFlight (Aufträge f-e0f0caaa, f-8f5d5b1f).** Hochgeladen, `VALID`, nur interne Gruppe, Prerelease `testflight-0.1.1-67`. Lauf 53281415130 war nur der Linux-Check (Mac-Jobs übersprungen); der Mac-Lauf für `bundle/2027-01-02-ci-setup-tests` (`052695d`) wartet noch in `tools/mac_queue.py`.
+- Nächster Schritt: `workflow_dispatch`-Lauf auf `052695d` prüfen (Einrichtungs-Tests im Log wirklich gelaufen und grün), dann `brain/hig-fix-showers` nach `main` (ff; enthält Fix und diese Doku). Bei Rot nichts abschwächen, melden.
+
 **02.01.2027, Korrektur: Mac-Lauf 53184483203 prüfte die Einrichtung nicht (Auftrag Brain f-e0f0caaa).** Seit `755675d` fehlte in `ci.yml` die Liste `system=` samt der Läufe `setup`/`setup-dark`; der Job `setup` war grün mit 0 Tests. Wiederhergestellt auf `bundle/2027-01-02-ci-setup-tests` (ohne Löschen des Simulators), noch ohne Mac-Lauf. Die Einrichtungs-Tests liefen zuletzt in 53056970265 (`909f838`, gleicher App-Code): grün bis auf die zwei Systemdialog-Tests.
 - Nächster Schritt: Mac-Lauf aus der Warteschlange abwarten, bei Grün nach `main`. Build 67: Lino hat am 02.01. freigegeben (nur interne Gruppe); Upload-Tor wartet auf `brain_gesehen` in `runtime/nachweise/showers-67.json` (Orchestrator).
 
