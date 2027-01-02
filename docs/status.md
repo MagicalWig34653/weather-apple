@@ -1,5 +1,8 @@
 # Fortsetzbarer Arbeitsstand
 
+**02.01.2027, Korrektur: Mac-Lauf 53184483203 prüfte die Einrichtung nicht (Auftrag Brain f-e0f0caaa).** Seit `755675d` fehlte in `ci.yml` die Liste `system=` samt der Läufe `setup`/`setup-dark`; der Job `setup` war grün mit 0 Tests. Wiederhergestellt auf `bundle/2027-01-02-ci-setup-tests` (ohne Löschen des Simulators), noch ohne Mac-Lauf. Die Einrichtungs-Tests liefen zuletzt in 53056970265 (`909f838`, gleicher App-Code): grün bis auf die zwei Systemdialog-Tests.
+- Nächster Schritt: Mac-Lauf aus der Warteschlange abwarten, bei Grün nach `main`. Build 67: Lino hat am 02.01. freigegeben (nur interne Gruppe); Upload-Tor wartet auf `brain_gesehen` in `runtime/nachweise/showers-67.json` (Orchestrator).
+
 **02.01.2027, HIG-Abnahmebefunde erledigt (Karte CA405399; Auftrag Brain f-e0f0caaa).** Kein neuer Code: PR #8 ist in `main`, Mac-Lauf 53184483203 auf `755675d` grün, darin `testMapStaysUsableBelowCardAtLargestType` (Verschieben, Zoomen, langes Drücken, Knöpfe ganz sichtbar) und `testSensitivityAXXXL`. `testMissingImageLegendLight` brauchte eine Wiederholung („Failed to terminate“). Bilder `F4-hell.png` und `offen-karte-blockiert.png` neu (`runtime/nachweise/hig-showers-fix/`, Orchestrator).
 - Offen: TestFlight. Build 67 (Archiv von `755675d`) enthält die Fixes, ist noch nicht hochgeladen (neuester in ASC: 66); Upload erst nach Freigabe des Brain (f-8f5d5b1f).
 

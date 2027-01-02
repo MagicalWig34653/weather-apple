@@ -91,7 +91,14 @@ jobs:
               # The system dialogs only appear while Showers never got a decision: uninstall the app before each of these.
               # Keep this simulator: on the runner an erased one never showed the notification dialog, not even after 5 min.
               # A retry alone is pointless (the decision is taken), so each attempt uninstalls first.
-              for test in $system; do
+              system="testE2ESystemDialogsLocationAndNotifications testE2ESystemNotificationDenied testScreenshotsAllSteps"
+              run setup -only-testing:WeatherUITests/SetupWizardTests \
+                $(skip SetupWizardTests $system testSetupSearchWithoutMatchSaysNothingFoundDark) -test-iterations 2 || status=1
+              xcrun simctl ui "$UDID" appearance dark
+              run setup-dark $(only SetupWizardTests testSetupSearchWithoutMatchSaysNothingFoundDark) \
+                $(only SetupWizardDarkTests testPlaceSearchStates testLateSearchAnswerDoesNotReplaceNewerResults) -test-iterations 2 || status=1
+              xcrun simctl ui "$UDID" appearance light
+              for test in ${system:?}; do
                 passed=1
                 for attempt in 1 2; do
                   xcrun simctl uninstall "$UDID" de.linolaske.showernow
