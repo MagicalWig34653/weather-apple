@@ -1,5 +1,8 @@
 # Fortsetzbarer Arbeitsstand
 
+**02.01.2027, HIG-Abnahmebefunde erledigt (Karte CA405399; Auftrag Brain f-e0f0caaa).** Kein neuer Code: PR #8 ist in `main`, Mac-Lauf 53184483203 auf `755675d` grün, darin `testMapStaysUsableBelowCardAtLargestType` (Verschieben, Zoomen, langes Drücken, Knöpfe ganz sichtbar) und `testSensitivityAXXXL`. `testMissingImageLegendLight` brauchte eine Wiederholung („Failed to terminate“). Bilder `F4-hell.png` und `offen-karte-blockiert.png` neu (`runtime/nachweise/hig-showers-fix/`, Orchestrator).
+- Offen: TestFlight. Build 67 (Archiv von `755675d`) enthält die Fixes, ist noch nicht hochgeladen (neuester in ASC: 66); Upload erst nach Freigabe des Brain (f-8f5d5b1f).
+
 **01.01.2027 21:40, Ortssuche in `main` (Karte F88C2005; Auftrag Brain f-8f5d5b1f).** `main` = `755675d` (Fast-Forward), Mac-Lauf 53184483203 auf genau diesem Stand grün (`setup`, `app`, `evidence`). PR #8, #9, #13 sind gemergt. **Noch kein TestFlight-Build:** Release-Archiv 67 ist gebaut und geprüft, der Auto-Modus hat „Upload-Nachweis schreiben und Upload-Tor prüfen“ abgelehnt.
 - Nächste Schritte (Brain): Bilder in `runtime/nachweise/f-8f5d5b1f/` (Orchestrator) sichten, Nachweis und Upload-Tor, Upload über `tools/testflight-upload.sh showers 67`, „Was testen“ aus `testflight-was-testen.txt` setzen und per `asc` zurücklesen, interne Gruppe zuweisen.
 
